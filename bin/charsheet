@@ -850,6 +850,28 @@ local casting_ability = {
   Wizard    = 'INT',
 }
 
+local default_skill_abilities = {
+  Acrobatics          = 'DEX',
+  ['Animal Handling'] = 'WIS',
+  Arcana              = 'INT',
+  Athletics           = 'STR',
+  Deception           = 'CHA',
+  History             = 'INT',
+  Insight             = 'WIS',
+  Intimidation        = 'CHA',
+  Investigation       = 'INT',
+  Medicine            = 'WIS',
+  Nature              = 'INT',
+  Perception          = 'WIS',
+  Performance         = 'CHA',
+  Persuasion          = 'CHA',
+  Religion            = 'INT',
+  ['Sleight of Hand'] = 'DEX',
+  Stealth             = 'DEX',
+  Survival            = 'WIS',
+  ["Thieves' Tools"]  = 'DEX',
+}
+
 function ability_modifier(score)
   return math.floor((score - 10) / 2)
 end
