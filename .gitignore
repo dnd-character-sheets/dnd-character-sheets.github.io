@@ -21,3 +21,4 @@ node_modules/
 /reports
 /bin/dndsheets
 /browser/build/
+/config.mk

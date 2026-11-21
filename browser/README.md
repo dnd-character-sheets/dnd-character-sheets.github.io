@@ -4,8 +4,8 @@ The character form (`www/character-form.html`, deployed as
 `docs/index.html`) makes PDFs with no server: `bin/charsheet` and TeX
 run in the browser, compiled to WebAssembly, in a Web Worker whose
 files the form finds in `typesetter/` beside it.
-The PDFs are identical to those that `bin/charsheet` makes with TeX
-Live 2025.
+The PDFs are identical to those that `bin/charsheet` makes with the TeX
+Live 2025 files in the external assets' snapshot (`INSTALL.md`).
 
 ## How a sheet is typeset
 
@@ -32,7 +32,8 @@ receives the files it needs:
 
 | Path | Contents |
 |---|---|
-| `/charsheet/bin/charsheet` | `charsheet.lua`: `bin/charsheet` with its Lua modules, lyaml's included |
+| `/charsheet/bin/charsheet` | `charsheet.lua`: `bin/charsheet` with its Lua modules bundled in, as `mk export` makes it |
+| `/usr/local/share/lua/5.1/lyaml/` | lyaml's Lua modules, built into `lua.wasm` |
 | `/charsheet/templates/` | layouts, `charsheet.sty`, `charsheet-packages.sty`, `articlesize.sty`, images |
 | `/texmf/` | the TeX Live files that sheets read, `texmf.cnf`, a small `pdftex.map`, `fonts.conf` |
 | `/formats/` | the format for the chosen engine |
@@ -85,12 +86,14 @@ and lists the TeX Live files read while building formats
 (`texlive/sheets.files`), and the rest of the font families those
 sheets use (`texlive/extras.files`).  `baseline/markup.yaml` exercises
 the markup that sheets may use, so that its fonts are traced.
-`build-texmf` assembles a tree from the lists.
+`refresh-texlive-snapshot` copies the listed files from the native TeX
+Live into the external assets (`INSTALL.md`), and `build-texmf`
+assembles a tree from that snapshot.
 
 **Engines.**  `build-busytex` builds BusyTeX (TeX Live 2023) with only
 pdfTeX, XeTeX, xdvipdfmx, and kpsewhich, and with only the ICU data in
-`icu-data.keep`.  `build-lua` builds Lua 5.1.5 with libyaml and lyaml's
-C module and amalgamates `charsheet.lua`.  `charsheet -wasm` runs no
+`icu-data.keep`.  `build-lua` builds Lua 5.1.5 with libyaml and lyaml, its
+C module and its Lua modules, built in.  `charsheet -wasm` runs no
 other programs and writes TeX only.
 
 **Typesetter files.**  `build-typesetter` fills `browser/build/typesetter`
@@ -100,12 +103,15 @@ hashed names, `manifest.json`, `web/pdf-server.js`, and
 
 ## Building
 
-`mk typesetter` runs these steps as needed; `mk bundle` installs the
-form and `typesetter/` in `~/www` to try them locally.
+`INSTALL.md` gives the prerequisites and what to do when a build fails.
+`mk typesetter` runs these steps as needed, and `mk bundle` installs the
+form and `typesetter/` in `~/www` to try them locally:
 
 ```
+browser/fetch-external-assets              # when browser/external-assets changes
 browser/build-busytex                      # first time about 30 minutes
 browser/build-lua
+cp bin/exported-charsheet browser/build/lua/charsheet.lua
 browser/build-texmf browser/texlive/*.files
 BUSYTEX=$PWD/browser/build/engines/busytex-slim TEXMFTREE=$PWD/browser/build/texmf \
   PDFTEX=$PWD/browser/wasm-bin/pdftex XETEX=$PWD/browser/wasm-bin/xetex \
@@ -114,13 +120,12 @@ browser/build-typesetter -d browser/build/typesetter
 ```
 
 `browser/wasm-bin` holds links to `busytex` named for the programs it
-runs.  When the templates or TeX Live change, regenerate
-`browser/texlive/*.files` with `mk texlive-lists`.
+runs.  When the templates need other TeX Live files, or TeX Live
+changes, regenerate `browser/texlive/*.files` with `mk texlive-lists`
+and refresh the snapshot (`INSTALL.md`).
 
-Build needs: emscripten, gcc, cmake, gperf, perl, python3, git, wget,
-pigz, strace, native TeX Live, Lua 5.1 and 5.2 with lyaml, `amalg`, and
-Node 20.  The page needs WebAssembly, Web Workers, and
-`DecompressionStream` (Chrome 80, Firefox 113, Safari 16.4).
+The page needs WebAssembly, Web Workers, and `DecompressionStream`
+(Chrome 80, Firefox 113, Safari 16.4).
 
 ## Testing
 

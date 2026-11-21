@@ -1,4 +1,12 @@
-# TeX Live trees on this machine, in kpathsea search order
-/var/lib/texmf
-/usr/share/texmf
-/usr/share/texlive/texmf-dist
+#!/usr/bin/env bash
+# texlive-trees -- print this machine's TeX Live trees, in kpathsea search order
+#
+# Prints the trees in kpathsea's TEXMF path, one per line, leaving out
+# per-user, local, and configuration trees (TEXMFHOME, TEXMFVAR,
+# TEXMFCONFIG, TEXMFLOCAL, TEXMFSYSCONFIG).
+
+set -euo pipefail
+kpsewhich -var-brace-value=TEXMF | tr : '\n' | sed 's/^!!//' |
+  grep -vxF -f <(for v in TEXMFHOME TEXMFVAR TEXMFCONFIG TEXMFLOCAL TEXMFSYSCONFIG; do
+                   kpsewhich -var-value=$v
+                 done)
