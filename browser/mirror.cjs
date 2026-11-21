@@ -5,14 +5,14 @@ const fs = require('fs');
 const path = require('path');
 
 // Host directories a command line refers to, as [path, recursive]: the
-// current directory, absolute entries of the named search-path variables
+// current directory, the entries of the named search-path variables
 // (recursive if they end in //), and the directory named by or holding
 // each argument, so that an output file's directory is included.
 function directories(args, searchVars = []) {
   const dirs = new Map([[process.cwd(), false]]);
   for (const v of searchVars)
     for (const entry of (process.env[v] || '').split(':'))
-      if (entry.startsWith('/')) dirs.set(entry.replace(/\/+$/, ''), entry.endsWith('//'));
+      if (entry) dirs.set(path.resolve(entry.replace(/\/+$/, '')), entry.endsWith('//'));
   for (const a of args) {
     const p = path.resolve(a.replace(/^-+[a-z-]+=/, ''));
     dirs.set(fs.existsSync(p) && fs.statSync(p).isDirectory() ? p : path.dirname(p), false);
