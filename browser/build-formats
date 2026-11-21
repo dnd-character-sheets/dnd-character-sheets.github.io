@@ -33,8 +33,13 @@ for layout in 3col tropical; do
     { echo "$arg0: $layout.tex does not start like caster.tex" >&2; exit 1; }
 done
 
-export TEXINPUTS=".:$root/browser/texmf//:$root/browser:$root/templates//:"
+# A format records the date it was built and the paths of the files it
+# loads.  A fixed date, and paths relative to DIR, make rebuilding from
+# the same sources, in any checkout, make the same formats.
+rel=$(realpath --relative-to=. "$root")   # . is DIR
+export TEXINPUTS=".:$rel/browser/texmf//:$rel/browser:$rel/templates//:"
 export TEXFORMATS=.
+export SOURCE_DATE_EPOCH=1700000000 FORCE_SOURCE_DATE=1
 declare -A engines=([pdftex]=${PDFTEX:-pdftex} [xetex]=${XETEX:-xetex})
 declare -A latex=([pdftex]=pdflatex [xetex]=xelatex)
 

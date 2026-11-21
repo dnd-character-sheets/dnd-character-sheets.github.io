@@ -37,10 +37,15 @@ trap 'rm -rf "$tmp"' EXIT
 
 cp "$root"/browser/web/* "$dir/"
 
+# Rebuilding from the same sources makes the same files, so their hashed
+# names change only when their contents do: the gzip headers and tar
+# files record no times, owners, or umask, and tar lists files in order.
+tar=(tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=go-w)
+
 # zipped FILE NAME: compress FILE into $dir/NAME-HASH.gz and add it to the manifest
 manifest=()
 zipped() {
-  pigz -11 -c "$1" > "$tmp/zipped"
+  pigz -11 -n -c "$1" > "$tmp/zipped"
   local hash
   hash=$(sha256sum "$tmp/zipped" | cut -c1-12)
   mv "$tmp/zipped" "$dir/$2-$hash.gz"
@@ -65,11 +70,11 @@ mkdir -p "$tmp/core/charsheet/templates"
 cp -L "$root"/templates/{charsheet,charsheet-packages,articlesize}.sty \
       "$root"/templates/{splash.png,splash-nocolor.png,merman.pdf} \
       "$root"/templates/{caster,silverpine,3col,tropical}.tex "$tmp/core/charsheet/templates/"
-tar --format=ustar -C "$tmp/core" -cf "$tmp/core.tar" texmf charsheet
+"${tar[@]}" -C "$tmp/core" -cf "$tmp/core.tar" texmf charsheet
 zipped "$tmp/core.tar" core.tar
 
 stage "$tmp/extras" "$root/browser/texlive/extras.files"
-tar --format=ustar -C "$tmp/extras" -cf "$tmp/extras.tar" texmf
+"${tar[@]}" -C "$tmp/extras" -cf "$tmp/extras.tar" texmf
 zipped "$tmp/extras.tar" extras.tar
 
 for engine in pdftex xetex; do
