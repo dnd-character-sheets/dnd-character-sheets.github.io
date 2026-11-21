@@ -1677,7 +1677,13 @@ local function fill_template(assignments, layout)
   local pathname = stringf('%s/%s.tex', fields.templates, layout)
   local template, msg = contents(pathname)
   if not template then
-    io.stderr:write(msg, '\n') -- don't use eprintf, which leaks to web client
+    -- When the directory holds no layout at all, say how to find the templates
+    local hint = contents(stringf('%s/caster.tex', fields.templates)) and '' or
+      stringf('%s: %s holds no templates; run %s from bin/ in its checkout, directly,\n' ..
+              'through $PATH, or through a symbolic link (which needs realpath), or set\n' ..
+              '$CHARSHEETS to the templates directory (see INSTALL.md)\n',
+              basename, fields.templates, basename)
+    io.stderr:write(msg, '\n', hint) -- don't use eprintf, which leaks to web client
     os.exit(1)
   else
     local images = { 'splash.png', 'merman.pdf', 'splash-nocolor.png' }
