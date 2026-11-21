@@ -108,9 +108,12 @@ local fields = require 'flags'.parser()
 -- rootname is the checkout holding bin/.  Resolving arg[0] through
 -- realpath, when present, lets a symlink to bin/charsheet work from
 -- anywhere; a browser has no realpath, so there arg[0] is used as given.
+-- A relative arg[0] gets a leading ./ so that `bin/charsheet` (with
+-- -wasm, or without realpath) finds ./templates, not bin/templates.
 local function rootname()
   local real = fields.wasm and '' or capture(stringf('realpath -- %s 2>/dev/null', shell_quote(arg[0])))
-  local binname = assert((real ~= '' and real or arg[0]):match '^(.*)/[^/]*$',
+  local path = (real ~= '' and real or arg[0]):gsub('^([^/.])', './%1')
+  local binname = assert(path:match '^(.*)/[^/]*$',
                          arg[0] .. ': not invoked through a bin/ directory')
   return (binname:gsub('/bin$', ''))
 end
