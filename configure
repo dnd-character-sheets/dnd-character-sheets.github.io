@@ -2,8 +2,13 @@
 #
 # configure -- check that this machine has what charsheet needs
 #
-# Run it after cloning, and again whenever you reinstall Lua or
-# luarocks packages on this machine.
+# usage: configure [-no-browser]
+#
+# Checks for what bin/charsheet needs and, unless -no-browser is given,
+# for what building the browser typesetter needs (browser/INSTALL.md).
+# Writes config.mk, which tells mk whether `mk all` builds the
+# typesetter.  Run it after cloning, and again whenever you reinstall
+# Lua, luarocks packages, TeX Live, or Emscripten on this machine.
 
 set -euo pipefail
 
@@ -13,6 +18,12 @@ charsheet=$here/bin/charsheet
 
 note() { echo "$arg0: $*" 1>&2; }
 fail() { echo "$arg0: $*" 1>&2; exit 1; }
+
+case "$*" in
+  '')          browser=yes ;;
+  -no-browser) browser=no ;;
+  *)           echo "usage: $arg0 [-no-browser]" 1>&2; exit 2 ;;
+esac
 
 # ---- realpath -----------------------------------------------------------
 # bin/charsheet uses realpath, when present, to resolve a symlink to
@@ -123,6 +134,76 @@ $err"
 fi
 rm -f "$pdf"
 note "bin/charsheet runs, via '${run[*]}'"
+
+# ---- browser typesetter -------------------------------------------------
+if [[ $browser == yes ]]; then
+  # fail_browser MESSAGE: fail, saying how to configure without the typesetter
+  fail_browser() {
+    fail "$*
+$arg0: to configure without the browser typesetter, run '$arg0 -no-browser'"
+  }
+
+  # commands the build runs, and the Debian packages that provide them
+  declare -A package=(
+    [emcc]=emscripten [node]=nodejs [gcc]=gcc [g++]=g++ [make]=make
+    [cmake]=cmake [gperf]=gperf [perl]=perl [python3]=python3 [git]=git
+    [wget]=wget [curl]=curl [pigz]=pigz
+  )
+  missing=()
+  for c in "${!package[@]}"; do
+    command -v "$c" >/dev/null 2>&1 || missing+=("$c")
+  done
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    note "building the browser typesetter needs these commands, which are not on \$PATH:" \
+         $(printf '%s\n' "${missing[@]}" | sort)
+    if [[ -f /etc/debian_version ]]; then
+      note "to install them: sudo apt install" \
+           $(for c in "${missing[@]}"; do echo "${package[$c]}"; done | sort -u)
+    fi
+    fail_browser "see \"Prerequisites\" in browser/INSTALL.md"
+  fi
+  make --version 2>/dev/null | grep -q '^GNU Make' ||
+    fail_browser "BusyTeX's build needs GNU make, but 'make' is another make; see \"Prerequisites\" in browser/INSTALL.md"
+
+  version=$(emcc --version 2>/dev/null | sed -nE '1s/.* ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
+  IFS=. read -r major minor patch <<< "${version:-0.0.0}"
+  if [[ ! ( $major == 3 && $minor == 1 && $patch -ge 69 ) ]]; then
+    note "warning: emcc is Emscripten ${version:-of unknown version}, but the typesetter is"
+    note "warning: tested with 3.1.69; it may fail to build BusyTeX, or build one that"
+    note "warning: behaves differently; see \"Emscripten versions\" in browser/INSTALL.md"
+  fi
+
+  read -r _ commit < <(grep -v '^#' "$here/browser/external-assets")
+  assets=$here/browser/build/external-assets
+  if [[ $(git -C "$assets" rev-parse HEAD 2>/dev/null) != "$commit" ||
+        -n $(git -C "$assets" status --porcelain 2>/dev/null) ]]; then
+    fail_browser "browser/build/external-assets does not hold the commit named in browser/external-assets;
+$arg0: run browser/fetch-external-assets, then $arg0 again (see \"Building\" in browser/INSTALL.md)"
+  fi
+  note "found everything that building the browser typesetter needs"
+
+  # Compare the TeX Live snapshot with this machine's TeX Live.
+  if command -v kpsewhich >/dev/null 2>&1; then
+    snapshot=$assets/texlive
+    mapfile -t trees < <("$here/browser/texlive-trees")
+    mapfile -t files < <(cd "$snapshot" && find . -type f ! -name SOURCE -printf '%P\n')
+    mine=()
+    for f in "${files[@]}"; do
+      m=/dev/null
+      for t in "${trees[@]}"; do [[ -f $t/$f ]] && { m=$t/$f; break; }; done
+      mine+=("$m")
+    done
+    differ=$(paste <(cd "$snapshot" && sha256sum -- "${files[@]}" | cut -c1-64) \
+                   <(sha256sum -- "${mine[@]}" | cut -c1-64) | awk '$1 != $2' | wc -l)
+    if [[ $differ -gt 0 ]]; then
+      note "warning: $differ of the ${#files[@]} TeX Live files that the browser typesetter uses"
+      note "warning: differ from this machine's TeX Live, so the web form's PDFs may differ"
+      note "warning: from bin/charsheet's; see \"When browser and native PDFs differ\""
+      note "warning: in browser/INSTALL.md"
+    fi
+  fi
+fi
+echo "BROWSER=$browser" > "$here/config.mk"
 
 note "configured.  charsheet finds its own templates/, Lua modules, and"
 note "TeX search path; just put $here/bin on \$PATH, or symlink"

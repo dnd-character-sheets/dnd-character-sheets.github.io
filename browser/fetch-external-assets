@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# fetch-external-assets -- check out the external assets that the browser build uses
+#
+# usage: fetch-external-assets
+#
+# Clones the repository named in browser/external-assets into
+# browser/build/external-assets, or fetches into the clone already
+# there, and checks out the commit named in browser/external-assets.
+
+set -euo pipefail
+arg0=$(basename "$0")
+root=$(cd "$(dirname "$0")/.." && pwd)
+dir=$root/browser/build/external-assets
+read -r url commit < <(grep -v '^#' "$root/browser/external-assets")
+
+[[ -d $dir/.git ]] || git clone -q --no-checkout "$url" "$dir"
+if [[ -n $(git -C "$dir" status --porcelain) ]]; then
+  echo "$arg0: $dir has uncommitted changes; commit or discard them first" >&2
+  exit 1
+fi
+git -C "$dir" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$dir" fetch -q origin
+git -C "$dir" checkout -q --detach "$commit"
