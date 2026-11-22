@@ -18,7 +18,10 @@ worker.onmessage = ({ data }) => {
   replies.push(data);
   wake();
 };
-worker.onerror = e => { replies.push({ error: `worker: ${e.message} (${e.filename}:${e.lineno})` }); wake(); };
+worker.onerror = e => {
+  replies.push({ failure: [{ program: 'typesetter', output: `worker: ${e.message} (${e.filename}:${e.lineno})` }] });
+  wake();
+};
 const reply = () => new Promise(resolve => {
   const deliver = () => {
     if (!replies.length) return void (wake = deliver);
@@ -42,7 +45,8 @@ async function selftest(cases) {
     worker.postMessage({ yaml });
     const r = await reply();
     results.push({ name, ms: performance.now() - t0, timings: r.timings,
-                   ...(r.pdf ? { pdf: await base64(r.pdf) } : { error: r.error }) });
+                   ...(r.pdf ? { pdf: await base64(r.pdf) }
+                             : { error: r.failure.map(run => run.output).join('\n\n') }) });
   }
   return results;
 }

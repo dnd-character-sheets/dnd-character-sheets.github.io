@@ -18,12 +18,14 @@ Web Worker (typeset-worker.js)
   2. engine choice, as in bin/charsheet: any byte ≥ 0x80 → XeTeX, else pdfTeX
   3. BusyTeX (busytex.wasm):  pdftex                       sheet.tex → sheet.pdf
                           or  xetex -no-pdf, xdvipdfmx     sheet.tex → .xdv → .pdf
-  │  PDF Blob, or a text Blob holding the console output of charsheet and TeX
+  │  PDF Blob, or the console output of each program run
   ▼
 new tab, opened during the click so that pop-up blockers allow it; a PDF
 shows at typesetter/pdf/NAME.pdf, which the service worker pdf-server.js
 serves from the browser's cache with the headers a server would send,
-so that the browser shows it and saves it as NAME.pdf
+so that the browser shows it and saves it as NAME.pdf.  Otherwise the
+form shows a page (failurePage) that explains which program failed,
+with TeX's error in color.
 ```
 
 Each run gets a fresh Wasm instance, so it starts from a clean address
@@ -51,7 +53,7 @@ parallel, everything but the pdfTeX format and the extra fonts:
 | `core.tar` | 2.7 MB | at page load |
 | `lua.wasm`, `lua.js`, `busytex.js`, `charsheet.lua` | 0.2 MB | at page load |
 | `charsheet-pdftex.fmt` | 3.4 MB | when an ASCII sheet first needs it |
-| `extras.tar` | 3.6 MB | when TeX fails without it; the run is then retried |
+| `extras.tar` | 3.6 MB | when TeX fails for want of a font; the run is then retried |
 
 Every file is served gzipped, so it downloads compressed from any
 server, and the worker gunzips it unless the server has.  The served
@@ -150,7 +152,7 @@ and Firefox.
 - With the reduced ICU data, `\XeTeXlinebreaklocale` breaks CJK and
   Southeast Asian text by rule rather than by dictionary, and
   `\XeTeXinputencoding` knows only UTF-8, UTF-16, and Mac Roman.
-- A sheet whose fonts are in neither `core.tar` nor `extras.tar` fails.
+- A sheet whose fonts are in neither `core.tar` nor `extras.tar` fails (see "Adding fonts" in `INSTALL.md`).
 - The first sheet waits for about 8.4 MB to download.
 - Assets are cached only by the browser's HTTP cache; offline use and
   cache invalidation across versions are not yet provided.

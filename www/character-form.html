@@ -15,7 +15,7 @@
     <div style="text-align: center; font-size: 0.8em; color: #555; margin-bottom: 1em;">
         <A style="padding: 2em;" href="README.html">(Read about the project)</A>
         
-        <span style="padding: 2em;">Version: radish</span>
+        <span style="padding: 2em;">Version: spinach</span>
     </div>
 
         <div style="margin-bottom: 0.5em;">
@@ -1721,7 +1721,7 @@
         // The typesetter (typesetter/typeset-worker.js, see browser/README.md)
         // runs charsheet and TeX in the browser.  It starts loading as the page
         // loads, and it answers each YAML sheet with a PDF, or with the console
-        // output that explains why there is none.
+        // output of each program it ran, which failurePage presents.
         const typesetter = new Worker('typesetter/typeset-worker.js');
         const typesetterTabs = [];   // { tab, name } awaiting results, in request order; tab null if blocked
         typesetter.onmessage = async ({ data }) => {
@@ -1768,9 +1768,10 @@
 
         // resultURL(DATA, NAME): a URL showing the typesetter's result, as file NAME if a PDF
         async function resultURL(data, name) {
-            if (!data.pdf || !await pdfServer) {
-                return URL.createObjectURL(data.pdf || new Blob([data.error], { type: 'text/plain; charset=utf-8' }));
+            if (!data.pdf) {
+                return URL.createObjectURL(new Blob([failurePage(data.failure, name)], { type: 'text/html; charset=utf-8' }));
             }
+            if (!await pdfServer) return URL.createObjectURL(data.pdf);
             const url = new URL('typesetter/pdf/' + name, location).href;
             const pdfs = await caches.open('typeset-pdfs');
             for (const old of await pdfs.keys()) await pdfs.delete(old);
@@ -1781,12 +1782,113 @@
             return url;
         }
 
+        // Pages that the form makes for other tabs use the form's stylesheet, by
+        // absolute URL, since a blob: page has no base to resolve a relative one.
+        const stylesheet = new URL('charsheet.css', document.baseURI).href;
+        const escaped = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+        // failurePage(RUNS, NAME): an HTML page explaining why PDF NAME could not
+        // be made.  RUNS lists the programs the typesetter ran, as
+        // typeset-worker.js describes; the page explains how the last one failed,
+        // then shows each one's console output, with TeX's error in color.
+        function failurePage(runs, name) {
+            const last = runs.at(-1);
+            const texRuns = runs.filter(r => r.program === 'tex');
+            const situation = last.program === 'tex' ? `tex${texRuns.length}${last.lackedFont ? '-font' : ''}` : last.program;
+            const typesets = 'TeX, which typesets the sheet here in your browser,';
+            const reading = 'TeX’s message, in red, starts with <b>!</b> near the end of its output below, ' +
+                            'and the text it was reading follows it in blue.';
+            const retried = `${typesets} first ran with the fonts most sheets use. It stopped for want of a font, ` +
+                            'so it ran again with all the fonts the typesetter has.';
+            const rebuild = 'Using that font requires rebuilding the typesetter with more fonts; see ' +
+                            '<a href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/browser/INSTALL.md#adding-fonts">' +
+                            'Adding fonts</a> in its instructions.';
+            const explanations = {
+                charsheet: 'Before TeX runs, charsheet turns your YAML into TeX. It stopped with the message below, so there is no PDF.',
+                typesetter: 'The typesetter itself failed, so there is no PDF. Its messages are below.',
+                tex1: `${typesets} stopped with an error, so there is no PDF. ${reading}`,
+                'tex1-font': `${typesets} stopped because the typesetter lacks a font that the sheet uses, so there is no PDF. ${rebuild}`,
+                tex2: `${retried} That run had its fonts but stopped with another error, so there is no PDF. ${reading} Both runs are shown.`,
+                'tex2-font': `${retried} That run still lacked a font, so there is no PDF. ${rebuild} Both runs are shown.`,
+            };
+            const headings = ['First run, with the fonts most sheets use', 'Second run, with all the fonts'];
+            const sections = runs.map(run => {
+                if (run.program === 'tex') {
+                    const heading = texRuns.length > 1 ? `<h2>${headings[texRuns.indexOf(run)]}</h2>\n` : '';
+                    return heading + texOutput(run.output);
+                }
+                const label = { charsheet: 'Messages from charsheet', typesetter: 'Messages from the typesetter' }[run.program];
+                return run.output ? details(run === last, label, escaped(run.output)) : '';
+            });
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${escaped(name)}: no PDF</title>
+<link rel="stylesheet" href="${stylesheet}">
+<style>
+  pre { background: white; border: 1px solid #ccc; padding: 0.5em; overflow-x: auto; }
+  summary { cursor: pointer; font-weight: bold; margin: 0.5em 0; }
+  .message { color: #b00; font-weight: bold; }
+  .context { color: #15c; }
+</style>
+</head>
+<body>
+<h1>${escaped(name)} could not be made</h1>
+<p>${explanations[situation]}</p>
+${sections.join('\n')}
+</body>
+</html>
+`;
+        }
+
+        // details(OPEN, SUMMARY, HTML): HTML in a <pre>, in a <details> that is open if OPEN
+        const details = (open, summary, html) =>
+            `<details${open ? ' open' : ''}><summary>${summary}</summary><pre>${html}</pre></details>`;
+
+        // texOutput(OUTPUT): TeX's console output as HTML: what TeX prints for every
+        // sheet, up to the line of = after the format's \endofdump, closed, then the
+        // rest, open
+        function texOutput(output) {
+            const lines = output.split('\n');
+            const dumped = lines.findIndex(line => line.includes('(\\endofdump)'));
+            const common = dumped < 0 ? 0 : lines.findIndex((line, i) => i > dumped && /^=+$/.test(line)) + 1;
+            return (common ? details(false, 'TeX starting up, the same for every sheet', escaped(lines.slice(0, common).join('\n'))) + '\n' : '') +
+                   details(true, common ? 'TeX typesetting your sheet' : 'TeX’s output', highlighted(lines.slice(common)));
+        }
+
+        // highlighted(LINES): LINES of TeX's output as HTML, with its error message
+        // (from a line starting with ! or xdvipdfmx:fatal:) in class message and the
+        // text it was reading (through the line after l.NNN) in class context
+        function highlighted(lines) {
+            const m = lines.findIndex(line => /^!|^xdvipdfmx:fatal:/.test(line));
+            if (m < 0) return escaped(lines.join('\n'));
+            const l = lines.findIndex((line, i) => i > m && /^l\.\d+ /.test(line));
+            // TeX shows what it was reading as pairs of lines: the text read, then,
+            // indented past it, the text to come
+            const pair = i => lines[i].trim() !== '' && lines[i + 1].length >= lines[i].length &&
+                              lines[i + 1].slice(0, lines[i].length).trim() === '';
+            let context = l;
+            while (context - 2 > m && pair(context - 2)) context -= 2;
+            const blank = lines.findIndex((line, i) => i > m && line.trim() === '');
+            let message = l >= 0 ? context : blank >= 0 ? blank : lines.length;
+            while (message > m + 1 && lines[message - 1].trim() === '') message--;
+            const contextEnd = l >= 0 ? Math.min(l + 2, lines.length) : message;
+            context = l >= 0 ? context : message;
+            const parts = [[0, m], [m, message, 'message'], [message, context], [context, contextEnd, 'context'], [contextEnd, lines.length]];
+            return parts.filter(([from, to]) => from < to).map(([from, to, cls]) => {
+                const text = escaped(lines.slice(from, to).join('\n'));
+                return cls ? `<span class="${cls}">${text}</span>` : text;
+            }).join('\n');
+        }
+
         function generatePDF() {
             // A tab opened during the click is not blocked as a pop-up; one opened later may be.
             const tab = window.open('', '_blank');
             if (tab) {
-                tab.document.title = 'Typesetting';
-                tab.document.body.textContent = 'Typesetting your character sheet…';
+                tab.document.write(`<!DOCTYPE html><title>Typesetting</title><link rel="stylesheet" href="${stylesheet}">` +
+                                   '<p style="font-size: 2em; text-align: center; margin-top: 3em;">Typesetting your character sheet…</p>');
+                tab.document.close();
             }
             typesetterTabs.push({ tab, name: getCharacterFilename('pdf') });
             typesetter.postMessage({ yaml: createYAMLContent() });

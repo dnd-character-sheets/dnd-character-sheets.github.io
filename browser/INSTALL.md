@@ -135,6 +135,16 @@ the files that commit holds.  To change them:
 Any checkout's `mk typesetter` fetches the new commit once it has the
 changed `browser/external-assets`.
 
+## Adding fonts
+
+The typesetter holds the fonts that the baseline sheets use, with the
+rest of their families: those that typesetting `browser/baseline/cases`
+opens, including `browser/baseline/markup.yaml`, which exercises the
+markup that sheets may use.  A sheet that uses another font fails in
+the browser, and the web form's error page links here.  To add a font,
+add text that uses it to `browser/baseline/markup.yaml`, then refresh
+the TeX Live snapshot and rebuild.
+
 ## Refreshing the TeX Live snapshot
 
 The snapshot holds the TeX Live files named in `browser/texlive/*.files`,

@@ -1,10 +1,14 @@
 // typeset-worker.js -- typeset character sheets from YAML, in a Web Worker
 //
 // Message in: { yaml }.  Messages out: { status } while working, then
-// either { pdf: Blob, timings } or { error: string, timings }, where the
-// error holds the console output of charsheet and TeX.  The engines and
+// either { pdf: Blob, timings } or { failure, timings }.  A failure lists
+// the programs run, in order, as { program, output, lackedFont }: program
+// is 'charsheet', 'tex' (TeX, and xdvipdfmx after XeTeX), or 'typesetter'
+// (this worker, which failed); output is the program's console output;
+// lackedFont says whether TeX failed for want of a font.  The engines and
 // files load once, when the worker starts, and serve every request;
-// each format loads when a sheet first needs it.
+// each format loads when a sheet first needs it, and the extra fonts when
+// TeX first fails for want of a font.
 //
 // Every file NAME this worker loads is served gzipped, so that it
 // downloads compressed from any server, under the name that
@@ -134,6 +138,20 @@ async function sheetPDF(a, tex, log) {
   return !failed && FS.analyzePath('/work/sheet.pdf').exists ? FS.readFile('/work/sheet.pdf') : null;
 }
 
+// TeX's, kpathsea's, and xdvipdfmx's messages about a missing font file
+const missingFont = new RegExp([
+  /cannot open .*(font|encoding) file/, /^! Font .* not loadable/,
+  /fontspec Error: The font .* cannot be found/, /Cannot proceed without .*font/,
+  /Could not locate a virtual\/physical font/, /mktextfm|mktexpk/,
+].map(r => r.source).join('|'), 'm');
+
+// the console output in LOG, without the Emscripten runtime's remark on exiting,
+// and with lines that TeX broke at 79 characters joined if JOINED
+const consoleText = (log, joined) => {
+  const text = log.filter(s => !/^program exited \(with status/.test(s)).join('\n');
+  return joined ? text.replace(/^(.{79})\n/gm, '$1') : text;
+};
+
 // Requests run one at a time, in order.
 let queue = Promise.resolve();
 onmessage = ({ data }) => { queue = queue.then(() => typeset(data.yaml)); };
@@ -145,33 +163,43 @@ addEventListener('unhandledrejection', e => crash(e.reason));
 
 async function typeset(yaml) {
   const timings = {};
-  const log = [];
+  const runs = [];   // { program, log, lackedFont } for each program run
   const crashed = new Promise((_, reject) => { crash = reject; });
+  const failure = () => runs.map(r => ({ program: r.program, output: consoleText(r.log), lackedFont: !!r.lackedFont }));
   try {
-    postMessage(await Promise.race([result(yaml, log, timings), crashed]));
+    const pdf = await Promise.race([result(yaml, runs, timings), crashed]);
+    postMessage(pdf ? { pdf: new Blob([pdf], { type: 'application/pdf' }), timings } : { failure: failure(), timings });
   } catch (e) {
-    postMessage({ error: [...log, String(e && e.stack || e)].join('\n'), timings });
+    runs.push({ program: 'typesetter', log: [String(e && e.stack || e)] });
+    postMessage({ failure: failure(), timings });
   }
 }
 
-// the reply to a request for YAML: { pdf, timings } or { error, timings }
-async function result(yaml, log, timings) {
+// the PDF typeset from YAML, or null; each program run is added to RUNS
+async function result(yaml, runs, timings) {
   const t0 = performance.now();
   const a = await assets;
   timings.load = a.loaded;
+  // ran(PROGRAM): a new entry in RUNS for PROGRAM
+  const ran = program => { const r = { program, log: [] }; runs.push(r); return r; };
   say('converting YAML');
-  const tex = await sheetTeX(a, yaml, log);
+  const tex = await sheetTeX(a, yaml, ran('charsheet').log);
   timings.lua = performance.now() - t0;
-  if (!tex) return { error: log.join('\n'), timings };
+  if (!tex) return null;
+  // texPDF(): the PDF that TeX makes from tex, or null
+  const texPDF = async () => {
+    const run = ran('tex');
+    const pdf = await sheetPDF(a, tex, run.log);
+    run.lackedFont = !pdf && missingFont.test(consoleText(run.log, true));
+    return pdf;
+  };
   say('typesetting');
-  let pdf = await sheetPDF(a, tex, log);
-  if (!pdf && !a.extras) {   // perhaps a font that only the extras hold
+  let pdf = await texPDF();
+  if (runs.at(-1).lackedFont && !a.extras) {
     say('loading more fonts');
     a.extras = untarred(await fetched('extras.tar'));
-    log.push('', '--- again, with more fonts ---', '');
-    pdf = await sheetPDF(a, tex, log);
+    pdf = await texPDF();
   }
   timings.total = performance.now() - t0;
-  return pdf ? { pdf: new Blob([pdf], { type: 'application/pdf' }), timings }
-             : { error: log.join('\n'), timings };
+  return pdf;
 }
