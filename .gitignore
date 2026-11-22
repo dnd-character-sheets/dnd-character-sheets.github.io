@@ -20,5 +20,8 @@ node_modules/
 /samples/wizard.pdf
 /reports
 /bin/dndsheets
-/browser/build/
+/in-browser/build/
 /config.mk
+/docs/typesetting/
+/exported/
+/testing/out/

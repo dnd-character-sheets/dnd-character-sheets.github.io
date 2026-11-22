@@ -3,7 +3,7 @@
 //
 // usage: wasm-charsheet ARG...
 //
-// Runs browser/build/lua/charsheet.lua (see build-lua) in the Wasm Lua
+// Runs in-browser/build/lua/charsheet.lua (see build-lua) in the Wasm Lua
 // as /charsheet/bin/charsheet, so its default templates directory is
 // /charsheet/templates, which holds the layout templates.  The run also
 // sees copies of the current directory and of each host directory an

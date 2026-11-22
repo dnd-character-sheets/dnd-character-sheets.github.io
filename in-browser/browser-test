@@ -1,9 +1,10 @@
 #!/usr/bin/env -S node --experimental-websocket
 // browser-test -- typeset sheets in a headless browser and time it
 //
-// usage: browser-test chrome|firefox URL OUTDIR YAML...
+// usage: browser-test chrome|firefox URL|DIR OUTDIR YAML...
 //
-// URL is selftest.html from build-web.  Runs the browser headless with a
+// URL is selftest.html in the typesetting files (build-typesetting), or
+// DIR is a directory holding them, which this script serves itself.  Runs the browser headless with a
 // throwaway profile and typesets every YAML file three times: on a fresh
 // page (pass `first`), again on the same page (`warm`), and after
 // reloading the page, with the browser's cache full (`reload`).  Writes
@@ -13,6 +14,7 @@
 'use strict';
 const { spawn } = require('child_process');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 
@@ -94,6 +96,22 @@ const browsers = {
   },
 };
 
+// served(DIR): the URL of DIR/selftest.html, served by a web server on this machine
+function served(dir) {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+  const server = http.createServer((request, response) => {
+    const file = path.join(dir, decodeURIComponent(new URL(request.url, 'http://localhost').pathname));
+    fs.readFile(file, (error, data) => {
+      response.writeHead(error ? 404 : 200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream' });
+      response.end(error ? '' : data);
+    });
+  });
+  return new Promise(resolve => server.listen(0, '127.0.0.1', () => {
+    server.unref();
+    resolve(`http://127.0.0.1:${server.address().port}/selftest.html`);
+  }));
+}
+
 async function ready(b) {
   for (let i = 0; i < 600; i++) {
     try { if (await b.evaluate('typeof selftest') === 'function') return; } catch (e) { /* page not yet loaded */ }
@@ -106,7 +124,7 @@ async function ready(b) {
   const b = await browsers[browser]();
   let status = 0;
   try {
-    await b.open(url);
+    await b.open(fs.existsSync(url) ? await served(url) : url);
     await ready(b);
     let results;
     for (const pass of ['first', 'warm', 'reload']) {

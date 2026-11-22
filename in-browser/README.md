@@ -3,7 +3,7 @@
 The character form (`www/character-form.html`, deployed as
 `docs/index.html`) makes PDFs with no server: `bin/charsheet` and TeX
 run in the browser, compiled to WebAssembly, in a Web Worker whose
-files the form finds in `typesetter/` beside it.
+files the form finds in `typesetting/` beside it (`INSTALL.md` lists them).
 The PDFs are identical to those that `bin/charsheet` makes with the TeX
 Live 2025 files in the external assets' snapshot (`INSTALL.md`).
 
@@ -21,7 +21,7 @@ Web Worker (typeset-worker.js)
   │  PDF Blob, or the console output of each program run
   ▼
 new tab, opened during the click so that pop-up blockers allow it; a PDF
-shows at typesetter/pdf/NAME.pdf, which the service worker pdf-server.js
+shows at typesetting/pdf/NAME.pdf, which the service worker pdf-server.js
 serves from the browser's cache with the headers a server would send,
 so that the browser shows it and saves it as NAME.pdf.  Otherwise the
 form shows a page (failurePage) that explains which program failed,
@@ -34,7 +34,7 @@ receives the files it needs:
 
 | Path | Contents |
 |---|---|
-| `/charsheet/bin/charsheet` | `charsheet.lua`: `bin/charsheet` with its Lua modules bundled in, as `mk export` makes it |
+| `/charsheet/bin/charsheet` | `charsheet.lua`: `bin/charsheet` with its Lua modules bundled in (`exported/bin/charsheet` in the private repository) |
 | `/usr/local/share/lua/5.1/lyaml/` | lyaml's Lua modules, built into `lua.wasm` |
 | `/charsheet/templates/` | layouts, `charsheet.sty`, `charsheet-packages.sty`, `articlesize.sty`, images |
 | `/texmf/` | the TeX Live files that sheets read, `texmf.cnf`, a small `pdftex.map`, `fonts.conf` |
@@ -98,45 +98,52 @@ pdfTeX, XeTeX, xdvipdfmx, and kpsewhich, and with only the ICU data in
 C module and its Lua modules, built in.  `charsheet -wasm` runs no
 other programs and writes TeX only.
 
-**Typesetter files.**  `build-typesetter` fills `browser/build/typesetter`
+**Typesetting files.**  `build-typesetting` fills `docs/typesetting`
 with the worker, the compressed engines, formats, and TeX files under
 hashed names, `manifest.json`, `web/pdf-server.js`, and
-`web/selftest.html`.
+`web/selftest.html`.  Rebuilding from the same sources makes the same
+files, in any checkout.
 
 ## Building
 
 `INSTALL.md` gives the prerequisites and what to do when a build fails.
-`mk typesetter` runs these steps as needed, and `mk bundle` installs the
-form and `typesetter/` in `~/www` to try them locally:
+`make in-browser` runs these steps as needed, and `make deploy-local`
+copies `docs/`, the form and its typesetting files among it, to the
+directory that `./configure` chose, to try them:
 
 ```
-browser/fetch-external-assets              # when browser/external-assets changes
-browser/build-busytex                      # first time about 30 minutes
-browser/build-lua
-cp bin/exported-charsheet browser/build/lua/charsheet.lua
-browser/build-texmf browser/texlive/*.files
-BUSYTEX=$PWD/browser/build/engines/busytex-slim TEXMFTREE=$PWD/browser/build/texmf \
-  PDFTEX=$PWD/browser/wasm-bin/pdftex XETEX=$PWD/browser/wasm-bin/xetex \
-  browser/build-formats -d browser/build/fmt-busytex
-browser/build-typesetter -d browser/build/typesetter
+in-browser/fetch-external-assets              # when in-browser/external-assets changes
+in-browser/build-busytex                      # first time about 30 minutes
+in-browser/build-lua
+cp bin/charsheet in-browser/build/lua/charsheet.lua   # exported/bin/charsheet in the private repository
+in-browser/build-texmf in-browser/texlive/*.files
+BUSYTEX=$PWD/in-browser/build/engines/busytex-slim TEXMFTREE=$PWD/in-browser/build/texmf \
+  PDFTEX=$PWD/in-browser/wasm-bin/pdftex XETEX=$PWD/in-browser/wasm-bin/xetex \
+  in-browser/build-formats -d in-browser/build/fmt-busytex
+in-browser/build-typesetting -d docs/typesetting
 ```
 
-`browser/wasm-bin` holds links to `busytex` named for the programs it
+`in-browser/wasm-bin` holds links to `busytex` named for the programs it
 runs.  When the templates need other TeX Live files, or TeX Live
-changes, regenerate `browser/texlive/*.files` with `mk texlive-lists`
-and refresh the snapshot (`INSTALL.md`).
+changes, regenerate `in-browser/texlive/*.files` and refresh the
+snapshot (`INSTALL.md`).
 
 The page needs WebAssembly, Web Workers, and `DecompressionStream`
 (Chrome 80, Firefox 113, Safari 16.4).
 
 ## Testing
 
+`make test-in-browser` runs `compare-charsheets` on the repository's
+YAML files, then `record-baseline` on `baseline/cases`, `browser-test`
+in Chrome on the same YAML, and `compare-pdfs` on the two sets of PDFs.
+
 | Script | Checks |
 |---|---|
+| `compare-charsheets` | `bin/charsheet -wasm` natively and in the WebAssembly Lua make the same TeX and messages |
 | `record-baseline` | typesets `baseline/cases` natively, optionally with formats, and times it |
 | `compare-pdfs` | PDFs alike: same bytes (ignoring `/ID`), else same pixels |
 | `busytex`, `wasm-charsheet` | run the Wasm builds under Node as native commands, so the scripts above can drive them |
-| `browser-test` | typesets YAML files in headless Chrome or Firefox (`web/selftest.html`) and times first, warm, and reloaded runs |
+| `browser-test` | typesets YAML files in headless Chrome or Firefox (`web/selftest.html`, from a URL or from the typesetting files, which it serves itself) and times first, warm, and reloaded runs |
 
 `baseline/timings.tsv` times native TeX Live; `baseline/browser-timings.tsv`
 times Chrome and Firefox with files from a local web server, and

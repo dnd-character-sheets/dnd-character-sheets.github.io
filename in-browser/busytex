@@ -2,7 +2,7 @@
 // busytex -- run a BusyTeX applet under Node as if it were a native command
 //
 // usage: busytex APPLET ARG...
-//        APPLET ARG...     (through a link named APPLET, as in browser/wasm-bin)
+//        APPLET ARG...     (through a link named APPLET, as in in-browser/wasm-bin)
 //
 // APPLET is pdftex, xetex, xdvipdfmx, or kpsewhich; pdflatex and xelatex
 // mean pdftex and xetex with that program name.  Environment variable

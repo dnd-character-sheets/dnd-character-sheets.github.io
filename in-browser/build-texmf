@@ -5,15 +5,15 @@
 #
 # Copies the TeX Live files named in each LIST (see texlive-files) from
 # the TeX Live snapshot in the external assets (see
-# refresh-texlive-snapshot) into DIR (default browser/build/texmf), then
-# adds browser/texmf, the snapshot's texmf.cnf, and a pdftex.map holding
+# refresh-texlive-snapshot) into DIR (default in-browser/build/texmf), then
+# adds in-browser/texmf, the snapshot's texmf.cnf, and a pdftex.map holding
 # only the fonts whose TFMs are in DIR.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=$root/browser/build/texmf
-snapshot=$root/browser/build/external-assets/texlive
+dir=$root/in-browser/build/texmf
+snapshot=$root/in-browser/build/external-assets/texlive
 
 while getopts d: opt; do
   case $opt in
@@ -31,12 +31,12 @@ while read -r f; do
     install -D -m 644 "$snapshot/$f" "$dir/$f"
   else
     echo "$arg0: $f is not in the TeX Live snapshot;" \
-         "see \"Refreshing the TeX Live snapshot\" in browser/INSTALL.md" >&2
+         "see \"Refreshing the TeX Live snapshot\" in in-browser/INSTALL.md" >&2
     failed=1
   fi
 done < <(sort -u "$@")
 
-cp -r "$root/browser/texmf/." "$dir/"
+cp -r "$root/in-browser/texmf/." "$dir/"
 install -D -m 644 "$snapshot/web2c/texmf.cnf" "$dir/web2c/texmf.cnf"
 
 map=$dir/fonts/map/pdftex/pdftex.map

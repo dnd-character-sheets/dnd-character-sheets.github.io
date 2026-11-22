@@ -1,4 +1,0 @@
-# The external assets that the browser build uses: a repository, and the
-# commit of it that browser/fetch-external-assets checks out in
-# browser/build/external-assets.  See browser/INSTALL.md.
-https://github.com/dnd-character-sheets/external-assets.git 4456c2155f0a9dc4da60ba7f5b9ce4952b222c6d

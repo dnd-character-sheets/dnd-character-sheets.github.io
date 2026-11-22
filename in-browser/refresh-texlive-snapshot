@@ -4,19 +4,19 @@
 # usage: refresh-texlive-snapshot [DIR]
 #
 # Replaces DIR/texlive with the TeX Live files that the browser engines
-# read: those named in browser/texlive/*.files, plus texmf.cnf and
+# read: those named in in-browser/texlive/*.files, plus texmf.cnf and
 # pdftex.map, each from the first of this machine's TeX Live trees
-# (browser/texlive-trees) that has it.  DIR/texlive/SOURCE says which
+# (in-browser/texlive-trees) that has it.  DIR/texlive/SOURCE says which
 # TeX Live they came from.  DIR is a checkout of the external-assets
-# repository (default browser/build/external-assets).  See "Refreshing
-# the TeX Live snapshot" in browser/INSTALL.md.
+# repository (default in-browser/build/external-assets).  See "Refreshing
+# the TeX Live snapshot" in in-browser/INSTALL.md.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-snapshot=${1:-$root/browser/build/external-assets}/texlive
+snapshot=${1:-$root/in-browser/build/external-assets}/texlive
 
-mapfile -t trees < <("$root/browser/texlive-trees")
+mapfile -t trees < <("$root/in-browser/texlive-trees")
 rm -rf "$snapshot"
 failed=0
 while read -r f; do
@@ -26,7 +26,7 @@ while read -r f; do
   echo "$arg0: $f is not in this machine's TeX Live" >&2
   failed=1
 done < <(printf '%s\n' web2c/texmf.cnf fonts/map/pdftex/updmap/pdftex.map |
-           sort -u - "$root"/browser/texlive/*.files)
+           sort -u - "$root"/in-browser/texlive/*.files)
 
 {
   tex --version | sed -n 1p
