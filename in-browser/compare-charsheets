@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# compare-charsheets -- check that charsheet in WebAssembly does what bin/charsheet does
+#
+# usage: compare-charsheets YAML...
+#
+# Runs `bin/charsheet -wasm` natively and in the WebAssembly Lua that the
+# web form uses (wasm-charsheet) on each YAML file, and prints the name of
+# each file for which the two differ in TeX, messages, or exit status.
+# The templates' directory is /charsheet/templates in WebAssembly and
+# templates/ in this checkout natively; that difference is ignored.
+
+set -uo pipefail
+arg0=$(basename "$0")
+root=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# outcome WHICH YAML: write WHICH's TeX and messages, normalized, to $tmp/WHICH.out
+outcome() {
+  local status
+  case $1 in
+    native) "$root/bin/charsheet" -wasm -o "$tmp/sheet.tex" "$2" 2> "$tmp/messages" ;;
+    wasm)   "$root/in-browser/wasm-charsheet" -o "$tmp/sheet.tex" "$2" 2> "$tmp/messages" ;;
+  esac
+  status=$?
+  { echo "exit $status"; cat "$tmp/messages" "$tmp/sheet.tex" 2>/dev/null; } |
+    sed "s|$root/templates|/charsheet/templates|g" > "$tmp/$1.out"
+  rm -f "$tmp/sheet.tex"
+}
+
+differ=0
+for yaml; do
+  outcome native "$yaml"
+  outcome wasm "$yaml"
+  cmp -s "$tmp/native.out" "$tmp/wasm.out" || { echo "$yaml"; differ=$((differ + 1)); }
+done
+echo "$arg0: $# YAML files, $differ different" >&2
+[[ $differ -eq 0 ]]

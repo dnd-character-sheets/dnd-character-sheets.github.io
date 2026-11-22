@@ -35,7 +35,7 @@ end
 -- basename picks behavior (charsheet/gmsheet/gmspells) and has to come
 -- from how we were invoked -- e.g. a symlink's own name -- so it is
 -- read from arg[0] as given, never resolved.
-local basename = arg[0]:gsub('^.*/', ''):gsub('^exported%-', '')
+local basename = arg[0]:gsub('^.*/', '')
 
 local function eprintf(...)
   return io.stderr:write(basename, ': ', stringf(...))

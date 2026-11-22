@@ -4,16 +4,16 @@
 # usage: build-formats [-d DIR]
 #
 # Writes DIR/charsheet-pdftex.fmt and DIR/charsheet-xetex.fmt (default
-# DIR: browser/build/fmt-native).  Each is built in two steps: a LaTeX
-# kernel format with only English hyphenation (browser/texmf), then
-# browser/charsheet-format.tex on top of it.  Environment variables
+# DIR: in-browser/build/fmt-native).  Each is built in two steps: a LaTeX
+# kernel format with only English hyphenation (in-browser/texmf), then
+# in-browser/charsheet-format.tex on top of it.  Environment variables
 # PDFTEX and XETEX name the engines; a format must be built by the same
 # engine build that will load it.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=$root/browser/build/fmt-native
+dir=$root/in-browser/build/fmt-native
 
 while getopts d: opt; do
   case $opt in
@@ -37,7 +37,7 @@ done
 # loads.  A fixed date, and paths relative to DIR, make rebuilding from
 # the same sources, in any checkout, make the same formats.
 rel=$(realpath --relative-to=. "$root")   # . is DIR
-export TEXINPUTS=".:$rel/browser/texmf//:$rel/browser:$rel/templates//:"
+export TEXINPUTS=".:$rel/in-browser/texmf//:$rel/in-browser:$rel/templates//:"
 export TEXFORMATS=.
 export SOURCE_DATE_EPOCH=1700000000 FORCE_SOURCE_DATE=1
 declare -A engines=([pdftex]=${PDFTEX:-pdftex} [xetex]=${XETEX:-xetex})

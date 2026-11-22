@@ -1,7 +1,7 @@
 // pdf-server.js -- a service worker that serves the PDFs the character form makes
 //
 // The form keeps the newest PDF in the cache `typeset-pdfs` under
-// typesetter/pdf/NAME, with the headers a server would send, and opens a
+// typesetting/pdf/NAME, with the headers a server would send, and opens a
 // tab there; this worker answers that request, so that the browser shows
 // the PDF and saves it as NAME.  Other requests go to the network.
 

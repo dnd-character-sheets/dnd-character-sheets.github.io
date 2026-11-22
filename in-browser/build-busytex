@@ -5,18 +5,18 @@
 #
 # Builds BusyTeX (github.com/busytex/busytex) at the commit of its
 # release build_wasm_4499aa6..., linking only pdfTeX, XeTeX, xdvipdfmx,
-# and kpsewhich, and only the ICU data in browser/icu-data.keep, and
+# and kpsewhich, and only the ICU data in in-browser/icu-data.keep, and
 # writes DIR/busytex.js and DIR/busytex.wasm (default
-# browser/build/engines/busytex-slim).  Source and build trees live in
-# browser/build/src/busytex.  Needs git, wget, emscripten, gcc, cmake,
+# in-browser/build/engines/busytex-slim).  Source and build trees live in
+# in-browser/build/src/busytex.  Needs git, wget, emscripten, gcc, cmake,
 # gperf, perl, and python3.  The first build takes about half an hour;
 # later ones rebuild only what changed.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=$root/browser/build/engines/busytex-slim
-src=$root/browser/build/src/busytex
+dir=$root/in-browser/build/engines/busytex-slim
+src=$root/in-browser/build/src/busytex
 commit=4499aa69fd3cf77ad86a47287d9a5193cf5ad993
 
 while getopts d: opt; do
@@ -55,7 +55,7 @@ for goal in "${goals[@]}"; do
   make -j"$(nproc)" "${settings[@]}" "$goal" >&2
 done
 
-# Replace ICU's 21 MB of data with the items in browser/icu-data.keep.
+# Replace ICU's 21 MB of data with the items in in-browser/icu-data.keep.
 # The line-break rules refer to dictionaries that are left out; without
 # them, ICU breaks lines in CJK and Southeast Asian text by rule alone.
 echo "$arg0: ICU data" >&2
@@ -64,7 +64,7 @@ lib=build/wasm/texlive/libs/icu/icu-build/lib
 work=$src/build/wasm/icudata
 dat=source/texlive/libs/icu/icu-src/source/data/in/icudt72l.dat
 mkdir -p "$work"
-mapfile -t keep < <(grep -v '^#' "$root/browser/icu-data.keep" | grep .)
+mapfile -t keep < <(grep -v '^#' "$root/in-browser/icu-data.keep" | grep .)
 "$bin/icupkg" -l "$dat" | while read -r item; do
   for pattern in "${keep[@]}"; do [[ $item == $pattern ]] && continue 2; done
   echo "$item"

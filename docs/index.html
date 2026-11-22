@@ -15,7 +15,7 @@
     <div style="text-align: center; font-size: 0.8em; color: #555; margin-bottom: 1em;">
         <A style="padding: 2em;" href="README.html">(Read about the project)</A>
         
-        <span style="padding: 2em;">Version: tomato</span>
+        <span style="padding: 2em;">Version: udon</span>
     </div>
 
         <div style="margin-bottom: 0.5em;">
@@ -1788,11 +1788,11 @@
             URL.revokeObjectURL(url);
         }
         
-        // The typesetter (typesetter/typeset-worker.js, see browser/README.md)
+        // The typesetter (typesetting/typeset-worker.js, see in-browser/README.md)
         // runs charsheet and TeX in the browser.  It starts loading as the page
         // loads, and it answers each YAML sheet with a PDF, or with the console
         // output of each program it ran, which failurePage presents.
-        const typesetter = new Worker('typesetter/typeset-worker.js');
+        const typesetter = new Worker('typesetting/typeset-worker.js');
         const typesetterTabs = [];   // { tab, name } awaiting results, in request order; tab null if blocked
         typesetter.onmessage = async ({ data }) => {
             if (data.status) return console.log('typesetter:', data.status);
@@ -1821,12 +1821,12 @@
             }, 50);
         }
 
-        // A PDF opens from typesetter/pdf/NAME, where the service worker
-        // typesetter/pdf-server.js serves it with the headers a server would
+        // A PDF opens from typesetting/pdf/NAME, where the service worker
+        // typesetting/pdf-server.js serves it with the headers a server would
         // send, so that the browser shows it and saves it as NAME.
         // (The form is outside the worker's scope, so navigator.serviceWorker.ready
         // never resolves; the registration's own worker must become active.)
-        const pdfServer = navigator.serviceWorker?.register('typesetter/pdf-server.js')
+        const pdfServer = navigator.serviceWorker?.register('typesetting/pdf-server.js')
             .then(registration => new Promise(resolve => {
                 const worker = registration.installing || registration.waiting;
                 if (registration.active || !worker) return resolve(registration);
@@ -1842,7 +1842,7 @@
                 return URL.createObjectURL(new Blob([failurePage(data.failure, name)], { type: 'text/html; charset=utf-8' }));
             }
             if (!await pdfServer) return URL.createObjectURL(data.pdf);
-            const url = new URL('typesetter/pdf/' + name, location).href;
+            const url = new URL('typesetting/pdf/' + name, location).href;
             const pdfs = await caches.open('typeset-pdfs');
             for (const old of await pdfs.keys()) await pdfs.delete(old);
             await pdfs.put(url, new Response(data.pdf, { headers: {
@@ -1871,7 +1871,7 @@
             const retried = `${typesets} first ran with the fonts most sheets use. It stopped for want of a font, ` +
                             'so it ran again with all the fonts the typesetter has.';
             const rebuild = 'Using that font requires rebuilding the typesetter with more fonts; see ' +
-                            '<a href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/browser/INSTALL.md#adding-fonts">' +
+                            '<a href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/in-browser/INSTALL.md#adding-fonts">' +
                             'Adding fonts</a> in its instructions.';
             const explanations = {
                 charsheet: 'Before TeX runs, charsheet turns your YAML into TeX. It stopped with the message below, so there is no PDF.',

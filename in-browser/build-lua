@@ -3,20 +3,20 @@
 #
 # usage: build-lua [-d DIR]
 #
-# Writes DIR/lua.js and DIR/lua.wasm (default DIR browser/build/lua):
+# Writes DIR/lua.js and DIR/lua.wasm (default DIR in-browser/build/lua):
 # Lua 5.1.5 with lyaml built in, as an Emscripten module whose factory is
 # createLua.  lyaml's C module registers itself as `yaml` like any
 # library that luaL_openlibs opens, and its Lua modules sit where Lua
 # looks by default, /usr/local/share/lua/5.1/lyaml.  Lua and lyaml come
 # from the external assets; libyaml is downloaded from GitHub.  Each is
-# unpacked into browser/build/src.
+# unpacked into in-browser/build/src.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=$root/browser/build/lua
-assets=$root/browser/build/external-assets
-src=$root/browser/build/src
+dir=$root/in-browser/build/lua
+assets=$root/in-browser/build/external-assets
+src=$root/in-browser/build/src
 
 lua_version=5.1.5
 lyaml_version=6.2.9
@@ -52,7 +52,7 @@ if [[ ! -f $libyaml_tarball ]]; then
 fi
 echo "$libyaml_sha256  $libyaml_tarball" | sha256sum -c --quiet - ||
   { echo "$arg0: $libyaml_tarball has the wrong SHA-256;" \
-         "see \"A download fails\" in browser/INSTALL.md" >&2; exit 1; }
+         "see \"A download fails\" in in-browser/INSTALL.md" >&2; exit 1; }
 
 lua=$(unpacked "$assets/lua-$lua_version.tar.gz")
 lyaml=$(unpacked "$assets/lyaml-$lyaml_version.tar.gz")

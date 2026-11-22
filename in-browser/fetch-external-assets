@@ -3,15 +3,15 @@
 #
 # usage: fetch-external-assets
 #
-# Clones the repository named in browser/external-assets into
-# browser/build/external-assets, or fetches into the clone already
-# there, and checks out the commit named in browser/external-assets.
+# Clones the repository named in in-browser/external-assets into
+# in-browser/build/external-assets, or fetches into the clone already
+# there, and checks out the commit named in in-browser/external-assets.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=$root/browser/build/external-assets
-read -r url commit < <(grep -v '^#' "$root/browser/external-assets")
+dir=$root/in-browser/build/external-assets
+read -r url commit < <(grep -v '^#' "$root/in-browser/external-assets")
 
 [[ -d $dir/.git ]] || git clone -q --no-checkout "$url" "$dir"
 if [[ -n $(git -C "$dir" status --porcelain) ]]; then

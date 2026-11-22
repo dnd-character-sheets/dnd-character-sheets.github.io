@@ -1,28 +1,29 @@
 #!/usr/bin/env bash
-# build-typesetter -- assemble the files that the form's typesetter loads
+# build-typesetting -- assemble the files that the web form typesets with
 #
-# usage: build-typesetter [-d DIR]
+# usage: build-typesetting [-d DIR]
 #
-# Fills DIR (default browser/build/typesetter), which the form expects
-# as typesetter/ beside it, with the worker (typeset-worker.js), BusyTeX,
+# Fills DIR (default docs/typesetting), which the form expects as
+# typesetting/ beside it, with the worker (typeset-worker.js), BusyTeX,
 # Lua with charsheet, the formats, the TeX Live files that sheets need
-# (core.tar, with the templates), the rest of their font families
-# (extras.tar), pdf-server.js, and selftest.html for browser-test.
-# Each file NAME the worker loads is stored as NAME-HASH.gz, compressed
-# by pigz -11 (zopfli) so that it downloads compressed from any server,
-# with HASH from its contents so that each URL always means the same
-# bytes; manifest.json maps NAME to NAME-HASH.gz.  Environment variable BUSYTEX
-# names the directory holding busytex.js and busytex.wasm (default
-# browser/build/engines/busytex-slim).  Run build-busytex, build-lua,
-# build-texmf (with all three lists in browser/texlive), and
-# build-formats (with the same BusyTeX, into browser/build/fmt-busytex)
-# first.
+# (core.tar, with the layouts, styles, and images from templates/), the
+# rest of their font families (extras.tar), pdf-server.js, and
+# selftest.html for browser-test.  Each file NAME the worker loads is
+# stored as NAME-HASH.gz, compressed by pigz -11 (zopfli) so that it
+# downloads compressed from any server, with HASH from its contents so
+# that each URL always means the same bytes; manifest.json maps NAME to
+# NAME-HASH.gz.  Environment variable BUSYTEX names the directory holding
+# busytex.js and busytex.wasm (default in-browser/build/engines/busytex-slim).
+# Run build-busytex, build-lua, build-texmf (with all three lists in
+# in-browser/texlive), and build-formats (with the same BusyTeX, into
+# in-browser/build/fmt-busytex) first, and put the charsheet the browser
+# runs, with its Lua modules bundled in, in in-browser/build/lua/charsheet.lua.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-build=$root/browser/build
-dir=$build/typesetter
+build=$root/in-browser/build
+dir=$root/docs/typesetting
 
 while getopts d: opt; do
   case $opt in
@@ -35,7 +36,7 @@ find "$dir" -mindepth 1 -maxdepth 1 -type f -delete
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-cp "$root"/browser/web/* "$dir/"
+cp "$root"/in-browser/web/* "$dir/"
 
 # Rebuilding from the same sources makes the same files, so their hashed
 # names change only when their contents do: the gzip headers and tar
@@ -63,9 +64,9 @@ stage() {
   sort -u "$@" | while read -r f; do install -D -m 644 "$build/texmf/$f" "$d/texmf/$f"; done
 }
 
-stage "$tmp/core" "$root/browser/texlive/sheets.files" \
+stage "$tmp/core" "$root/in-browser/texlive/sheets.files" \
       <(cd "$build/texmf" && find web2c fonts/map/pdftex fonts/conf -type f) \
-      <(cd "$root/browser/texmf" && find . -type f | sed 's#^\./##')
+      <(cd "$root/in-browser/texmf" && find . -type f | sed 's#^\./##')
 mkdir -p "$tmp/core/charsheet/templates"
 cp -L "$root"/templates/{charsheet,charsheet-packages,articlesize}.sty \
       "$root"/templates/{splash.png,splash-nocolor.png,merman.pdf} \
@@ -73,7 +74,7 @@ cp -L "$root"/templates/{charsheet,charsheet-packages,articlesize}.sty \
 "${tar[@]}" -C "$tmp/core" -cf "$tmp/core.tar" texmf charsheet
 zipped "$tmp/core.tar" core.tar
 
-stage "$tmp/extras" "$root/browser/texlive/extras.files"
+stage "$tmp/extras" "$root/in-browser/texlive/extras.files"
 "${tar[@]}" -C "$tmp/extras" -cf "$tmp/extras.tar" texmf
 zipped "$tmp/extras.tar" extras.tar
 

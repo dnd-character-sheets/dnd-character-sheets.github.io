@@ -10,8 +10,11 @@ local function errorf(...) return error(stringf(...)) end
 local function runf(...) return os.execute(stringf(...)) end
 ----------------------------------------------------------------
 
+-- Each named YAML block goes to DIR/NAME.yaml (-d DIR, default /tmp), so
+-- that tests can keep their files in a directory of their own
 local fields = require 'flags'.parser()
   :bool 'keys'
+  :string('d', '/tmp')
   :parse(arg)
 
 local default = { }
@@ -57,7 +60,7 @@ else
     if k == default then
       dump(io.stdout, lines)
     else
-      dump(assert(io.open(stringf('/tmp/%s.yaml', k), 'w')), lines)
+      dump(assert(io.open(stringf('%s/%s.yaml', fields.d, k), 'w')), lines)
     end
   end
 end

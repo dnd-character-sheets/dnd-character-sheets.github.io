@@ -3,7 +3,7 @@
 #
 # usage: record-baseline [-d DIR] [-n RUNS] [-f FMTDIR] CASES-FILE...
 #
-# For each case (format described in browser/baseline/cases), writes
+# For each case (format described in in-browser/baseline/cases), writes
 # DIR/NAME.{yaml,tex,pdf,fls,log} and prints a tab-separated line
 #
 #     NAME  ENGINE  LUA-SECONDS  TEX-SECONDS  PAGES  PDF-BYTES
@@ -17,7 +17,7 @@
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-dir=$root/browser/build/baseline
+dir=$root/in-browser/build/baseline
 runs=1
 fmtdir=
 
@@ -39,6 +39,22 @@ flags=(-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape
 declare -A engines=([pdftex]=${PDFLATEX:-pdflatex} [xetex]=${XELATEX:-xelatex})
 
 now() { echo "${EPOCHREALTIME/./}"; }                    # microseconds
+
+# with_layout LAYOUT: the YAML on standard input, with top-level LAYOUT set
+# to LAYOUT (unless it is -), after any leading --- line
+with_layout() {
+  awk -v layout="$1" '
+    layout == "-"  { print; next }
+    /^LAYOUT:/     { $0 = "LAYOUT: " layout; found = 1 }
+                   { line[NR] = $0 }
+    END {
+      if (layout == "-") exit
+      first = line[1] == "---" ? 2 : 1
+      if (first == 2) print line[1]
+      if (!found) print "LAYOUT: " layout
+      for (i = first; i <= NR; i++) print line[i]
+    }'
+}
 seconds() { printf '%d.%03d' $(($1 / 1000000)) $(($1 % 1000000 / 1000)); }
 
 cd "$root"
@@ -50,7 +66,9 @@ for cases in "$@"; do
     layout_args=()
     [[ $layout != - ]] && layout_args=(-t "$layout")
 
-    bash -c "$command" > "$dir/$name.yaml"
+    # The YAML names its layout, so that typesetting it elsewhere, as
+    # browser-test does, uses the same layout
+    bash -c "$command" | with_layout "$layout" > "$dir/$name.yaml"
     t0=$(now)
     bin/charsheet -templates templates "${layout_args[@]}" \
                   -o "$dir/$name.tex" "$dir/$name.yaml" 2> "$dir/$name.charsheet-stderr" || true

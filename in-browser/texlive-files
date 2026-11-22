@@ -15,7 +15,7 @@
 #            directory of font definition (.fd) files
 #
 # Configuration that TeX Live generates (language.dat, updmap font maps,
-# texmf.cnf, ls-R) is omitted; browser/texmf supplies its own.
+# texmf.cnf, ls-R) is omitted; in-browser/texmf supplies its own.
 
 set -euo pipefail
 arg0=$(basename "$0")
@@ -37,11 +37,11 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 trace() { strace -f -qq -e trace=openat,open -o "$tmp/$1.strace" "${@:2}"; }
-trace formats "$root/browser/build-formats" -d "$tmp/fmt"
+trace formats "$root/in-browser/build-formats" -d "$tmp/fmt"
 trace sheets \
-  "$root/browser/record-baseline" -f "$tmp/fmt" -d "$tmp/sheets" "$root/browser/baseline/cases" > /dev/null
+  "$root/in-browser/record-baseline" -f "$tmp/fmt" -d "$tmp/sheets" "$root/in-browser/baseline/cases" > /dev/null
 
-mapfile -t trees < <("$root/browser/texlive-trees")
+mapfile -t trees < <("$root/in-browser/texlive-trees")
 
 # opened STAGE: the TeX Live files opened during STAGE (formats or sheets)
 opened() {

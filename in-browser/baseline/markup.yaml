@@ -1,5 +1,5 @@
 # Markup that sheets may use in their text, gathered in one sheet so
-# that tracing it (browser/texlive-files) finds the fonts such text needs.
+# that tracing it (in-browser/texlive-files) finds the fonts such text needs.
 # charsheet escapes ^ and _, so mathematics has no scripts.
 CHARACTER NAME: Marcus Markup
 CLASS: Wizard

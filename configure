@@ -2,13 +2,15 @@
 #
 # configure -- check that this machine has what charsheet needs
 #
-# usage: configure [-no-browser]
+# usage: configure [-no-in-browser] [-local-deploy-to DIR]
 #
-# Checks for what bin/charsheet needs and, unless -no-browser is given,
-# for what building the browser typesetter needs (browser/INSTALL.md).
-# Writes config.mk, which tells mk whether `mk all` builds the
-# typesetter.  Run it after cloning, and again whenever you reinstall
-# Lua, luarocks packages, TeX Live, or Emscripten on this machine.
+# Checks for what bin/charsheet needs and, unless -no-in-browser is given,
+# for what building the in-browser typesetting needs (in-browser/INSTALL.md).
+# Writes config.mk, which tells make whether `make all` builds the
+# in-browser typesetting and where `make deploy-local` copies the site
+# (DIR, default ~/public_html/dnd-character-sheets, or HOST:DIR as rsync
+# takes it).  Run it after cloning, and again whenever you reinstall Lua,
+# luarocks packages, TeX Live, or Emscripten on this machine.
 
 set -euo pipefail
 
@@ -19,11 +21,16 @@ charsheet=$here/bin/charsheet
 note() { echo "$arg0: $*" 1>&2; }
 fail() { echo "$arg0: $*" 1>&2; exit 1; }
 
-case "$*" in
-  '')          browser=yes ;;
-  -no-browser) browser=no ;;
-  *)           echo "usage: $arg0 [-no-browser]" 1>&2; exit 2 ;;
-esac
+usage() { echo "usage: $arg0 [-no-in-browser] [-local-deploy-to DIR]" 1>&2; exit 2; }
+in_browser=yes
+local_deploy_to=$HOME/public_html/dnd-character-sheets
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -no-in-browser)   in_browser=no; shift ;;
+    -local-deploy-to) [[ $# -ge 2 ]] || usage; local_deploy_to=$2; shift 2 ;;
+    *)                usage ;;
+  esac
+done
 
 # ---- realpath -----------------------------------------------------------
 # bin/charsheet uses realpath, when present, to resolve a symlink to
@@ -135,12 +142,20 @@ fi
 rm -f "$pdf"
 note "bin/charsheet runs, via '${run[*]}'"
 
-# ---- browser typesetter -------------------------------------------------
-if [[ $browser == yes ]]; then
-  # fail_browser MESSAGE: fail, saying how to configure without the typesetter
-  fail_browser() {
+# ---- site ----------------------------------------------------------------
+# Building the site, the samples, and the tests needs GNU make; the site's
+# pages also need pandoc, and the README's images ImageMagick.
+make --version 2>/dev/null | grep -q '^GNU Make' ||
+  note "GNU make not found; you need it only to build the site, samples, or tests (make)"
+command -v pandoc >/dev/null 2>&1 ||
+  note "pandoc not found; you need it only to rebuild the site's pages (make site)"
+
+# ---- in-browser typesetting ----------------------------------------------
+if [[ $in_browser == yes ]]; then
+  # fail_in_browser MESSAGE: fail, saying how to configure without the in-browser typesetting
+  fail_in_browser() {
     fail "$*
-$arg0: to configure without the browser typesetter, run '$arg0 -no-browser'"
+$arg0: to configure without the in-browser typesetting, run '$arg0 -no-in-browser'"
   }
 
   # commands the build runs, and the Debian packages that provide them
@@ -154,38 +169,38 @@ $arg0: to configure without the browser typesetter, run '$arg0 -no-browser'"
     command -v "$c" >/dev/null 2>&1 || missing+=("$c")
   done
   if [[ ${#missing[@]} -gt 0 ]]; then
-    note "building the browser typesetter needs these commands, which are not on \$PATH:" \
+    note "building the in-browser typesetting needs these commands, which are not on \$PATH:" \
          $(printf '%s\n' "${missing[@]}" | sort)
     if [[ -f /etc/debian_version ]]; then
       note "to install them: sudo apt install" \
            $(for c in "${missing[@]}"; do echo "${package[$c]}"; done | sort -u)
     fi
-    fail_browser "see \"Prerequisites\" in browser/INSTALL.md"
+    fail_in_browser "see \"Prerequisites\" in in-browser/INSTALL.md"
   fi
   make --version 2>/dev/null | grep -q '^GNU Make' ||
-    fail_browser "BusyTeX's build needs GNU make, but 'make' is another make; see \"Prerequisites\" in browser/INSTALL.md"
+    fail_in_browser "BusyTeX's build needs GNU make, but 'make' is another make; see \"Prerequisites\" in in-browser/INSTALL.md"
 
   version=$(emcc --version 2>/dev/null | sed -nE '1s/.* ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
   IFS=. read -r major minor patch <<< "${version:-0.0.0}"
   if [[ ! ( $major == 3 && $minor == 1 && $patch -ge 69 ) ]]; then
-    note "warning: emcc is Emscripten ${version:-of unknown version}, but the typesetter is"
-    note "warning: tested with 3.1.69; it may fail to build BusyTeX, or build one that"
-    note "warning: behaves differently; see \"Emscripten versions\" in browser/INSTALL.md"
+    note "warning: emcc is Emscripten ${version:-of unknown version}, but the in-browser typesetting"
+    note "warning: is tested with 3.1.69; it may fail to build BusyTeX, or build one that"
+    note "warning: behaves differently; see \"Emscripten versions\" in in-browser/INSTALL.md"
   fi
 
-  read -r _ commit < <(grep -v '^#' "$here/browser/external-assets")
-  assets=$here/browser/build/external-assets
+  read -r _ commit < <(grep -v '^#' "$here/in-browser/external-assets")
+  assets=$here/in-browser/build/external-assets
   if [[ $(git -C "$assets" rev-parse HEAD 2>/dev/null) != "$commit" ||
         -n $(git -C "$assets" status --porcelain 2>/dev/null) ]]; then
-    fail_browser "browser/build/external-assets does not hold the commit named in browser/external-assets;
-$arg0: run browser/fetch-external-assets, then $arg0 again (see \"Building\" in browser/INSTALL.md)"
+    fail_in_browser "in-browser/build/external-assets does not hold the commit named in in-browser/external-assets;
+$arg0: run in-browser/fetch-external-assets, then $arg0 again (see \"Building\" in in-browser/INSTALL.md)"
   fi
-  note "found everything that building the browser typesetter needs"
+  note "found everything that building the in-browser typesetting needs"
 
   # Compare the TeX Live snapshot with this machine's TeX Live.
   if command -v kpsewhich >/dev/null 2>&1; then
     snapshot=$assets/texlive
-    mapfile -t trees < <("$here/browser/texlive-trees")
+    mapfile -t trees < <("$here/in-browser/texlive-trees")
     mapfile -t files < <(cd "$snapshot" && find . -type f ! -name SOURCE -printf '%P\n')
     mine=()
     for f in "${files[@]}"; do
@@ -196,14 +211,23 @@ $arg0: run browser/fetch-external-assets, then $arg0 again (see \"Building\" in 
     differ=$(paste <(cd "$snapshot" && sha256sum -- "${files[@]}" | cut -c1-64) \
                    <(sha256sum -- "${mine[@]}" | cut -c1-64) | awk '$1 != $2' | wc -l)
     if [[ $differ -gt 0 ]]; then
-      note "warning: $differ of the ${#files[@]} TeX Live files that the browser typesetter uses"
+      note "warning: $differ of the ${#files[@]} TeX Live files that the in-browser typesetting uses"
       note "warning: differ from this machine's TeX Live, so the web form's PDFs may differ"
       note "warning: from bin/charsheet's; see \"When browser and native PDFs differ\""
-      note "warning: in browser/INSTALL.md"
+      note "warning: in in-browser/INSTALL.md"
     fi
   fi
 fi
-echo "BROWSER=$browser" > "$here/config.mk"
+first_run=$([[ -f $here/config.mk ]] && echo no || echo yes)
+printf 'IN_BROWSER=%s\nLOCAL_DEPLOY_TO=%s\n' "$in_browser" "$local_deploy_to" > "$here/config.mk"
+note "wrote config.mk: IN_BROWSER=$in_browser, LOCAL_DEPLOY_TO=$local_deploy_to"
+
+# In a fresh checkout, every file has the time of the checkout, so make may
+# think that committed generated files, such as docs/*.html, are out of
+# date and need tools to rebuild them; touch them in order instead.
+if [[ $first_run == yes ]] && make --version 2>/dev/null | grep -q '^GNU Make'; then
+  make -s -C "$here" touch-committed
+fi
 
 note "configured.  charsheet finds its own templates/, Lua modules, and"
 note "TeX search path; just put $here/bin on \$PATH, or symlink"
