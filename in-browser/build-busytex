@@ -25,14 +25,23 @@ while getopts d: opt; do
     *) echo "usage: $arg0 [-d DIR]" >&2; exit 2 ;;
   esac
 done
+mkdir -p "$dir"
+dir=$(cd "$dir" && pwd)   # absolute, since the build runs in $src
 
 [[ -d $src ]] || git clone -q https://github.com/busytex/busytex "$src"
 git -C "$src" checkout -q $commit
 
+# The engine names the files it was built from relative to $src, and
+# fontconfig's prefix (where nothing is installed) is fixed, so that the
+# engine is the same wherever it is built and holds no builder's paths.
+relative="-ffile-prefix-map=$src=."
+
 settings=(
   # TeX Live 2023 predates errors that GCC 14 and Clang 16 raise by default
   CFLAGS_OPT_native='-O3 -fpermissive'
-  CFLAGS_OPT_wasm='-Oz -Wno-error=incompatible-function-pointer-types -Wno-error=int-conversion -Wno-error=implicit-function-declaration -Wno-error=implicit-int'
+  CFLAGS_OPT_wasm="-Oz -Wno-error=incompatible-function-pointer-types -Wno-error=int-conversion -Wno-error=implicit-function-declaration -Wno-error=implicit-int $relative"
+  CFLAGS_wasm_OPT="$relative"   # the name BusyTeX's Makefile gives expat's flags
+  PREFIX_wasm=/usr/local
   # only pdfTeX, XeTeX, xdvipdfmx, and kpsewhich
   OPTS_BUSYTEX_COMPILE_wasm='-DBUSYTEX_KPSE -DBUSYTEX_XDVIPDFMX -DBUSYTEX_XETEX -DBUSYTEX_PDFTEX'
   OBJ_LUAHBTEX= OBJ_BIBTEX= OBJ_MAKEINDEX=
@@ -81,5 +90,4 @@ emar crs "$lib/libicudata.a" "$work/icudt72l_dat.o"
 echo "$arg0: build/wasm/busytex.js" >&2
 rm -f build/wasm/busytex.js build/wasm/busytex.wasm
 make -j"$(nproc)" "${settings[@]}" build/wasm/busytex.js >&2
-mkdir -p "$dir"
 cp build/wasm/busytex.js build/wasm/busytex.wasm "$dir/"
