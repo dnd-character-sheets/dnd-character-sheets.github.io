@@ -24,6 +24,9 @@ done
 shift $((OPTIND - 1))
 mkdir -p "$dir"
 cd "$dir"
+# Each run writes new formats, even when they are the same as the old ones,
+# so that their times show they are up to date, and a failed run leaves none.
+rm -f -- *.fmt
 
 # The format holds caster.tex's preamble up to \endofdump, so every
 # layout must start with those same lines, comments aside.
