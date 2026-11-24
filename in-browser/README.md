@@ -34,7 +34,8 @@ receives the files it needs:
 
 | Path | Contents |
 |---|---|
-| `/charsheet/bin/charsheet` | `charsheet.lua`: `bin/charsheet` with its Lua modules bundled in (`exported/bin/charsheet` in the private repository) |
+| `/charsheet/bin/charsheet` | `charsheet.lua`: a copy of `bin/charsheet` |
+| `/charsheet/lib/lua/` | the Lua modules `bin/charsheet` uses, where it looks for them |
 | `/usr/local/share/lua/5.1/lyaml/` | lyaml's Lua modules, built into `lua.wasm` |
 | `/charsheet/templates/` | layouts, `charsheet.sty`, `charsheet-packages.sty`, `articlesize.sty`, images |
 | `/texmf/` | the TeX Live files that sheets read, `texmf.cnf`, a small `pdftex.map`, `fonts.conf` |
@@ -115,7 +116,8 @@ directory that `./configure` chose, to try them:
 in-browser/fetch-external-assets              # when in-browser/external-assets changes
 in-browser/build-busytex                      # first time about 30 minutes
 in-browser/build-lua
-cp bin/charsheet in-browser/build/lua/charsheet.lua   # exported/bin/charsheet in the private repository
+cp bin/charsheet in-browser/build/lua/charsheet.lua
+cp -r lib/lua/. in-browser/build/lua/modules/    # in the private repository, lib/copy-lua-modules
 in-browser/build-texmf in-browser/texlive/*.files
 BUSYTEX=$PWD/in-browser/build/engines/busytex-slim TEXMFTREE=$PWD/in-browser/build/texmf \
   PDFTEX=$PWD/in-browser/wasm-bin/pdftex XETEX=$PWD/in-browser/wasm-bin/xetex \
@@ -135,7 +137,7 @@ The page needs WebAssembly, Web Workers, and `DecompressionStream`
 
 `make test-in-browser` runs `compare-charsheets` on the repository's
 YAML files, then `record-baseline` on `baseline/cases`, `browser-test`
-in Chrome on the same YAML, and `compare-pdfs` on the two sets of PDFs.
+in the browser that `./configure` found on the same YAML, and `compare-pdfs` on the two sets of PDFs.
 
 | Script | Checks |
 |---|---|
@@ -143,7 +145,7 @@ in Chrome on the same YAML, and `compare-pdfs` on the two sets of PDFs.
 | `record-baseline` | typesets `baseline/cases` natively, optionally with formats, and times it |
 | `compare-pdfs` | PDFs alike: same bytes (ignoring `/ID`), else same pixels |
 | `busytex`, `wasm-charsheet` | run the Wasm builds under Node as native commands, so the scripts above can drive them |
-| `browser-test` | typesets YAML files in headless Chrome or Firefox (`web/selftest.html`, from a URL or from the typesetting files, which it serves itself) and times first, warm, and reloaded runs |
+| `browser-test` | typesets YAML files in headless Chrome, Chromium, or Firefox (`../lib/headless.cjs`, `web/selftest.html`, from a URL or from the typesetting files, which it serves itself) and times first, warm, and reloaded runs |
 
 `baseline/timings.tsv` times native TeX Live; `baseline/browser-timings.tsv`
 times Chrome and Firefox with files from a local web server, and

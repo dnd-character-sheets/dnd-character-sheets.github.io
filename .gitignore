@@ -8,14 +8,10 @@ miriel*.tex
 *.aux
 *.out
 *.log
-/www/homework/index.html
-/www/homework/charsheet.css
-/www/homework/render.cgi
 silver-king-*.yaml
 *.?.pdf
 *sample*.pdf
 node_modules/
-/js-testing
 /bin/ocharsheet
 /samples/wizard.pdf
 /reports
@@ -23,5 +19,4 @@ node_modules/
 /in-browser/build/
 /config.mk
 /docs/typesetting/
-/exported/
 /testing/out/

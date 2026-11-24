@@ -1,0 +1,59 @@
+#!/usr/bin/env -S node --experimental-websocket
+// test-roundtrip -- pass YAML files through the web form, as uploading and then downloading them would
+//
+// usage: test-roundtrip BROWSER DOCS OUTDIR YAML...
+//
+// Serves DOCS, the site, whose index.html is the form, and opens the form
+// in BROWSER, the command that runs Chrome, Chromium, or Firefox, headless
+// (lib/headless.cjs).  Loads each YAML file into the form through its file
+// input, as an upload does, and writes the YAML that the form would
+// download to OUTDIR/NAME.yaml.
+
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { started, served } = require('../lib/headless.cjs');
+
+const [browser, docs, outdir, ...yamls] = process.argv.slice(2);
+if (!yamls.length) {
+  console.error('usage: test-roundtrip BROWSER DOCS OUTDIR YAML...');
+  process.exit(2);
+}
+fs.mkdirSync(outdir, { recursive: true });
+
+// In the page: upload NAME holding TEXT through the form's file input, wait
+// for the form to load it, and return the YAML that the form would download.
+const roundtrip = async (name, text) => {
+  const input = document.getElementById('yaml-file');
+  const files = new DataTransfer();
+  files.items.add(new File([text], name, { type: 'text/yaml' }));
+  input.files = files.files;
+  loadedFileName = null;
+  input.dispatchEvent(new Event('change'));
+  for (let i = 0; i < 200 && loadedFileName !== name; i++) await new Promise(r => setTimeout(r, 25));
+  if (loadedFileName !== name) throw new Error(`the form did not load ${name}: ${document.getElementById('status-bar').textContent}`);
+  return createYAMLContent();
+};
+
+(async () => {
+  const b = await started(browser);
+  let status = 0;
+  try {
+    await b.open((await served(docs)) + 'index.html');
+    for (let i = 0; i < 300 && await b.evaluate('typeof createYAMLContent') !== 'function'; i++)
+      await new Promise(r => setTimeout(r, 100));
+    for (const file of yamls) {
+      const name = path.basename(file);
+      try {
+        const yaml = await b.evaluate(`(${roundtrip})(${JSON.stringify(name)}, ${JSON.stringify(fs.readFileSync(file, 'utf8'))})`);
+        fs.writeFileSync(path.join(outdir, name), yaml);
+      } catch (e) {
+        console.error(`test-roundtrip: ${file}: ${e.message}`);
+        status = 1;
+      }
+    }
+  } finally {
+    await b.close();
+  }
+  process.exit(status);
+})().catch(e => { console.error('test-roundtrip:', e.message); process.exit(1); });

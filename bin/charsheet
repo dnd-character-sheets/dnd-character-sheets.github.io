@@ -32,7 +32,7 @@ local function capture(cmd)
   return s
 end
 
--- basename picks behavior (charsheet/gmsheet/gmspells) and has to come
+-- basename picks behavior (charsheet/gmsheet/gmspells/dnd-keys) and has to come
 -- from how we were invoked -- e.g. a symlink's own name -- so it is
 -- read from arg[0] as given, never resolved.
 local basename = arg[0]:gsub('^.*/', '')
@@ -46,6 +46,24 @@ local function outf(out, ...)
   table.insert(out, stringf(...))
   return out
 end
+
+-- rootname is the checkout holding bin/.  Resolving arg[0] through
+-- realpath, when present, lets a symlink to bin/charsheet work from
+-- anywhere; in a browser, which cannot run other programs, or without
+-- realpath, arg[0] is used as given.  A relative arg[0] gets a leading ./
+-- so that `bin/charsheet` finds ./templates, not bin/templates.
+local function rootname()
+  local ok, real = pcall(capture, stringf('realpath -- %s 2>/dev/null', shell_quote(arg[0])))
+  local path = (ok and real ~= '' and real or arg[0]):gsub('^([^/.])', './%1')
+  local binname = assert(path:match '^(.*)/[^/]*$',
+                         arg[0] .. ': not invoked through a bin/ directory')
+  return (binname:gsub('/bin$', ''))
+end
+local root = rootname()
+
+-- Lua modules come first from lib/lua in the checkout, which only the
+-- public repository fills, and then from $LUA_PATH
+package.path = stringf('%s/lib/lua/?.lua;%s/lib/lua/?/init.lua;%s', root, root, package.path)
 
 local validate = require 'validate.dsl'
 
@@ -75,6 +93,7 @@ end
 local options = { -- specialized for different scripts
   charsheet = function(parser) return parser:numarg(1) end,
   gmsheet   = function(parser) return parser:minarg(1) end,
+  ['dnd-keys'] = function(parser) return parser:numarg(0) end,
 }
 options.gmspells = options.gmsheet
 
@@ -105,19 +124,7 @@ local fields = require 'flags'.parser()
   :string('class'):help('CLASS to use if none is supplied')
   :parse(arg)
 
--- rootname is the checkout holding bin/.  Resolving arg[0] through
--- realpath, when present, lets a symlink to bin/charsheet work from
--- anywhere; a browser has no realpath, so there arg[0] is used as given.
--- A relative arg[0] gets a leading ./ so that `bin/charsheet` (with
--- -wasm, or without realpath) finds ./templates, not bin/templates.
-local function rootname()
-  local real = fields.wasm and '' or capture(stringf('realpath -- %s 2>/dev/null', shell_quote(arg[0])))
-  local path = (real ~= '' and real or arg[0]):gsub('^([^/.])', './%1')
-  local binname = assert(path:match '^(.*)/[^/]*$',
-                         arg[0] .. ': not invoked through a bin/ directory')
-  return (binname:gsub('/bin$', ''))
-end
-fields.templates = fields.templates or os.getenv 'CHARSHEETS' or stringf('%s/templates', rootname())
+fields.templates = fields.templates or os.getenv 'CHARSHEETS' or stringf('%s/templates', root)
 if fields.wasm and fields.output and fields.output:find '%.pdf$' then
   dief('-wasm writes TeX, not PDF\n')
 end
@@ -136,6 +143,7 @@ local default_layouts = {
   charsheet = 'silverpine',
   gmsheet = 'gmsheet',
   gmspells = 'gmspells',
+  ['dnd-keys'] = 'none',  -- makes no sheet
 }
 
 local default_layout =
@@ -789,6 +797,25 @@ local function default_validator_meta(validator)
 end
   -- used to define partial validators
 
+
+-- the top-level fields of sheet_validation, as { name = key, validator = v },
+-- where v is 'number' for a number
+local function sheet_fields()
+  local methods = setmetatable({}, default_validator_meta(function(v) return v end))
+  function methods:key(name, _, validator)
+    return { name = name, validator = validator }
+  end
+  function methods:table(keys)
+    return keys
+  end
+  function methods:validate(_, v)
+    return v
+  end
+  function methods:number(_)
+    return 'number'
+  end
+  return validate.parse(methods, sheet_validation)
+end
 
 local function check_validator_use()
   local validators_used = { }
@@ -1516,21 +1543,7 @@ local function preprocess(sheet)
   end
 
   do -- strip known, empty fields
-    local methods = setmetatable({}, default_validator_meta(function(v) return v end))
-    function methods:key(name, _, validator)
-      return { name = name, validator = validator }
-    end
-    function methods:table(keys)
-      return keys
-    end
-    function methods:validate(_, v)
-      return v
-    end
-    function methods:number(_)
-      return 'number'
-    end
-    local fields = validate.parse(methods, sheet_validation)
-    for _, field in ipairs(fields) do
+    for _, field in ipairs(sheet_fields()) do
       if isnull(sheet[field.name])
       or field.validator == 'number' and not tostring(sheet[field.name]):find '%S'
       then
@@ -1747,6 +1760,15 @@ end
 -------------------- invoke logic determined by arg[0] -----------
 
 local scripts = { }
+
+---- the top-level keys a character sheet may have, for comparison with
+---- YAML.md and charsheet.sty (testing/compare-dnd-keys)
+
+scripts['dnd-keys'] = function()
+  for _, field in ipairs(sheet_fields()) do
+    io.stdout:write(field.name, '\n')
+  end
+end
 
 ---- character sheet
 

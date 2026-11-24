@@ -7,10 +7,12 @@
 #   in-browser       docs/typesetting: charsheet and TeX for the web form (in-browser/INSTALL.md)
 #   samples          sample sheets in samples/ (samples.mk)
 #   deploy-local     copy docs/ to the directory that ./configure chose
-#   test-quick       the QUICKSTART examples and the valid YAML files
-#   test-crashers    formcrash, and the sheets it has found that crashed
-#   test-in-browser  charsheet and TeX in WebAssembly against native ones
-#   test-all         all three tests, one after another
+#   test-quick           the QUICKSTART examples, the valid YAML files, and test-dnd-keys
+#   test-dnd-keys        the keys that YAML.md, charsheet.sty, and charsheet disagree about
+#   test-crashers        formcrash, and the sheets it has found that crashed
+#   test-form-roundtrip  what the web form changes in YAML files it loads and saves
+#   test-in-browser      charsheet and TeX in WebAssembly against native ones
+#   test-all             all the tests, one after another
 #   clean            remove what is quick to rebuild
 #   distclean        remove everything built, BusyTeX included, and config.mk
 
@@ -41,11 +43,17 @@ TYPESETTING = docs/typesetting
 TEXLISTS = in-browser/texlive/formats.files in-browser/texlive/sheets.files in-browser/texlive/extras.files
 TESTOUT = testing/out
 
-# private.mk, in the private repository only, adds maintenance targets
--include private.mk
+# The Lua scripts this Makefile runs find their modules first in lib/lua,
+# as bin/charsheet does, and then on the path the environment gives.
+LUA_LIB := $(CURDIR)/lib/lua/?.lua;$(CURDIR)/lib/lua/?/init.lua
+export LUA_PATH := $(LUA_LIB);$(LUA_PATH);;
+export LUA_PATH_5_2 := $(LUA_LIB);$(LUA_PATH_5_2);;
 
-# the charsheet the browser runs: bin/charsheet with its Lua modules bundled in
-BUNDLED_CHARSHEET ?= bin/charsheet
+# The Lua modules that bin/charsheet uses, which the in-browser typesetting
+# carries: those in lib/lua, unless a makefile that includes this one says
+# otherwise.
+LUA_MODULE_SOURCES ?= $(wildcard lib/lua/*.lua lib/lua/*/*.lua)
+COPY_LUA_MODULES ?= cp -r lib/lua/. $@/
 
 .PHONY: all in-browser-yes in-browser-no
 all: site in-browser-$(IN_BROWSER)
@@ -101,7 +109,7 @@ deploy-local: all
 in-browser: $(TYPESETTING)/typeset-worker.js
 
 $(TYPESETTING)/typeset-worker.js: in-browser/build-typesetting $(wildcard in-browser/web/*) \
-        $(B)/engines/busytex-slim/busytex.wasm $(B)/lua/lua.wasm $(B)/lua/charsheet.lua \
+        $(B)/engines/busytex-slim/busytex.wasm $(B)/lua/lua.wasm $(B)/lua/charsheet.lua $(B)/lua/modules \
         $(B)/fmt-busytex/charsheet-xetex.fmt $(B)/texmf/web2c/texmf.cnf $(LAYOUTS) $(STYS) $(IMAGES)
 	in-browser/build-typesetting -d $(TYPESETTING)
 
@@ -117,9 +125,14 @@ $(B)/engines/busytex-slim/busytex.wasm: in-browser/build-busytex in-browser/icu-
 $(B)/lua/lua.wasm: in-browser/build-lua $(B)/external-assets.fetched
 	in-browser/build-lua -d $(@D)
 
-$(B)/lua/charsheet.lua: $(BUNDLED_CHARSHEET)
+$(B)/lua/charsheet.lua: bin/charsheet
 	mkdir -p $(@D)
 	cp $< $@
+
+$(B)/lua/modules: bin/charsheet $(LUA_MODULE_SOURCES)
+	rm -rf $@
+	mkdir -p $@
+	$(COPY_LUA_MODULES)
 
 $(B)/texmf/web2c/texmf.cnf: in-browser/build-texmf $(TEXLISTS) $(B)/external-assets.fetched
 	in-browser/build-texmf -d $(B)/texmf $(TEXLISTS)
@@ -132,14 +145,14 @@ $(B)/fmt-busytex/charsheet-xetex.fmt: in-browser/build-formats in-browser/charsh
 
 #################### tests
 
-TESTS = test-quick test-crashers test-in-browser
-.PHONY: test-all $(TESTS)
+TESTS = test-quick test-crashers test-form-roundtrip test-in-browser
+.PHONY: test-all $(TESTS) test-dnd-keys test-browser
 
 # one after another: a concurrent pdflatex job corrupts formcrash's results
 test-all:
 	for t in $(TESTS); do $(MAKE) $$t; done
 
-test-quick:
+test-quick: test-dnd-keys
 	rm -rf $(TESTOUT)/quickstart
 	mkdir -p $(TESTOUT)/quickstart
 	lib/yaml-from-md -d $(TESTOUT)/quickstart QUICKSTART.md > $(TESTOUT)/QUICKSTART.yaml
@@ -152,17 +165,28 @@ test-quick:
 	done
 	for y in testing/valid-yamls/*.yaml; do bin/charsheet -o /dev/null -s $$y; done
 
+test-dnd-keys:
+	testing/compare-dnd-keys
+
 test-crashers:
 	testing/formcrash
 	testing/formcrash testing/crashers/*.yaml
 
-test-in-browser: in-browser $(SILVERKINGYAMLS)
+# the browser that ./configure found, for the tests that need one
+test-browser:
+	@[[ $(TEST_BROWSER) != none ]] ||
+	  { echo 'make: this test needs Chrome, Chromium, or Firefox; install one, then run ./configure' >&2; exit 1; }
+
+test-form-roundtrip: test-browser docs/index.html
+	testing/roundtrip-diffs $(TEST_BROWSER) yaml/*.yaml
+
+test-in-browser: test-browser in-browser $(SILVERKINGYAMLS)
 	in-browser/compare-charsheets yaml/*.yaml yaml/*/*.yaml testing/valid-yamls/*.yaml \
 	  testing/crashers/*.yaml in-browser/baseline/markup.yaml
 	rm -rf $(B)/test
 	in-browser/record-baseline -d $(B)/test/native in-browser/baseline/cases > /dev/null
-	in-browser/browser-test chrome $(TYPESETTING) $(B)/test/chrome $(B)/test/native/*.yaml > /dev/null
-	in-browser/compare-pdfs $(B)/test/native $(B)/test/chrome
+	in-browser/browser-test $(TEST_BROWSER) $(TYPESETTING) $(B)/test/browser $(B)/test/native/*.yaml > /dev/null
+	in-browser/compare-pdfs $(B)/test/native $(B)/test/browser
 
 #################### cleaning
 

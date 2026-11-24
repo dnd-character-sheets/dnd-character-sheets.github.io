@@ -103,7 +103,7 @@ async function sheetTeX(a, yaml, log) {
   const lua = await instance(createLua, a.luaModule, log);
   lua.FS.mkdirTree('/charsheet/bin');
   lua.FS.writeFile('/charsheet/bin/charsheet', a.charsheet);
-  install(lua.FS, a.files.filter(([p]) => /^charsheet\/templates\/.*\.tex$/.test(p)));
+  install(lua.FS, a.files.filter(([p]) => /^charsheet\/(templates\/.*\.tex|lib\/lua\/.*\.lua)$/.test(p)));
   lua.FS.mkdirTree('/work');
   lua.FS.writeFile('/work/sheet.yaml', yaml);
   const status = lua.callMain(['/charsheet/bin/charsheet', '-wasm', '-o', '/work/sheet.tex', '/work/sheet.yaml']);

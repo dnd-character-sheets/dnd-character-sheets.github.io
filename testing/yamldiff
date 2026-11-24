@@ -1,0 +1,99 @@
+#!/usr/bin/env lua5.1
+
+------------------ classic print functions ---------------------
+local stringf = string.format
+local function printf(...) return io.stdout:write(stringf(...)) end
+local function eprintf(...) return io.stderr:write(stringf(...)) end
+local function fprintf(fd, ...) return fd:write(stringf(...)) end
+local function dief(...) eprintf(...); os.exit(1) end
+local function errorf(...) return error(stringf(...)) end
+local function runf(...) return os.execute(stringf(...)) end
+----------------------------------------------------------------
+
+package.path =
+  stringf('%s;%s/cs/courseware/lib/lua/5.1/?.lua', package.path, os.getenv 'HOME')
+
+local lyaml = require 'lyaml'
+local tablediff = require 'tablediff'
+
+require 'ioutil'
+
+
+local fields = require 'flags'.parser()
+  :bool('filter'):help('remove changes that look innocuous')
+  :numarg(2)
+  :parse(arg)
+
+
+local left = assert(lyaml.load(io.contents(arg[1])))
+local right = assert(lyaml.load(io.contents(arg[2])))
+
+
+local deltas = tablediff.deltas(left, right, true)
+
+local function innocuous(d)
+  return (d.replace and d.with == tostring(d.was))
+      or d.insert == ''
+end
+
+local function significant(d)
+  if d == 'map' then
+    return true
+  elseif d.map then
+    d = table.filter(significant, d)
+    return true
+  else
+    return not innocuous(d)
+  end
+end
+
+-- require 'inspect'.show(deltas)
+
+
+local function is_singleton_table(t)
+  if type(t) == 'table' then
+    local k, v = next(t)
+    return k ~= nil and next(t, k) == nil
+  end
+end
+
+
+local function image(v)
+  if type(v) == 'string' then
+    return stringf('%q', v)
+  elseif type(v) ~= 'table' then
+    return tostring(v)
+  elseif next(v) == nil then
+    return '{ }'
+  elseif is_singleton_table(v) and not(v[1]) then
+    local k, vv = next(v)
+    return stringf('{ %s: %s }', k, image(vv))
+  elseif v[1] then
+    return stringf('{ %s }', table.concat(table.map(image, v), ', '))
+  else
+    return tostring(v)
+  end
+end
+    
+
+if fields.filter then
+  require 'tabutil'
+  deltas = table.filter(significant, deltas)
+end
+
+local function expand_tables(deltas)
+  for i, d in ipairs(deltas) do
+    if d.map then
+      expand_tables(d)
+    elseif type(d.was) == 'table' then
+--      d.was = require 'inspect'.image(d.was)
+    elseif type(d.insert) == 'table' then
+--      d.insert = require 'inspect'.image(d.insert)
+    end
+  end
+  return deltas
+end
+
+deltas = expand_tables(deltas)
+
+io.stdout:write(table.concat(tablediff.viz(deltas, tostring, image), '\n'), '\n')
