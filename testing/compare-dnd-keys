@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# compare-dnd-keys -- show the top-level keys that the documentation, the
+# LaTeX style, and charsheet disagree about
+#
+# usage: compare-dnd-keys
+#
+# Prints a table of each key that some but not all of these know:
+#
+#   YAML.md        documents it, in a #### `KEY` heading
+#   charsheet.sty  declares it, with \newDND{KEY} (lib/declared-keys)
+#   charsheet      accepts it, as its validation spec says (bin/dnd-keys)
+
+set -euo pipefail
+root=$(cd "$(dirname "$0")/.." && pwd)
+sources=(YAML.md charsheet.sty charsheet)
+
+# keys SOURCE: the keys that SOURCE knows, one per line
+keys() {
+  case $1 in
+    YAML.md)       sed -nE 's/^#{3,4} `([A-Z ]+)`.*/\1/p' "$root/YAML.md" ;;
+    charsheet.sty) "$root/lib/declared-keys" < "$root/templates/charsheet.sty" ;;
+    charsheet)     "$root/bin/dnd-keys" ;;
+  esac
+}
+
+for s in "${sources[@]}"; do
+  keys "$s" | sed "s/^/$s\t/"
+done |
+awk -F'\t' -v sources="${sources[*]}" '
+  { known[$2, $1] = 1; key[$2] = 1 }
+  END {
+    n = split(sources, source, " ")
+    for (k in key) {
+      count = 0
+      for (i = 1; i <= n; i++) count += known[k, source[i]]
+      if (count < n) differ[k] = 1
+    }
+    header = sprintf("%-24s", "KEY")
+    for (i = 1; i <= n; i++) header = header sprintf("  %-14s", source[i])
+    lines = 0
+    for (k in differ) {
+      line = sprintf("%-24s", k)
+      for (i = 1; i <= n; i++) line = line sprintf("  %-14s", known[k, source[i]] ? "yes" : "-")
+      row[++lines] = line
+    }
+    if (lines > 0) print header
+    # sort the rows by key
+    for (i = 2; i <= lines; i++)
+      for (j = i; j > 1 && row[j - 1] > row[j]; j--) { t = row[j]; row[j] = row[j - 1]; row[j - 1] = t }
+    for (i = 1; i <= lines; i++) print row[i]
+    printf "compare-dnd-keys: %d keys differ\n", lines > "/dev/stderr"
+  }'

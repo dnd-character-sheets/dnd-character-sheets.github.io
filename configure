@@ -7,9 +7,9 @@
 # Checks for what bin/charsheet needs and, unless -no-in-browser is given,
 # for what building the in-browser typesetting needs (in-browser/INSTALL.md).
 # Writes config.mk, which tells make whether `make all` builds the
-# in-browser typesetting and where `make deploy-local` copies the site
-# (DIR, default ~/public_html/dnd-character-sheets, or HOST:DIR as rsync
-# takes it).  Run it after cloning, and again whenever you reinstall Lua,
+# in-browser typesetting, where `make deploy-local` copies the site (DIR,
+# default ~/public_html/dnd-character-sheets, or HOST:DIR as rsync takes
+# it), and which browser the tests drive.  Run it after cloning, and again whenever you reinstall Lua,
 # luarocks packages, TeX Live, or Emscripten on this machine.
 
 set -euo pipefail
@@ -150,6 +150,18 @@ make --version 2>/dev/null | grep -q '^GNU Make' ||
 command -v pandoc >/dev/null 2>&1 ||
   note "pandoc not found; you need it only to rebuild the site's pages (make site)"
 
+# ---- a browser for the tests --------------------------------------------
+# make test-form-roundtrip and make test-in-browser drive a headless browser.
+test_browser=none
+for b in google-chrome chromium chromium-browser firefox; do
+  if command -v "$b" >/dev/null 2>&1; then test_browser=$b; break; fi
+done
+if [[ $test_browser == none ]]; then
+  note "no Chrome, Chromium, or Firefox found; you need one only for make test-form-roundtrip and test-in-browser"
+else
+  note "the tests that need a browser will use $test_browser"
+fi
+
 # ---- in-browser typesetting ----------------------------------------------
 if [[ $in_browser == yes ]]; then
   # fail_in_browser MESSAGE: fail, saying how to configure without the in-browser typesetting
@@ -219,8 +231,8 @@ $arg0: run in-browser/fetch-external-assets, then $arg0 again (see \"Building\" 
   fi
 fi
 first_run=$([[ -f $here/config.mk ]] && echo no || echo yes)
-printf 'IN_BROWSER=%s\nLOCAL_DEPLOY_TO=%s\n' "$in_browser" "$local_deploy_to" > "$here/config.mk"
-note "wrote config.mk: IN_BROWSER=$in_browser, LOCAL_DEPLOY_TO=$local_deploy_to"
+printf 'IN_BROWSER=%s\nLOCAL_DEPLOY_TO=%s\nTEST_BROWSER=%s\n' "$in_browser" "$local_deploy_to" "$test_browser" > "$here/config.mk"
+note "wrote config.mk: IN_BROWSER=$in_browser, LOCAL_DEPLOY_TO=$local_deploy_to, TEST_BROWSER=$test_browser"
 
 # In a fresh checkout, every file has the time of the checkout, so make may
 # think that committed generated files, such as docs/*.html, are out of

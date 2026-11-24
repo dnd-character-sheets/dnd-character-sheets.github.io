@@ -39,7 +39,7 @@ On Debian or Ubuntu:
 `./configure` checks for all of them.  If you don't want the in-browser
 typesetting, run `./configure -no-in-browser` instead; it skips these
 checks, and `make all` then leaves the typesetting files alone.
-`make test-in-browser` also needs Google Chrome.
+`make test-in-browser` also needs Chrome, Chromium, or Firefox; `./configure` finds one.
 
 ## Building
 

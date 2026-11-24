@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# key-order-diffs -- compare the order of the top-level keys of two YAML files
+#
+# usage: key-order-diffs [-q] FILE1 FILE2
+#
+# Shows the differences as a unified diff, or with -q only exits 1 if
+# there are any.
+
+quiet=
+
+case "$1" in
+  -q*) quiet=yes ; shift ;;
+esac
+
+if [[ $# -ne 2 ]]; then
+  echo "Usage: $(basename "$0") [-q] file1 file2" >&2
+  exit 2
+fi
+cmd=(grep '^[A-Z].*:$')
+
+if [[ -n "$quiet" ]]; then
+  compare="cmp -s"
+else
+  compare="diff -u"
+fi
+
+
+$compare <("${cmd[@]}" "$1")  <("${cmd[@]}" "$2")
+exit $?

@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# roundtrip-diffs -- report what the web form changes in YAML files it loads and saves
+#
+# usage: roundtrip-diffs [-v] BROWSER YAML...
+#
+# Passes each YAML file through the form (test-roundtrip, in BROWSER, the
+# command that runs Chrome, Chromium, or Firefox), then compares the
+# result with the original (yamldiff), ignoring the changes the form is
+# expected to make (remove-ok-changes), and reports changes in the order
+# of top-level keys (key-order-diffs).  -v names each file as it goes.
+# Exits 1 if the form changed any file otherwise.
+
+set -uo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(dirname "$here")
+out=$here/out/roundtrip
+
+verbose=
+if [[ ${1:-} == -v ]]; then verbose=yes; shift; fi
+browser=$1
+shift
+
+rm -rf "$out"
+"$here/test-roundtrip" "$browser" "$root/docs" "$out" "$@" || exit 1
+
+status=0
+for i; do
+  output=$out/$(basename "$i")
+  [[ -n $verbose ]] && echo "$i" >&2
+  if ! "$here/yamldiff" "$i" "$output" | "$here/remove-ok-changes"; then
+    echo "---- (Diffs above in '$i')"
+    status=1
+  elif ! "$here/key-order-diffs" -q "$i" "$output"; then
+    echo "Key order changes for $i:"
+    "$here/key-order-diffs" "$i" "$output"
+  fi
+done
+exit $status

@@ -16,8 +16,9 @@
 # busytex.js and busytex.wasm (default in-browser/build/engines/busytex-slim).
 # Run build-busytex, build-lua, build-texmf (with all three lists in
 # in-browser/texlive), and build-formats (with the same BusyTeX, into
-# in-browser/build/fmt-busytex) first, and put the charsheet the browser
-# runs, with its Lua modules bundled in, in in-browser/build/lua/charsheet.lua.
+# in-browser/build/fmt-busytex) first, and put bin/charsheet in
+# in-browser/build/lua/charsheet.lua and the Lua modules it uses in
+# in-browser/build/lua/modules.
 
 set -euo pipefail
 arg0=$(basename "$0")
@@ -71,6 +72,8 @@ mkdir -p "$tmp/core/charsheet/templates"
 cp -L "$root"/templates/{charsheet,charsheet-packages,articlesize}.sty \
       "$root"/templates/{splash.png,splash-nocolor.png,merman.pdf} \
       "$root"/templates/{caster,silverpine,3col,tropical}.tex "$tmp/core/charsheet/templates/"
+mkdir -p "$tmp/core/charsheet/lib/lua"
+cp -r "$build/lua/modules/." "$tmp/core/charsheet/lib/lua/"
 "${tar[@]}" -C "$tmp/core" -cf "$tmp/core.tar" texmf charsheet
 zipped "$tmp/core.tar" core.tar
 
