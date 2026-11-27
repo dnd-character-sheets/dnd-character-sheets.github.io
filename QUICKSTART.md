@@ -21,12 +21,13 @@ To build your character,
 go through each section of the guide, copy the YAML, and
 fill in just the basics.  You can add detail later.
 You can also explore the many examples in the [`yaml` directory](yaml).
-If you have installed the software on Linux, you can try
+
+Next, upload your YAML to [the web
+form](https://dnd-character-sheets.github.io) and try it.
+Or if you have installed the software on Linux, you can try
 
     charsheet -o mycharacter.pdf mycharacter.yaml
 
-Or just upload your YAML to [the web
-form](https://dnd-character-sheets.github.io) and try it there.
 
 
 ## Basic character identity (light green)
