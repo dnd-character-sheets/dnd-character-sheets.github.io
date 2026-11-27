@@ -10,7 +10,7 @@
 #                  "Keys with calculated values"
 #   charsheet.sty  declares it, with \newDND{KEY} (lib/declared-keys)
 #   charsheet      accepts it, as its validation spec says
-#                  (bin/charsheet-validation-keys), or sets it itself,
+#                  (lib/charsheet-validation-keys), or sets it itself,
 #                  with confirm_or_set('KEY', ...), sheet['KEY'] = ...,
 #                  or sheet.KEY = ...
 
@@ -29,7 +29,7 @@ keys() {
       "$root/lib/declared-keys" < "$root/templates/charsheet.sty"
       ;;
     charsheet)
-      "$root/bin/charsheet-validation-keys"
+      "$root/lib/charsheet-validation-keys"
       grep -oE "confirm_or_set\('[A-Z][A-Z ]*'|sheet\[['\"][A-Z][A-Z ]*['\"]\] *=[^=]|sheet\.[A-Z][A-Z_]* *=[^=]" \
            "$root/bin/charsheet" | grep -oE '[A-Z][A-Z_ ]*[A-Z]'
       ;;
