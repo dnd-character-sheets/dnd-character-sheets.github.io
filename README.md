@@ -178,7 +178,7 @@ download the result,
 the software should preserve all your YAML data—even fields that don't appear on the form.
 But the software may add a few fields, and it may change empty values
 to `null`.
-Finally, the software removes blank lines, because they are not visible
+Finally, the software may remove blank lines, because they are not always visible
 to a YAML parser.
 
 
