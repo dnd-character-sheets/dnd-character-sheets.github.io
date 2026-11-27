@@ -32,7 +32,7 @@ local function capture(cmd)
   return s
 end
 
--- basename picks behavior (charsheet/gmsheet/gmspells/charsheet-validation-keys) and has to come
+-- basename picks behavior (charsheet/gmsheet/gmspells/charsheet-*-keys) and has to come
 -- from how we were invoked -- e.g. a symlink's own name -- so it is
 -- read from arg[0] as given, never resolved.
 local basename = arg[0]:gsub('^.*/', '')
@@ -96,6 +96,7 @@ local options = { -- specialized for different scripts
   ['charsheet-validation-keys'] = function(parser) return parser:numarg(0) end,
 }
 options.gmspells = options.gmsheet
+options['charsheet-fontable-keys'] = options['charsheet-validation-keys']
 
 if not options[basename] then
   local basenames = { }
@@ -108,7 +109,6 @@ end
 
 local fields = require 'flags'.parser()
   :output_file('output as o'):help('where to write if not stdout')
-  :bool('fontable'):help('dump fontable keys and exit')
   :bool('verbose as v')
   :bool('nocolor'):help('disable color')
   :bool('quiet as q'):help('suppress stdout from pdflatex')
@@ -139,14 +139,18 @@ local function table_or_nothing(v)
   end
 end
 
+local no_layout_needed = { }  -- the default layout of a script that makes no sheet
+
 local default_layouts = {
   charsheet = 'silverpine',
   gmsheet = 'gmsheet',
   gmspells = 'gmspells',
-  ['charsheet-validation-keys'] = nil,  -- makes no sheet
+  ['charsheet-validation-keys'] = no_layout_needed,
+  ['charsheet-fontable-keys'] = no_layout_needed,
 }
 
-local default_layout = default_layouts[basename]
+local default_layout =
+  assert(default_layouts[basename], 'No default layout defined for ' .. basename)
 
 local vprintf = fields.verbose and eprintf or function() end -- luacheck: no unused
 
@@ -797,12 +801,13 @@ end
   -- used to define partial validators
 
 
--- the top-level fields of sheet_validation, as { name = key, validator = v },
--- where v is 'number' for a number
+-- the top-level fields of sheet_validation, as { name = key, props = p,
+-- validator = v }, where p holds the key's properties, such as fontable,
+-- and v is 'number' for a number
 local function sheet_fields()
   local methods = setmetatable({}, default_validator_meta(function(v) return v end))
-  function methods:key(name, _, validator)
-    return { name = name, validator = validator }
+  function methods:key(name, props, validator)
+    return { name = name, props = props, validator = validator }
   end
   function methods:table(keys)
     return keys
@@ -1761,11 +1766,20 @@ end
 local scripts = { }
 
 ---- the top-level keys that validation accepts, for comparison with
----- YAML.md and charsheet.sty (testing/compare-dnd-keys)
+---- YAML.md and charsheet.sty (testing/compare-dnd-keys), and those that
+---- may have a FONT key
 
 scripts['charsheet-validation-keys'] = function()
   for _, field in ipairs(sheet_fields()) do
     io.stdout:write(field.name, '\n')
+  end
+end
+
+scripts['charsheet-fontable-keys'] = function()
+  for _, field in ipairs(sheet_fields()) do
+    if field.props.fontable then
+      io.stdout:write(field.name, '\n')
+    end
   end
 end
 
@@ -2077,16 +2091,5 @@ end
 
 ------------ finally, act on options / arguments  ------------
 
-if fields.fontable then
-  local methods = setmetatable({}, default_validator_meta())
-  function methods:key(name, props, _)
-    if props.fontable then
-      io.stdout:write(name, '\n')
-    end
-    return name
-  end
-  validate.parse(methods, sheet_validation)
-else
-  assert(scripts[basename])(arg)
-end
+assert(scripts[basename])(arg)
 
