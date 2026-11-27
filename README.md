@@ -242,7 +242,7 @@ Nothing of yours ever leaves your browser.
 ## Design caveat
 
 This project started out with a simple design philosophy: "Don't
-calculate anything; just render what's in the YAML."  
+calculate anything; just render what's in the YAML."
 But as I used the software for my own game, I gradually let some
 calculation slip in.
 
