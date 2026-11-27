@@ -635,7 +635,7 @@ local sheet_validation = ([[
     ?LAYOUT,
     ?SHEET ORIGIN,
     ?COLOR:b,
-    ?TRAITS:b,
+    ?TRAITS:list({name,description}),
     ?SPELL ATTACK MODIFIER:n,
     ?SPELLCASTING ABILITY,
     ?SPELLCASTING ABILITY MODIFIER:n,
