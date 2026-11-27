@@ -28,7 +28,7 @@ bureaucracy (special quote marks and so on).
 But sometimes you want more than plain text.
 And I provide a hook:
 the back end exploits the full power of the LaTeX typesetting
-system.
+system.^[Caveat: Not all fonts are installed in the browser.]
 LaTeX can be intimidating, but it is very powerful,
 and it provides not only traditional typesetting but also 
 graphic-design tools.
