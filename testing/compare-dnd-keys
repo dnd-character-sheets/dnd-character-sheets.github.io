@@ -6,9 +6,13 @@
 #
 # Prints a table of each key that some but not all of these know:
 #
-#   YAML.md        documents it, in a #### `KEY` heading
+#   YAML.md        documents it, in a #### `KEY` heading or in the section
+#                  "Keys with calculated values"
 #   charsheet.sty  declares it, with \newDND{KEY} (lib/declared-keys)
-#   charsheet      accepts it, as its validation spec says (bin/dnd-keys)
+#   charsheet      accepts it, as its validation spec says
+#                  (bin/charsheet-validation-keys), or sets it itself,
+#                  with confirm_or_set('KEY', ...), sheet['KEY'] = ...,
+#                  or sheet.KEY = ...
 
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -17,9 +21,18 @@ sources=(YAML.md charsheet.sty charsheet)
 # keys SOURCE: the keys that SOURCE knows, one per line
 keys() {
   case $1 in
-    YAML.md)       sed -nE 's/^#{3,4} `([A-Z ]+)`.*/\1/p' "$root/YAML.md" ;;
-    charsheet.sty) "$root/lib/declared-keys" < "$root/templates/charsheet.sty" ;;
-    charsheet)     "$root/bin/dnd-keys" ;;
+    YAML.md)
+      sed -nE 's/^#{3,4} `([A-Z ]+)`.*/\1/p' "$root/YAML.md"
+      sed -n '/^## Keys with calculated values/,/^#/p' "$root/YAML.md" | grep -oE '`[A-Z][A-Z ]*[A-Z]`' | tr -d '`'
+      ;;
+    charsheet.sty)
+      "$root/lib/declared-keys" < "$root/templates/charsheet.sty"
+      ;;
+    charsheet)
+      "$root/bin/charsheet-validation-keys"
+      grep -oE "confirm_or_set\('[A-Z][A-Z ]*'|sheet\[['\"][A-Z][A-Z ]*['\"]\] *=[^=]|sheet\.[A-Z][A-Z_]* *=[^=]" \
+           "$root/bin/charsheet" | grep -oE '[A-Z][A-Z_ ]*[A-Z]'
+      ;;
   esac
 }
 
@@ -35,11 +48,11 @@ awk -F'\t' -v sources="${sources[*]}" '
       for (i = 1; i <= n; i++) count += known[k, source[i]]
       if (count < n) differ[k] = 1
     }
-    header = sprintf("%-24s", "KEY")
+    header = sprintf("%-30s", "KEY")
     for (i = 1; i <= n; i++) header = header sprintf("  %-14s", source[i])
     lines = 0
     for (k in differ) {
-      line = sprintf("%-24s", k)
+      line = sprintf("%-30s", k)
       for (i = 1; i <= n; i++) line = line sprintf("  %-14s", known[k, source[i]] ? "yes" : "-")
       row[++lines] = line
     }
