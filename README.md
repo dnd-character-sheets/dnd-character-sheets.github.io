@@ -126,7 +126,7 @@ you will continue to use the web service to generate PDF:
  
   * Click "Generate PDF."
 
-# Running the back end on your own machine (with bonus!)
+# Running the back end on your own machine (with bonus tools!)
 
 If you have Linux and are comfortable with software,
 you can try dispensing with the web service and generating PDF on your own machine.
