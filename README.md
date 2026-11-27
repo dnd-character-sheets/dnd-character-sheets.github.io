@@ -104,17 +104,16 @@ To help you get started, I have provided some pregenerated characters to play 
     pregenerated character, perhaps Mario.  Then click "Load this
     character" on the right.
  
- 2. Click the "Generate PDF" button.  After a few seconds, your browser should show the PDF in a new tab.
+ 2. Click the "Generate PDF" button.  This button runs the back end
+    directly in your browser; after a few seconds, your browser should
+    show the PDF in a new tab.  (The back end itself starts loading
+    when you open the page, and it stays in your browser for as long
+    as the tab is open.)
  
  3. Go back to the web form and look for
     a "Download `mario-greymist.yaml`" button.
     Click to save Mario's sheet on your machine.
     (By default, a YAML file that you download is named for the character, or if there is no character name, for the character's class.)
-
-This is a hobby project, and the web hosting has been graciously
-provided by friends at Tufts.
-Don't expect it always to be up or to last forever, and please don't
-abuse my friends' generosity. 
 
 The web form works just fine,
 but if you are an experienced computer user, 
@@ -238,10 +237,7 @@ If you want another layout, please open [a Github issue](https://github.com/dnd-
 
 ## Privacy
 
-Your YAML is sent to my server, but it stays there only long enough to
-render your PDF—I don't keep it archivally.
-I *do* keep a copy of the most recently submitted sheet, to help with
-debugging.
+Nothing of yours ever leaves your browser.
 
 ## Design caveat
 
