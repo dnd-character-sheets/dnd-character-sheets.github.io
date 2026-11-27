@@ -263,7 +263,8 @@ I used AI for help with code.
 I do not love theft of intellectual property or the likelihood of AI putting creative artists out of work.
 But the popular models are trained on my work—I have been putting code on the public internet for over 35 years—and given my contributions, I wish to reap some of the benefits.
 
-I have not used AI blindly; except for parts of the JavaScript,
+I have not used AI blindly; except the JavaScript used to get the back
+end to run in the browser,
 I have reviewed every line of AI-generated code, and I have rewritten most of it.
 
 And AI doesn't write for me; this README is all mine.
