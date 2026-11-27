@@ -580,6 +580,7 @@ local sheet_validation = ([[
     ?MAX HP:n[1..],
     ?ARMOR CLASS:n[1..],
     ?PASSIVE PERCEPTION:n[1..],
+    ?PASSIVE INSIGHT:n[1..],
 
     ?SPELL DC:n,
     ?DOMAIN SPELLS:n[1..],
@@ -755,10 +756,7 @@ end
 
 -- Validation function
 function validators.sheet(context, sheet)
-  if not empty(sheet.WIS) and empty(sheet['PASSIVE PERCEPTION']) then
-    verrorf(context, 'WIS is present but PASSIVE PERCEPTION is missing')
-    -- no need to fix here; extend() handles it
-  end
+  validators.passive_skills(context, sheet)
   for _, key in ipairs {'SPELLS PREPARED', 'SPELLS KNOWN', 'CANTRIPS KNOWN' } do
 --    eprintf('check %s == %s\n', key, friendly(sheet[key]))
     if not empty(sheet[key]) then
@@ -878,6 +876,23 @@ end
 
 local function proficiency_bonus(level)
   return 2 + math.floor((level - 1) / 4)
+end
+
+local passive_skills = { 'Perception', 'Insight' }
+
+local explicit_passive_expected = { Perception = true }
+
+function validators.passive_skills(context, sheet)
+  for _, skill in ipairs(passive_skills) do
+    if explicit_passive_expected[skill]
+    and not empty(sheet[assert(default_skill_abilities[skill])])
+    and empty(sheet['PASSIVE ' .. skill:upper()])
+    then
+      verrorf(context, '%s is present but PASSIVE %s is missing',
+              default_skill_abilities[skill], skill:upper())
+    end
+    -- no need to fix here; extend() handles it
+  end
 end
 
 local function passive_skill(sheet, stat, proficiency, expertise)
@@ -1039,15 +1054,13 @@ local function extend(sheet)
   end
 
   do   -- passive skills
-    local function set_passive_skill(stat, skill)
+    for _, skill in ipairs(passive_skills) do
+      local stat = assert(default_skill_abilities[skill])
       if tonumber(sheet[stat]) then
         confirm_or_set(stringf('PASSIVE %s', skill:upper()),
                        passive_skill(sheet, stat, skill_p_e(sheet, skill)))
       end
     end
-
-    set_passive_skill('WIS', 'Perception')
-    set_passive_skill('WIS', 'Insight')
   end
 
   ---------------- improvements to display --------------
@@ -1925,7 +1938,7 @@ function scripts.gmsheet(arg)
 
   do -- passives
     local function gt(v1, v2) return v1 > v2 end
-    for _, skill in ipairs { 'Perception', 'Insight' } do
+    for _, skill in ipairs(passive_skills) do
       local players = { } -- map skill to list of players
       for _, sheet in ipairs(docs) do
         local passive_skill = tonumber(assert(sheet['PASSIVE ' .. skill:upper()]))

@@ -97,7 +97,8 @@ in a YAML file:
 
 - Saving-throw modifiers `STR SAVING`, `DEX SAVING`, `CON SAVING`, `INT SAVING`, `WIS SAVING`, and `CHA SAVING` are calculated automatically based on the `CLASS`.  (The class determines the character's saving-throw proficiencies.)
 - `SPELL ATTACK MODIFIER` and `SPELLCASTING ABILITY MODIFIER` are calculated automatically for spellcasters.
-- `PROFICIENCY BONUS` is calculated automatically based on LEVEL.
+- `PROFICIENCY BONUS` is calculated automatically based on `LEVEL`.
+- `PASSIVE INSIGHT` is calculated based on the rules for passive skills.
 - `BONUS ACTIONS` and `REACTIONS` are assembled automatically from the
   `FEATURES` entries marked `bonus: true` or `reaction: true`; they are
   not settable directly.
