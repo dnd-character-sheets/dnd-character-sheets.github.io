@@ -1,16 +1,12 @@
 ---
-title: Running character-sheet software on your own machine
+title: Running character-sheet software on the command line
 ---
 
 These instructions let you run `charsheet`
 on your own machine, turning a character's YAML into a PDF without
-using the web form.
+using a web browser.
 You can also run the `gmsheet` and `gmspells` scripts, which prepare
 useful summaries for a Game Master to use at the table.
-
-Creating your own Web service is also possible in principle, but there
-are too many moving parts.  If you're feeling brave look at the
-`publish` target in the `mkfile`.
 
 ## Dependencies
 
@@ -19,7 +15,7 @@ The character-sheet software requires the following dependencies:
   - Lua version 5.1 or 5.2.
   - `luarocks`, to install `lyaml`
   - The `lyaml` Lua binding for YAML parsing
-  - The TeX Live distribution from 2024.  Later distributions may work,
+  - The TeX Live distribution from 2025.  Later distributions may work,
     but new TeX Live distributions often introduce incompatibilities.
 
     A full or nearly-full TeXLive install covers the packages the
@@ -115,15 +111,3 @@ for each of the characters in your party, as in these examples:
 gmspells -o /tmp/spells.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml
 gmsheet -o /tmp/sheet.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml
 ```
-
-## Altering the code
-
-The main `bin/charsheet` script is actually derived from
-`bin/original-charsheet` using the
-[Lua-amalg](https://github.com/siffiejoe/lua-amalg) program.
-This program pulls in a half dozen or so custom libraries,
-which are prepended to the original code.
-The amalgamation process is not easily reversed, but
-if you want the libraries, send an email to
-[me](mailto:nr@cs.tufts.edu).
-Or you can just edit the code, libraries and all.
