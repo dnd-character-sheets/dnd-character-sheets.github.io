@@ -315,7 +315,7 @@ MAGIC FONT: \scriptsize    # Smaller yet
 
 If spells won't fit even with a small font, move magic to its own page:
 ```yaml
-MAGIC SEPARATE: true    # Magic section on separate page (not yet implemented)
+MAGIC SEPARATE: true    # Magic section on separate page
 ```
 
 A sorcerer will have not only spells but also sorcery points:
