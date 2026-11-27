@@ -1,9 +1,15 @@
 #!/usr/bin/env lua5.1
 
-require 'ioutil'
+-- declared-keys -- list the keys that a LaTeX style, on standard input,
+-- declares with \newDND{KEY}, one per line
+--
+-- A declaration followed by the formal comment `% used only for OTHER KEY`
+-- exists only so that OTHER KEY works, as \newDND{DOCUMENT} does for
+-- DOCUMENT FONT, and so is listed as OTHER KEY.
 
-local style = io.stdin:read '*a'
-
-for key in style:gmatch [[\newDND{([%u%s]+)}]] do
-  io.stdout:write(key, '\n')
+for line in io.stdin:lines() do
+  local key = line:match [[\newDND{([%u%s]+)}]]
+  if key then
+    io.stdout:write(line:match '%%%s*used only for (%u[%u ]*%u)' or key, '\n')
+  end
 end

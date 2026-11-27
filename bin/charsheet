@@ -32,7 +32,7 @@ local function capture(cmd)
   return s
 end
 
--- basename picks behavior (charsheet/gmsheet/gmspells/dnd-keys) and has to come
+-- basename picks behavior (charsheet/gmsheet/gmspells/charsheet-validation-keys) and has to come
 -- from how we were invoked -- e.g. a symlink's own name -- so it is
 -- read from arg[0] as given, never resolved.
 local basename = arg[0]:gsub('^.*/', '')
@@ -93,7 +93,7 @@ end
 local options = { -- specialized for different scripts
   charsheet = function(parser) return parser:numarg(1) end,
   gmsheet   = function(parser) return parser:minarg(1) end,
-  ['dnd-keys'] = function(parser) return parser:numarg(0) end,
+  ['charsheet-validation-keys'] = function(parser) return parser:numarg(0) end,
 }
 options.gmspells = options.gmsheet
 
@@ -143,11 +143,10 @@ local default_layouts = {
   charsheet = 'silverpine',
   gmsheet = 'gmsheet',
   gmspells = 'gmspells',
-  ['dnd-keys'] = 'none',  -- makes no sheet
+  ['charsheet-validation-keys'] = nil,  -- makes no sheet
 }
 
-local default_layout =
-  assert(default_layouts[basename], 'No default layout defined for ' .. basename)
+local default_layout = default_layouts[basename]
 
 local vprintf = fields.verbose and eprintf or function() end -- luacheck: no unused
 
@@ -1761,10 +1760,10 @@ end
 
 local scripts = { }
 
----- the top-level keys a character sheet may have, for comparison with
+---- the top-level keys that validation accepts, for comparison with
 ---- YAML.md and charsheet.sty (testing/compare-dnd-keys)
 
-scripts['dnd-keys'] = function()
+scripts['charsheet-validation-keys'] = function()
   for _, field in ipairs(sheet_fields()) do
     io.stdout:write(field.name, '\n')
   end
