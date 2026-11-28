@@ -155,7 +155,7 @@ test-all:
 test-quick: test-dnd-keys
 	rm -rf $(TESTOUT)/quickstart
 	mkdir -p $(TESTOUT)/quickstart
-	lib/yaml-from-md -d $(TESTOUT)/quickstart QUICKSTART.md > $(TESTOUT)/QUICKSTART.yaml
+	lib/yaml-examples-from-md -d $(TESTOUT)/quickstart QUICKSTART.md > $(TESTOUT)/QUICKSTART.yaml
 	yamllint -d '{extends: default, rules: { document-start: disable, key-duplicates: disable } }' \
 	  $(TESTOUT)/QUICKSTART.yaml
 	for y in $(TESTOUT)/quickstart/*.yaml; do
