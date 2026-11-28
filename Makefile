@@ -36,7 +36,7 @@ STYS = templates/charsheet.sty templates/charsheet-packages.sty templates/articl
 IMAGES = templates/splash.png templates/splash-nocolor.png templates/merman.pdf
 
 GITDOCS = index.html README.html YAML.html QUICKSTART.html CHANGELOG.html INSTALL.html \
-          mario.pdf mario-preview.png gmsheet.pdf gmsheet-preview.png
+          mario.pdf mario-preview.png gmsheet.pdf gmsheet-preview.png vendor/js-yaml-4.1.0.min.js
 
 B = in-browser/build
 TYPESETTING = docs/typesetting
@@ -77,6 +77,11 @@ docs/%.pdf: %.pdf
 	cp $< $@
 
 docs/%.png: %.png
+	cp $< $@
+
+# JavaScript libraries that the form uses, from www/vendor
+docs/vendor/%: www/vendor/%
+	mkdir -p $(@D)
 	cp $< $@
 
 mario.pdf: bin/charsheet yaml/mario.yaml $(LAYOUTS) $(STYS)
