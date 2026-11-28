@@ -248,15 +248,16 @@ local function image(v)
                          :gsub('\n', [[\emph{\scriptsize\textsc{nl}}]]))
 end
 
--- return a string with unbalanced {}, if any
-local function unbalanced_yaml_string(doc)
+-- return a string with unbalanced {}, if any, and where it is: the keys
+-- that lead to it from DOC, joined by dots, after WHERE if given
+local function unbalanced_yaml_string(doc, where)
   if type(doc) == 'string' then
     local d = doc:gsub('%b{}', '')
-    if d:find '[{}]' then return doc end
+    if d:find '[{}]' then return doc, where end
   elseif type(doc) == 'table' then -- search values
-    for _, v in pairs(doc) do
-      local d = unbalanced_yaml_string(v)
-      if d then return d end
+    for k, v in pairs(doc) do
+      local d, w = unbalanced_yaml_string(v, where and where .. '.' .. tostring(k) or tostring(k))
+      if d then return d, w end
     end
   end
 end
@@ -267,6 +268,7 @@ assert(unbalanced_yaml_string([[\documentclass[10pt]{article]]) ~= nil)
 assert(unbalanced_yaml_string([[\documentclass[10pt]}article{]]) ~= nil)
 
 assert(unbalanced_yaml_string { FOOT = "} ASDF {" } == "} ASDF {")
+assert(select(2, unbalanced_yaml_string { FOOT = { "ok", "} ASDF {" } }) == 'FOOT.2')
 
 
 ------------------------- infrastructure for validation errors
@@ -1604,13 +1606,16 @@ local function sheet_of_file(pathname)
   end
 
   do -- look for unbalanced braces (security risk)
-    local bad = unbalanced_yaml_string(sheet)
+    local bad, where = unbalanced_yaml_string(sheet)
     if bad then
       local replace =
         { ['{'] = [[\lbrace{}]], ['}'] = [[\rbrace{}]], ['\\'] = [[\textbackslash{}]] }
       local display = bad:gsub([=[[{}\]]=], replace)
       write_output(bad_input_tex:gsub("%$BAD", display))
-      eprintf('Unbalanced braces in %s; not continuing\n', pathname)
+      -- show the offending string where the user will see it: the web form
+      -- shows charsheet's messages, but not the TeX written above
+      eprintf('Unbalanced braces in %s; not continuing.\nIn %s:\n%s\n',
+              pathname, where, (bad:gsub('%s+$', ''):gsub('[^\n]+', '  %0')))
       os.exit(1)
     end
   end
