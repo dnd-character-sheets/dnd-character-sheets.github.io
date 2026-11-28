@@ -249,7 +249,7 @@
      {\def\where{anchor=south east,at=(current bounding box.south -| magic.east)}
       \featurespostspace=3pt
      }
-     {\ifDNDnonempty{MAGIC SPACE}%
+     {\ifDNDtrue{MAGIC SPACE}%
           {\def\where{below right corner=\rawgetDND{MAGIC SPACE} of attacks}}%
           {\def\where{below right corner=of attacks}}%
       \whenDNDtrue{FEATURES BOTTOM}
@@ -307,7 +307,7 @@
          \setdeltax\sectionwidth{features.west}{stats background.west}
          \advance\sectionwidth by -\mynodedistance
         }
-        {\orpp\ifDNDnonempty{EQUIPMENT LEFT}\ifDNDtrue{FEATURES BOTTOM}%
+        {\orpp\ifDNDtrue{EQUIPMENT LEFT}\ifDNDtrue{FEATURES BOTTOM}%
             {\def\where{left of lower corner=of features}
              \setdeltax\sectionwidth{features.west}{stats background.west}
              \advance\sectionwidth by -\mynodedistance
