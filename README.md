@@ -278,3 +278,34 @@ The two-column template is taken from the module [_The Fall of Silverpine Watch_
 The template was originally designed by Alyssa.
 
 The tropical template was designed by French Rice Meɹman.
+
+The service uses this third-party software:
+
+  - [BusyTeX](https://github.com/busytex/busytex), by Vadim Kantorov,
+    which compiles TeX to WebAssembly, with these programs from
+    [TeX Live](https://tug.org/texlive/) 2023: pdfTeX, XeTeX,
+    xdvipdfmx, and the kpathsea library, and the libraries they use:
+    HarfBuzz, Graphite2, ICU, FreeType, libpng, zlib, xpdf,
+    fontconfig, and expat
+  - [Lua](https://www.lua.org/) 5.1.5, with
+    [lyaml](https://github.com/gvvaughan/lyaml) 6.2.9 and
+    [libyaml](https://github.com/yaml/libyaml) 0.2.5, which run
+    `charsheet` in the browser
+  - LaTeX and these packages, from TeX Live 2025: amsmath, booktabs,
+    colortbl, enumitem, environ, fontspec, geometry, ifmtarg, iftex,
+    PGF/TikZ, suffix, times, xcolor, xstring, and from the LaTeX tools
+    bundle, calc, multicol, and tabularx; and mylatexformat, which
+    builds the formats
+  - fonts from TeX Live: Latin Modern, TeX Gyre, the URW versions of
+    the PostScript base fonts, and the Computer Modern and AMS fonts
+  - [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0, which reads
+    and writes YAML in the web form
+  - the runtime of [Emscripten](https://emscripten.org/), which
+    compiled BusyTeX and Lua
+
+On your own machine, `charsheet` uses Lua, lyaml, libyaml, and TeX Live.
+Building and testing the service also use Emscripten,
+[Node.js](https://nodejs.org/), GNU Make,
+[pandoc](https://pandoc.org/), ImageMagick, pdftk, Poppler, yamllint,
+pigz, a headless Chrome, Chromium, or Firefox, and the compilers and
+tools that `in-browser/INSTALL.md` lists.
