@@ -14,7 +14,7 @@
     <div style="text-align: center; font-size: 0.8em; color: #555; margin-bottom: 1em;">
         <A style="padding: 2em;" href="README.html">(Read about the project)</A>
         
-        <span style="padding: 2em;">Version: vanilla</span>
+        <span style="padding: 2em;">Version: watercress</span>
     </div>
 
         <div style="margin-bottom: 0.5em;">
@@ -24,7 +24,12 @@
             <button type="button" class="add-button" onclick="downloadYAML()">Download <tt>character.yaml</tt></button>
         </div>
         <div style="margin-bottom: 0.5em;">
-            <button type="button" id="generate-pdf-button" class="generate-button" onclick="generatePDF()" disabled>Generate PDF</button>
+            <div class="pdf-actions">
+                <button type="button" id="generate-pdf-button" class="generate-button" onclick="generatePDF()" disabled>Generate PDF</button>
+                <a id="pdf-view" class="pdf-link" target="_blank" onclick="viewPDF(event)">View <tt class="pdf-name">character.pdf</tt></a>
+                <a id="pdf-why" class="pdf-link failed" target="_blank" hidden>Why <tt class="pdf-name">character.pdf</tt> could not be made</a>
+                <div id="pdf-blocked" class="pdf-note" hidden>Your browser blocked a new tab, so use the links above.</div>
+            </div>
             <div id="sheet-options" style="display: inline-block; margin-left: 1em; vertical-align: top; text-align: left;">
                 <div style="margin-bottom: 0.3em;">
                     <label>
@@ -820,7 +825,10 @@
                 if (el.id === 'character-name' || el.id === 'class') {
                     el.addEventListener('input', updateDownloadButtonText);
                 }
+                el.addEventListener('input', updatePDFLinks);
+                el.addEventListener('change', updatePDFLinks);
             });
+            updatePDFLinks();   // entries may have been added or removed
         }
 
         // Field factory functions.  Every populate sets its field even when the key
@@ -1645,17 +1653,48 @@
         // loads, and it answers each YAML sheet with a PDF, or with the console
         // output of each program it ran, which failurePage presents.
         const typesetter = new Worker('typesetting/typeset-worker.js');
-        const typesetterTabs = [];   // { tab, name } awaiting results, in request order; tab null if blocked
+        const typesetterTabs = [];   // { tab, name, yaml } awaiting results, in request order; tab null if blocked
         typesetter.onmessage = async ({ data }) => {
             if (data.status) return console.log('typesetter:', data.status);
             console.log('typesetter timings (ms):', data.timings);
-            const { tab, name } = typesetterTabs.shift();
+            const { tab, name, yaml } = typesetterTabs.shift();
             const url = await resultURL(data, name);
+            if (data.pdf) newestPDF = { yaml, url, pdf: data.pdf };
+            else newestFailure = { yaml, url };
+            updatePDFLinks();
             const view = tab || window.open('', '_blank');
             if (!view) return;
             view.location = url;
             if (!url.startsWith('blob:')) bypassViewerExtension(view, url, data.pdf);
         };
+
+        // The links under Generate PDF, which work even when the browser blocks the
+        // tab that generatePDF opens: "View NAME.pdf" opens the newest PDF, and
+        // "Why NAME.pdf could not be made" the newest error page, each only while
+        // it was made from the YAML that the form holds now.  While a PDF is
+        // typeset, View is partly gray and Why is hidden.
+        let newestPDF = null;       // { yaml, url, pdf } of the newest PDF made
+        let newestFailure = null;   // { yaml, url } of the newest error page
+        function updatePDFLinks() {
+            const yaml = createYAMLContent();
+            const idle = typesetterTabs.length === 0;
+            const view = document.getElementById('pdf-view');
+            const why = document.getElementById('pdf-why');
+            document.querySelectorAll('.pdf-name').forEach(e => { e.textContent = getCharacterFilename('pdf'); });
+            view.classList.toggle('typesetting', !idle);
+            if (idle && newestPDF?.yaml === yaml) view.href = newestPDF.url;
+            else view.removeAttribute('href');
+            why.hidden = !(idle && newestFailure?.yaml === yaml);
+            if (newestFailure) why.href = newestFailure.url;
+        }
+
+        // viewPDF(EVENT): open the newest PDF, as the link EVENT clicked says
+        function viewPDF(event) {
+            event.preventDefault();
+            const url = event.currentTarget.href;   // empty unless a PDF matches the form
+            const tab = url && window.open(url, '_blank');
+            if (tab && !url.startsWith('blob:')) bypassViewerExtension(tab, url, newestPDF.pdf);
+        }
 
         // An extension that replaces the PDF viewer, such as Google Scholar PDF
         // Reader, puts its viewer (an extension page) in a frame in VIEW, and that
@@ -1812,8 +1851,11 @@ ${sections.join('\n')}
                                    '<p style="font-size: 2em; text-align: center; margin-top: 3em;">Typesetting your character sheet…</p>');
                 tab.document.close();
             }
-            typesetterTabs.push({ tab, name: getCharacterFilename('pdf') });
-            typesetter.postMessage({ yaml: createYAMLContent() });
+            document.getElementById('pdf-blocked').hidden = !!tab;
+            const yaml = createYAMLContent();
+            typesetterTabs.push({ tab, name: getCharacterFilename('pdf'), yaml });
+            typesetter.postMessage({ yaml });
+            updatePDFLinks();
         }
 
         // ===============================================

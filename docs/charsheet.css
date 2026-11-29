@@ -325,3 +325,46 @@ button:disabled,
     opacity: 0.6 !important;
 }
 
+
+/* Generate PDF and the links under it, in a column of their own beside
+   the sheet options.  The links are green like the add buttons when they
+   open something, gray while no PDF matches the form, partly gray while a
+   PDF is typeset, and red for the error page. */
+.pdf-actions {
+    display: inline-block;
+    vertical-align: top;
+    max-width: 14em;
+}
+.pdf-link {
+    overflow-wrap: anywhere;
+    display: block;
+    text-align: center;
+    background: #28a745;
+    color: white;
+    text-decoration: none;
+    padding: 0.4em 0.8em;
+    border-radius: 2px;
+    margin-top: 0.3em;
+    font-size: 0.9em;
+}
+.pdf-link:not([href]) {
+    background: #ccc;
+    color: #666;
+    cursor: not-allowed;
+}
+.pdf-link.typesetting {
+    background: #7ab988;
+    color: white;
+}
+.pdf-link.failed {
+    background: #b00;
+}
+.pdf-link[hidden] {
+    display: none;
+}
+.pdf-note {
+    max-width: 14em;
+    margin-top: 0.3em;
+    font-size: 0.8em;
+    color: #555;
+}
