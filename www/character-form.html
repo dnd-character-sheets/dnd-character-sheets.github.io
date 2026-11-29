@@ -14,7 +14,7 @@
     <div style="text-align: center; font-size: 0.8em; color: #555; margin-bottom: 1em;">
         <A style="padding: 2em;" href="README.html">(Read about the project)</A>
         
-        <span style="padding: 2em;">Version: watercress</span>
+        <span style="padding: 2em;">Version: xigua</span>
     </div>
 
         <div style="margin-bottom: 0.5em;">
@@ -27,7 +27,7 @@
             <div class="pdf-actions">
                 <button type="button" id="generate-pdf-button" class="generate-button" onclick="generatePDF()" disabled>Generate PDF</button>
                 <a id="pdf-view" class="pdf-link" target="_blank" onclick="viewPDF(event)">View <tt class="pdf-name">character.pdf</tt></a>
-                <a id="pdf-why" class="pdf-link failed" target="_blank" hidden>Why <tt class="pdf-name">character.pdf</tt> could not be made</a>
+                <a id="pdf-why" class="pdf-why" target="_blank" hidden>Why <tt class="pdf-name">character.pdf</tt> could not be made</a>
                 <div id="pdf-blocked" class="pdf-note" hidden>Your browser blocked a new tab, so use the links above.</div>
             </div>
             <div id="sheet-options" style="display: inline-block; margin-left: 1em; vertical-align: top; text-align: left;">
@@ -1596,11 +1596,6 @@
             alert('YAML copied to clipboard!');
         }
 
-        function updateDownloadButtonText() {
-            const filename = getCharacterFilename();
-            const downloadButton = document.querySelector('[onclick="downloadYAML()"]');
-            downloadButton.innerHTML = `Download <tt>${filename}</tt>`;
-        }
         
 
         function getCharacterFilename(extension = 'yaml') {

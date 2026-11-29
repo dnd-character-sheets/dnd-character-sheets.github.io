@@ -327,9 +327,9 @@ button:disabled,
 
 
 /* Generate PDF and the links under it, in a column of their own beside
-   the sheet options.  The links are green like the add buttons when they
-   open something, gray while no PDF matches the form, partly gray while a
-   PDF is typeset, and red for the error page. */
+   the sheet options.  The View link is green like the add buttons when it
+   opens a PDF, gray while no PDF matches the form, and partly gray while a
+   PDF is typeset; the link to the error page is an ordinary link. */
 .pdf-actions {
     display: inline-block;
     vertical-align: top;
@@ -356,10 +356,14 @@ button:disabled,
     background: #7ab988;
     color: white;
 }
-.pdf-link.failed {
-    background: #b00;
+.pdf-why {
+    display: block;
+    text-align: center;
+    margin-top: 0.3em;
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
 }
-.pdf-link[hidden] {
+.pdf-why[hidden] {
     display: none;
 }
 .pdf-note {
