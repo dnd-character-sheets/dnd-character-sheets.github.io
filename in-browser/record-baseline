@@ -13,12 +13,12 @@
 # engine also loads FMTDIR/charsheet-ENGINE.fmt.
 # PDFs are reproducible (fixed timestamps), so reruns can be compared
 # with cmp.  Environment variables PDFLATEX and XELATEX name the engines.
-# With -j, up to JOBS cases are typeset at once, which skews the timings.
+# With -j, up to JOBS cases are typeset at once (GNU parallel), which
+# skews the timings.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-source "$root/in-browser/in-parallel.bash"
 dir=$root/in-browser/build/baseline
 runs=1
 fmtdir=
@@ -39,8 +39,6 @@ dir=$(cd "$dir" && pwd)
 
 export FORCE_SOURCE_DATE=1 SOURCE_DATE_EPOCH=1700000000
 export TEXINPUTS=".:$root/templates//:"
-flags=(-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape -recorder)
-declare -A engines=([pdftex]=${PDFLATEX:-pdflatex} [xetex]=${XELATEX:-xelatex})
 
 now() { echo "${EPOCHREALTIME/./}"; }                    # microseconds
 
@@ -64,7 +62,10 @@ seconds() { printf '%d.%03d' $(($1 / 1000000)) $(($1 % 1000000 / 1000)); }
 # record CASE: typeset CASE, a line of a cases file, in $dir and print its
 # line of the table (nothing for a blank line or a comment)
 record() {
+  set -euo pipefail   # in the shell of its own that parallel runs it in
   local name layout command layout_args=() t0 lua engine fmt=() best=0 run t1 t2 pages
+  local flags=(-interaction=nonstopmode -halt-on-error -file-line-error -no-shell-escape -recorder)
+  local -A engines=([pdftex]=${PDFLATEX:-pdflatex} [xetex]=${XELATEX:-xelatex})
   read -r name layout command <<< "$1"
   [[ -z $name || $name == \#* ]] && return
   echo "$arg0: $name" >&2
@@ -97,6 +98,6 @@ record() {
 }
 
 cd "$root"
-lines=()
-for cases; do mapfile -t -O ${#lines[@]} lines < "$cases"; done
-in_parallel "$jobs" record "${lines[@]}"
+export arg0 dir runs fmtdir
+export -f record now with_layout seconds
+parallel --will-cite -k -j "$jobs" record :::: "$@"

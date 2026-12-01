@@ -8,12 +8,11 @@
 # each file for which the two differ in TeX, messages, or exit status.
 # The templates' directory is /charsheet/templates in WebAssembly and
 # templates/ in this checkout natively; that difference is ignored.
-# The files are compared in parallel, one per processor.
+# The files are compared in parallel (GNU parallel), one per processor.
 
 set -uo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
-source "$root/in-browser/in-parallel.bash"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
@@ -39,7 +38,9 @@ mismatch() {
   cmp -s "$dir/native.out" "$dir/wasm.out" || echo "$1"
 }
 
-in_parallel "$(nproc)" mismatch "$@" | tee "$tmp/different"
+export root tmp
+export -f outcome mismatch
+parallel --will-cite -k mismatch ::: "$@" | tee "$tmp/different"
 differ=$(wc -l < "$tmp/different")
 echo "$arg0: $# YAML files, $differ different" >&2
 [[ $differ -eq 0 ]]

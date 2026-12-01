@@ -138,6 +138,8 @@ The page needs WebAssembly, Web Workers, and `DecompressionStream`
 `make test-in-browser` runs `compare-charsheets` on the repository's
 YAML files, then `record-baseline` on `baseline/cases`, `browser-test`
 in the browser that `./configure` found on the same YAML, and `compare-pdfs` on the two sets of PDFs.
+Each step works on several files at once: the shell scripts with GNU
+parallel, `browser-test` with four workers, typesetting each sheet once.
 
 | Script | Checks |
 |---|---|
@@ -145,7 +147,10 @@ in the browser that `./configure` found on the same YAML, and `compare-pdfs` on 
 | `record-baseline` | typesets `baseline/cases` natively, optionally with formats, and times it |
 | `compare-pdfs` | PDFs alike: same bytes (ignoring `/ID`), else same pixels |
 | `busytex`, `wasm-charsheet` | run the Wasm builds under Node as native commands, so the scripts above can drive them |
-| `browser-test` | typesets YAML files in headless Chrome, Chromium, or Firefox (`../lib/headless.cjs`, `web/selftest.html`, from a URL or from the typesetting files, which it serves itself) and times first, warm, and reloaded runs |
+| `browser-test` | typesets YAML files in headless Chrome, Chromium, or Firefox (`../lib/headless.cjs`, `web/selftest.html`, from a URL or from the typesetting files, which it serves itself) and times first, warm, and reloaded runs; `-1` typesets each file once, and `-j` runs several workers |
+
+Timings come from one job at a time: `record-baseline` without `-j`,
+and `browser-test` without `-1` or `-j`.
 
 `baseline/timings.tsv` times native TeX Live; `baseline/browser-timings.tsv`
 times Chrome and Firefox with files from a local web server, and

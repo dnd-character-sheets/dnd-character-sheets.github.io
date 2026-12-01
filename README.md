@@ -307,5 +307,5 @@ On your own machine, `charsheet` uses Lua, lyaml, libyaml, and TeX Live.
 Building and testing the service also use Emscripten,
 [Node.js](https://nodejs.org/), GNU Make,
 [pandoc](https://pandoc.org/), ImageMagick, pdftk, Poppler, yamllint,
-pigz, a headless Chrome, Chromium, or Firefox, and the compilers and
-tools that `in-browser/INSTALL.md` lists.
+pigz, GNU parallel, a headless Chrome, Chromium, or Firefox, and the
+compilers and tools that `in-browser/INSTALL.md` lists.

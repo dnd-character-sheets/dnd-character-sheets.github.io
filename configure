@@ -149,6 +149,9 @@ make --version 2>/dev/null | grep -q '^GNU Make' ||
   note "GNU make not found; you need it only to build the site, samples, or tests (make)"
 command -v pandoc >/dev/null 2>&1 ||
   note "pandoc not found; you need it only to rebuild the site's pages (make site)"
+# make test-crashers and make test-in-browser run their jobs with GNU parallel.
+parallel --version 2>/dev/null | grep -q '^GNU parallel' ||
+  note "GNU parallel not found; you need it only for make test-crashers and test-in-browser"
 
 # ---- a browser for the tests --------------------------------------------
 # make test-form-roundtrip and make test-in-browser drive a headless browser.
