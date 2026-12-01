@@ -21,7 +21,7 @@ yaml                     Sample character sheets and other YAML data
 
 
 
-
+---> you will need luarocks things on your path
 
 Not the external assets. What changes with charsheet.sty is the typesetting files. Here's the difference:
 

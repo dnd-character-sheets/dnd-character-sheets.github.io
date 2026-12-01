@@ -33,7 +33,7 @@ sudo apt install lua5.1 luarocks \
     texlive-plain-generic texlive-xetex \
     fonts-texgyre \
     libyaml-dev
-luarocks --lua-version=5.1 install lyaml
+luarocks --local --lua-version=5.1 install lyaml
 ```
 
 ## Check out the repository
