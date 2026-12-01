@@ -11,7 +11,8 @@
 # default ~/public_html/dnd-character-sheets, or HOST:DIR as rsync takes
 # it), and which browser the tests drive.  Then, with -install-dir, links
 # DIR/charsheet, DIR/gmsheet, and DIR/gmspells to the commands in bin/,
-# replacing symbolic links already there but no other files; -no-install
+# replacing symbolic links already there but no other files, and records
+# DIR in config.mk as INSTALL_DIR; -no-install
 # leaves running them to the user, who puts bin/ on $PATH.  Given neither,
 # recommends one and stops.  Run it after cloning, and again whenever you
 # reinstall Lua, luarocks packages, TeX Live, or Emscripten on this machine.
@@ -305,8 +306,12 @@ $arg0: ${bold}run in-browser/fetch-external-assets, then $arg0 again$plain (see 
   fi
 fi
 first_run=$([[ -f $here/config.mk ]] && echo no || echo yes)
-printf 'IN_BROWSER=%s\nLOCAL_DEPLOY_TO=%s\nTEST_BROWSER=%s\n' "$in_browser" "$local_deploy_to" "$test_browser" > "$here/config.mk"
-note "wrote config.mk: IN_BROWSER=$in_browser, LOCAL_DEPLOY_TO=$local_deploy_to, TEST_BROWSER=$test_browser"
+settings=("IN_BROWSER=$in_browser" "LOCAL_DEPLOY_TO=$local_deploy_to" "TEST_BROWSER=$test_browser")
+# INSTALL_DIR, which make does not use, records where the commands were linked
+[[ $install == dir ]] && settings+=("INSTALL_DIR=$install_dir")
+printf '%s\n' "${settings[@]}" > "$here/config.mk"
+printf -v summary '%s, ' "${settings[@]}"
+note "wrote config.mk: ${summary%, }"
 
 # In a fresh checkout, every file has the time of the checkout, so make may
 # think that committed generated files, such as docs/*.html, are out of
