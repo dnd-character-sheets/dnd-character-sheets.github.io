@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --experimental-websocket
 // browser-test -- typeset sheets in a headless browser and time it
 //
-// usage: browser-test [-1] BROWSER URL|DIR OUTDIR YAML...
+// usage: browser-test [-1] [-j WORKERS] BROWSER URL|DIR OUTDIR YAML...
 //
 // BROWSER is the command that runs Chrome, Chromium, or Firefox.  URL is
 // selftest.html in the typesetting files (build-typesetting), or DIR is a
@@ -9,17 +9,21 @@
 // browser headless with a throwaway profile and typesets every YAML file
 // three times: on a fresh page (pass `first`), again on the same page
 // (`warm`), and after reloading the page, with the browser's cache full
-// (`reload`); with -1, only the first time.  Writes OUTDIR/NAME.pdf (or
-// NAME.error) from the last pass and prints tab-separated lines
-// PASS NAME MILLISECONDS on stdout.
+// (`reload`); with -1, only the first time.  With -j, WORKERS workers
+// typeset at once (default 1), which skews the timings.  Writes
+// OUTDIR/NAME.pdf (or NAME.error) from the last pass and prints
+// tab-separated lines PASS NAME MILLISECONDS on stdout.
 
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { parseArgs } = require('util');
 const { started, served } = require('../lib/headless.cjs');
 
-const once = process.argv[2] === '-1';
-const [browser, url, outdir, ...yamls] = process.argv.slice(once ? 3 : 2);
+const { values: { once, jobs }, positionals: [browser, url, outdir, ...yamls] } = parseArgs({
+  options: { once: { type: 'boolean', short: '1' }, jobs: { type: 'string', short: 'j', default: '1' } },
+  allowPositionals: true,
+});
 const cases = yamls.map(f => [path.basename(f, '.yaml'), fs.readFileSync(f, 'utf8')]);
 fs.mkdirSync(outdir, { recursive: true });
 
@@ -40,7 +44,7 @@ async function ready(b) {
     let results;
     for (const pass of once ? ['first'] : ['first', 'warm', 'reload']) {
       if (pass === 'reload') { await b.reload(); await ready(b); }
-      results = JSON.parse(await b.evaluate(`selftest(${JSON.stringify(cases)}).then(JSON.stringify)`));
+      results = JSON.parse(await b.evaluate(`selftest(${JSON.stringify(cases)}, ${Number(jobs)}).then(JSON.stringify)`));
       for (const r of results) process.stdout.write(`${pass}\t${r.name}\t${Math.round(r.ms)}\n`);
     }
     for (const r of results) {

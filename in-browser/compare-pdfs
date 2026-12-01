@@ -12,11 +12,10 @@
 # renders identically at DPI, default 100), or `DIFFERENT`, with DETAIL
 # giving page counts or the number of differing pixels on each page.
 # Exits nonzero if any pair is DIFFERENT or missing.  The pairs are
-# compared in parallel, one per processor.
+# compared in parallel (GNU parallel), one per processor.
 
 set -euo pipefail
 arg0=$(basename "$0")
-source "$(dirname "$0")/in-parallel.bash"
 dpi=100
 while getopts r: opt; do
   case $opt in
@@ -71,4 +70,6 @@ verdict() {
   printf '%s\tsame-pixels\t\n' "$1"
 }
 
-in_parallel "$(nproc)" verdict "${names[@]}"
+export old new dpi tmp
+export -f verdict without_id pages
+parallel --will-cite -k verdict ::: "${names[@]}"

@@ -153,6 +153,9 @@ $(B)/fmt-busytex/charsheet-xetex.fmt: in-browser/build-formats in-browser/charsh
 TESTS = test-quick test-crashers test-form-roundtrip test-in-browser
 .PHONY: test-all $(TESTS) test-dnd-keys test-browser
 
+# The tests need no X display, so nothing waits on one that has hung
+test-all $(TESTS) test-dnd-keys: export DISPLAY =
+
 # one after another: a concurrent pdflatex job corrupts formcrash's results
 test-all:
 	for t in $(TESTS); do $(MAKE) $$t; done
@@ -190,7 +193,7 @@ test-in-browser: test-browser in-browser $(SILVERKINGYAMLS)
 	  testing/crashers/*.yaml in-browser/baseline/markup.yaml
 	rm -rf $(B)/test
 	in-browser/record-baseline -j $$(nproc) -d $(B)/test/native in-browser/baseline/cases > /dev/null
-	in-browser/browser-test -1 $(TEST_BROWSER) $(TYPESETTING) $(B)/test/browser $(B)/test/native/*.yaml > /dev/null
+	in-browser/browser-test -1 -j 4 $(TEST_BROWSER) $(TYPESETTING) $(B)/test/browser $(B)/test/native/*.yaml > /dev/null
 	in-browser/compare-pdfs $(B)/test/native $(B)/test/browser
 
 #################### cleaning
