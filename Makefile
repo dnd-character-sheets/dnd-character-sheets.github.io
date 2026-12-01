@@ -134,10 +134,11 @@ $(B)/lua/charsheet.lua: bin/charsheet
 	mkdir -p $(@D)
 	cp $< $@
 
+# make deletes no directory after an error, so the recipe does
 $(B)/lua/modules: bin/charsheet $(LUA_MODULE_SOURCES)
 	rm -rf $@
 	mkdir -p $@
-	$(COPY_LUA_MODULES)
+	$(COPY_LUA_MODULES) || { rm -rf $@; exit 1; }
 
 $(B)/texmf/web2c/texmf.cnf: in-browser/build-texmf $(TEXLISTS) $(B)/external-assets.fetched
 	in-browser/build-texmf -d $(B)/texmf $(TEXLISTS)
