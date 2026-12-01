@@ -21,6 +21,13 @@ charsheet=$here/bin/charsheet
 note() { echo "$arg0: $*" 1>&2; }
 fail() { echo "$arg0: $*" 1>&2; exit 1; }
 
+# What a message asks the user to do is in bold, on a terminal
+bold= plain=
+if [[ -t 2 ]]; then
+  bold=$(tput bold 2>/dev/null || true)
+  plain=$(tput sgr0 2>/dev/null || true)
+fi
+
 usage() { echo "usage: $arg0 [-no-in-browser] [-local-deploy-to DIR]" 1>&2; exit 2; }
 in_browser=yes
 local_deploy_to=$HOME/public_html/dnd-character-sheets
@@ -38,14 +45,14 @@ done
 # checkout.  Without it, only same-directory symlinks and direct/$PATH
 # invocations work
 command -v realpath >/dev/null 2>&1 \
-  || note "warning: no symlinks -- realpath not found on \$PATH; symlinks to bin/charsheet won't work unless they're in bin/ itself (e.g. 'apt install coreutils')"
+  || note "warning: no symlinks -- realpath not found on \$PATH; symlinks to bin/charsheet won't work unless they're in bin/ itself; ${bold}install realpath (e.g. 'apt install coreutils')$plain"
 
 # ---- Lua interpreter, luarocks, lyaml ------------------------
 # charsheet runs under either Lua 5.1 or 5.2.  A version only counts as
 # working if lyaml loads from its luarocks tree.
 
 command -v luarocks >/dev/null 2>&1 \
-  || fail "luarocks not found on \$PATH; install it (e.g. 'apt install luarocks')"
+  || fail "luarocks not found on \$PATH; ${bold}install it (e.g. 'apt install luarocks')$plain"
 
 working=()
 for version in 5.1 5.2; do
@@ -67,7 +74,7 @@ for version in 5.1 5.2; do
   fi
 
   if ! LUA_PATH="$path;;" LUA_CPATH="$cpath;;" "$candidate" -e "require 'lyaml'" >/dev/null 2>&1; then
-    note "$candidate found, but lyaml doesn't load via its luarocks path -- run 'luarocks --lua-version=$version install lyaml'"
+    note "$candidate found, but lyaml doesn't load via its luarocks path -- ${bold}run 'luarocks --lua-version=$version install lyaml'$plain"
     continue
   fi
 
@@ -75,17 +82,17 @@ for version in 5.1 5.2; do
   working+=("$candidate")
 done
 
-[[ ${#working[@]} -gt 0 ]] || fail "no working Lua 5.1 or 5.2 install found -- see the notes above"
+[[ ${#working[@]} -gt 0 ]] || fail "no working Lua 5.1 or 5.2 install found -- ${bold}see the notes above$plain"
 
 shebang_lua=$(sed -n '1s|^#!/usr/bin/env \(lua5\.[12]\)$|\1|p' "$charsheet")
 if [[ -n $shebang_lua ]] && [[ ! " ${working[*]} " == *" $shebang_lua "* ]]; then
   note "warning: bin/charsheet's shebang wants $shebang_lua, which isn't one of the working interpreters above"
-  note "warning: invoke it explicitly instead, e.g. '${working[0]} bin/charsheet ...'"
+  note "warning: ${bold}invoke it explicitly instead, e.g. '${working[0]} bin/charsheet ...'$plain"
 fi
 
 # ---- TeX ---------------------------------------------------------------
-command -v pdflatex >/dev/null 2>&1 || fail "pdflatex not found; install a TeXLive distribution"
-command -v xelatex  >/dev/null 2>&1 || fail "xelatex not found; install a TeXLive distribution"
+command -v pdflatex >/dev/null 2>&1 || fail "pdflatex not found; ${bold}install a TeXLive distribution$plain"
+command -v xelatex  >/dev/null 2>&1 || fail "xelatex not found; ${bold}install a TeXLive distribution$plain"
 note "found pdflatex and xelatex"
 
 # Find every package templates/*.tex and templates/*.sty actually
@@ -112,7 +119,7 @@ elif command -v kpsewhich >/dev/null 2>&1; then
   done
   if [[ ${#missing[@]} -gt 0 ]]; then
     note "warning: kpsewhich can't find these TeX packages: ${missing[*]}"
-    note "warning: a fuller TeXLive install may be needed"
+    note "warning: ${bold}a fuller TeXLive install may be needed$plain"
   else
     note "all $checked TeX packages templates/ asks for were found"
   fi
@@ -170,7 +177,7 @@ if [[ $in_browser == yes ]]; then
   # fail_in_browser MESSAGE: fail, saying how to configure without the in-browser typesetting
   fail_in_browser() {
     fail "$*
-$arg0: to configure without the in-browser typesetting, run '$arg0 -no-in-browser'"
+$arg0: to configure without the in-browser typesetting, ${bold}run '$arg0 -no-in-browser'$plain"
   }
 
   # commands the build runs, and the Debian packages that provide them
@@ -187,20 +194,20 @@ $arg0: to configure without the in-browser typesetting, run '$arg0 -no-in-browse
     note "building the in-browser typesetting needs these commands, which are not on \$PATH:" \
          $(printf '%s\n' "${missing[@]}" | sort)
     if [[ -f /etc/debian_version ]]; then
-      note "to install them: sudo apt install" \
-           $(for c in "${missing[@]}"; do echo "${package[$c]}"; done | sort -u)
+      note "to install them: ${bold}sudo apt install" \
+           $(for c in "${missing[@]}"; do echo "${package[$c]}"; done | sort -u)"$plain"
     fi
-    fail_in_browser "see \"Prerequisites\" in in-browser/INSTALL.md"
+    fail_in_browser "${bold}see \"Prerequisites\" in in-browser/INSTALL.md$plain"
   fi
   make --version 2>/dev/null | grep -q '^GNU Make' ||
-    fail_in_browser "BusyTeX's build needs GNU make, but 'make' is another make; see \"Prerequisites\" in in-browser/INSTALL.md"
+    fail_in_browser "BusyTeX's build needs GNU make, but 'make' is another make; ${bold}see \"Prerequisites\" in in-browser/INSTALL.md$plain"
 
   version=$(emcc --version 2>/dev/null | sed -nE '1s/.* ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
   IFS=. read -r major minor patch <<< "${version:-0.0.0}"
   if [[ ! ( $major == 3 && $minor == 1 && $patch -ge 69 ) ]]; then
     note "warning: emcc is Emscripten ${version:-of unknown version}, but the in-browser typesetting"
     note "warning: is tested with 3.1.69; it may fail to build BusyTeX, or build one that"
-    note "warning: behaves differently; see \"Emscripten versions\" in in-browser/INSTALL.md"
+    note "warning: behaves differently; ${bold}see \"Emscripten versions\" in in-browser/INSTALL.md$plain"
   fi
 
   read -r _ commit < <(grep -v '^#' "$here/in-browser/external-assets")
@@ -208,7 +215,7 @@ $arg0: to configure without the in-browser typesetting, run '$arg0 -no-in-browse
   if [[ $(git -C "$assets" rev-parse HEAD 2>/dev/null) != "$commit" ||
         -n $(git -C "$assets" status --porcelain 2>/dev/null) ]]; then
     fail_in_browser "in-browser/build/external-assets does not hold the commit named in in-browser/external-assets;
-$arg0: run in-browser/fetch-external-assets, then $arg0 again (see \"Building\" in in-browser/INSTALL.md)"
+$arg0: ${bold}run in-browser/fetch-external-assets, then $arg0 again$plain (see \"Building\" in in-browser/INSTALL.md)"
   fi
   note "found everything that building the in-browser typesetting needs"
 
@@ -228,8 +235,8 @@ $arg0: run in-browser/fetch-external-assets, then $arg0 again (see \"Building\" 
     if [[ $differ -gt 0 ]]; then
       note "warning: $differ of the ${#files[@]} TeX Live files that the in-browser typesetting uses"
       note "warning: differ from this machine's TeX Live, so the web form's PDFs may differ"
-      note "warning: from bin/charsheet's; see \"When browser and native PDFs differ\""
-      note "warning: in in-browser/INSTALL.md"
+      note "warning: from bin/charsheet's;"
+      note "warning: ${bold}see \"When browser and native PDFs differ\" in in-browser/INSTALL.md$plain"
     fi
   fi
 fi
@@ -245,5 +252,5 @@ if [[ $first_run == yes ]] && make --version 2>/dev/null | grep -q '^GNU Make'; 
 fi
 
 note "configured.  charsheet finds its own templates/, Lua modules, and"
-note "TeX search path; just put $here/bin on \$PATH, or symlink"
-note "bin/dndsheets as INSTALL.md describes."
+note "TeX search path; just ${bold}put $here/bin on \$PATH,$plain"
+note "${bold}or symlink bin/dndsheets as INSTALL.md describes$plain."
