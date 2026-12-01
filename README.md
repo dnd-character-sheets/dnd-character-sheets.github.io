@@ -39,7 +39,7 @@ just go to
 and start exploring.
 
 
-# An open, archival digital character sheet
+# Archiving your digital character sheet
 
 A web service is great,
 but a web form disappears when the browser closes,
@@ -237,7 +237,8 @@ If you want another layout, please open [a Github issue](https://github.com/dnd-
 
 ## Privacy
 
-Nothing of yours ever leaves your browser.
+Except what you choose to download to your own machine, nothing ever
+leaves your browser.
 
 ## Design caveat
 
@@ -263,11 +264,13 @@ I used AI for help with code.
 I do not love theft of intellectual property or the likelihood of AI putting creative artists out of work.
 But the popular models are trained on my work—I have been putting code on the public internet for over 35 years—and given my contributions, I wish to reap some of the benefits.
 
-I have not used AI blindly; except the JavaScript used to get the back
+I have not used AI blindly;
+the core back end is mine, and even where I got AI help, I have
+rewritten it.
+But I have only glanced at the JavaScript used to get the back
 end to run in the browser,
-I have reviewed every line of AI-generated code, and I have rewritten most of it.
-
-And AI doesn't write for me; this README is all mine.
+and I have not even looked at the tests.
+Finally, AI doesn't write for me; this README is all mine.
 
 # Acknowledgments
 
@@ -279,33 +282,17 @@ The template was originally designed by Alyssa.
 
 The tropical template was designed by French Rice Meɹman.
 
-The service uses this third-party software:
+The in-browser back end uses this third-party software:
 
-  - [BusyTeX](https://github.com/busytex/busytex), by Vadim Kantorov,
-    which compiles TeX to WebAssembly, with these programs from
-    [TeX Live](https://tug.org/texlive/) 2023: pdfTeX, XeTeX,
-    xdvipdfmx, and the kpathsea library, and the libraries they use:
-    HarfBuzz, Graphite2, ICU, FreeType, libpng, zlib, xpdf,
-    fontconfig, and expat
-  - [Lua](https://www.lua.org/) 5.1.5, with
-    [lyaml](https://github.com/gvvaughan/lyaml) 6.2.9 and
-    [libyaml](https://github.com/yaml/libyaml) 0.2.5, which run
-    `charsheet` in the browser
-  - LaTeX and these packages, from TeX Live 2025: amsmath, booktabs,
-    colortbl, enumitem, environ, fontspec, geometry, ifmtarg, iftex,
-    PGF/TikZ, suffix, times, xcolor, xstring, and from the LaTeX tools
-    bundle, calc, multicol, and tabularx; and mylatexformat, which
-    builds the formats
-  - fonts from TeX Live: Latin Modern, TeX Gyre, the URW versions of
-    the PostScript base fonts, and the Computer Modern and AMS fonts
-  - [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0, which reads
-    and writes YAML in the web form
-  - the runtime of [Emscripten](https://emscripten.org/), which
-    compiled BusyTeX and Lua
+  - [TeX Live](https://tug.org/texlive/)
+    [2023](https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2023/) and
+    [2025](https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/),
+    including many packages, especially TikZ and PGF for layout
+  - [BusyTeX](https://github.com/busytex/busytex) and [Emscripten](https://emscripten.org/), which
+    compile TeX to WebAssembly.
+  - [Lua](https://www.lua.org/) 5.1.5
+  - [lyaml](https://github.com/gvvaughan/lyaml) 6.2.9 and
+    [libyaml](https://github.com/yaml/libyaml) 0.2.5
+  - [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0
 
-On your own machine, `charsheet` uses Lua, lyaml, libyaml, and TeX Live.
-Building and testing the service also use Emscripten,
-[Node.js](https://nodejs.org/), GNU Make,
-[pandoc](https://pandoc.org/), ImageMagick, pdftk, Poppler, yamllint,
-pigz, GNU parallel, a headless Chrome, Chromium, or Firefox, and the
-compilers and tools that `in-browser/INSTALL.md` lists.
+On your own machine, `charsheet` uses only Lua, lyaml, libyaml, and TeX Live.
