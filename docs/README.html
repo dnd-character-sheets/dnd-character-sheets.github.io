@@ -49,8 +49,8 @@ with information. Use my software, and you can create character sheets
 just like it. You don’t need any kind of subscription; just go to <a
 href="https://dnd-character-sheets.github.io"><code>https://dnd-character-sheets.github.io</code></a>
 and start exploring.</p>
-<h1 id="an-open-archival-digital-character-sheet">An open, archival
-digital character sheet</h1>
+<h1 id="archiving-your-digital-character-sheet">Archiving your digital
+character sheet</h1>
 <p>A web service is great, but a web form disappears when the browser
 closes, and your character needs to last as long as your campaign.
 My web service can save your character in archival form; it uses a
@@ -99,17 +99,17 @@ href="https://dnd-character-sheets.github.io"><code>https://dnd-character-sheets
 From the first dropdown (“best at 2 columns”), choose a pregenerated
 character, perhaps Mario. Then click “Load this character” on the
 right.</p></li>
-<li><p>Click the “Generate PDF” button. After a few seconds, your
-browser should show the PDF in a new tab.</p></li>
+<li><p>Click the “Generate PDF” button. This button runs the back end
+directly in your browser; after a few seconds, your browser should show
+the PDF in a new tab. (The back end itself starts loading when you open
+the page, and it stays in your browser for as long as the tab is
+open.)</p></li>
 <li><p>Go back to the web form and look for a “Download
 <code>mario-greymist.yaml</code>” button. Click to save Mario’s sheet on
 your machine. (By default, a YAML file that you download is named for
 the character, or if there is no character name, for the character’s
 class.)</p></li>
 </ol>
-<p>This is a hobby project, and the web hosting has been graciously
-provided by friends at Tufts. Don’t expect it always to be up or to last
-forever, and please don’t abuse my friends’ generosity.</p>
 <p>The web form works just fine, but if you are an experienced computer
 user, you may prefer to edit your YAML character sheet on your own
 machine. In this case you will use a text editor like Emacs, vim, or
@@ -121,8 +121,9 @@ site</a> and use the “Upload YAML file” button to load your character
 sheet into the web form.</p></li>
 <li><p>Click “Generate PDF.”</p></li>
 </ul>
-<h1 id="running-the-back-end-on-your-own-machine-with-bonus">Running the
-back end on your own machine (with bonus!)</h1>
+<h1
+id="running-the-back-end-on-your-own-machine-with-bonus-tools">Running
+the back end on your own machine (with bonus tools!)</h1>
 <p>If you have Linux and are comfortable with software, you can try
 dispensing with the web service and generating PDF on your own machine.
 The software you’ll need is sketched in <a
@@ -159,8 +160,8 @@ web form. If you upload your YAML to the web form, edit on the form, and
 download the result, the software should preserve all your YAML
 data—even fields that don’t appear on the form. But the software may add
 a few fields, and it may change empty values to <code>null</code>.
-Finally, the software removes blank lines, because they are not visible
-to a YAML parser.</p>
+Finally, the software may remove blank lines, because they are not
+always visible to a YAML parser.</p>
 <h2 id="yaml-keys-for-this-project">YAML keys for this project</h2>
 <p>YAML is just a format; to write anything meaningful, you must know
 what keys to use. My software recognizes over 60 keys, from
@@ -213,14 +214,12 @@ graphic designer. If you want another layout, please open <a
 href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues">a
 Github issue</a>.</p>
 <h2 id="privacy">Privacy</h2>
-<p>Your YAML is sent to my server, but it stays there only long enough
-to render your PDF—I don’t keep it archivally. I <em>do</em> keep a copy
-of the most recently submitted sheet, to help with debugging.</p>
+<p>Except what you choose to download to your own machine, nothing ever
+leaves your browser.</p>
 <h2 id="design-caveat">Design caveat</h2>
 <p>This project started out with a simple design philosophy: “Don’t
-calculate anything; just render what’s in the YAML.”<br />
-But as I used the software for my own game, I gradually let some
-calculation slip in.</p>
+calculate anything; just render what’s in the YAML.” But as I used the
+software for my own game, I gradually let some calculation slip in.</p>
 <p>In similar fashion, the YAML entries, especially for magic and class
 features, have gradually accrued more and more optional fields,
 including descriptions at three lengths. (But nothing like the full
@@ -234,10 +233,11 @@ property or the likelihood of AI putting creative artists out of work.
 But the popular models are trained on my work—I have been putting code
 on the public internet for over 35 years—and given my contributions,
 I wish to reap some of the benefits.</p>
-<p>I have not used AI blindly; except for parts of the JavaScript,
-I have reviewed every line of AI-generated code, and I have rewritten
-most of it.</p>
-<p>And AI doesn’t write for me; this README is all mine.</p>
+<p>I have not used AI blindly; the core back end is mine, and even where
+I got AI help, I have rewritten it. But I have only glanced at the
+JavaScript used to get the back end to run in the browser, and I have
+not even looked at the tests. Finally, AI doesn’t write for me; this
+README is all mine.</p>
 <h1 id="acknowledgments">Acknowledgments</h1>
 <p>The pregenerated characters and the bones of the three-column
 template were supplied by <a
@@ -248,5 +248,22 @@ of Silverpine Watch</em></a> by <a href="https://theangrygm.com/">The
 Angry GM</a>. (The Angry GM uses Linux now, you know.) The template was
 originally designed by Alyssa.</p>
 <p>The tropical template was designed by French Rice Meɹman.</p>
+<p>The in-browser back end uses this third-party software:</p>
+<ul>
+<li><a href="https://tug.org/texlive/">TeX Live</a> <a
+href="https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2023/">2023</a>
+and <a
+href="https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/">2025</a>,
+including many packages, especially TikZ and PGF for layout</li>
+<li><a href="https://github.com/busytex/busytex">BusyTeX</a> and <a
+href="https://emscripten.org/">Emscripten</a>, which compile TeX to
+WebAssembly.</li>
+<li><a href="https://www.lua.org/">Lua</a> 5.1.5</li>
+<li><a href="https://github.com/gvvaughan/lyaml">lyaml</a> 6.2.9 and <a
+href="https://github.com/yaml/libyaml">libyaml</a> 0.2.5</li>
+<li><a href="https://github.com/nodeca/js-yaml">js-yaml</a> 4.1.0</li>
+</ul>
+<p>On your own machine, <code>charsheet</code> uses only Lua, lyaml,
+libyaml, and TeX Live.</p>
 </body>
 </html>
