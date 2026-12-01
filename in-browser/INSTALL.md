@@ -36,20 +36,20 @@ On Debian or Ubuntu:
 
     sudo apt install make emscripten gcc g++ cmake gperf perl python3 nodejs git wget curl pigz
 
-`./configure` checks for all of them.  If you don't want the in-browser
-typesetting, run `./configure -no-in-browser` instead; it skips these
-checks, and `make all` then leaves the typesetting files alone.
+`./configure -in-browser` checks for all of them.  Without `-in-browser`,
+`./configure` skips these checks, and `make all` leaves the typesetting
+files alone.
 `make test-in-browser` also needs Chrome, Chromium, or Firefox; `./configure` finds one.
 
 ## Building
 
-    ./configure
     in-browser/fetch-external-assets
+    ./configure -in-browser -no-install     # or -install-dir DIR; see INSTALL.md
     make in-browser
 
 `in-browser/fetch-external-assets` checks out the external assets (see
-"Updating the external assets") in `in-browser/build/external-assets`;
-`./configure` tells you when to run it.  `make in-browser` writes the
+"Updating the external assets") in `in-browser/build/external-assets`,
+and `./configure -in-browser` checks that it has.  `make in-browser` writes the
 typesetting files to `docs/typesetting`.  To try them, `make
 deploy-local` copies `docs/` to the directory that `./configure` chose
 (`-local-deploy-to DIR`, by default `~/public_html/dnd-character-sheets`),
@@ -114,7 +114,7 @@ the TeX tree.  See "Refreshing the TeX Live snapshot".
 
 The typesetting files are built and tested with Emscripten 3.1.69, the
 version in Debian 13; later 3.1 releases should also work, and
-`./configure` warns about any other version.  If yours fails, install
+`./configure -in-browser` warns about any other version.  If yours fails, install
 3.1.69 with emsdk:
 
     git clone https://github.com/emscripten-core/emsdk
@@ -125,7 +125,7 @@ version in Debian 13; later 3.1 releases should also work, and
 
 The typesetting files hold TeX Live files from the snapshot in the
 external assets; `bin/charsheet` reads your installed TeX Live.  Where
-the two differ, which `./configure` reports, a PDF from the web form can
+the two differ, which `./configure -in-browser` reports, a PDF from the web form can
 differ from one that `bin/charsheet` makes from the same YAML.  The
 public site's typesetting files are built from the snapshot, so its PDFs
 do not depend on the TeX Live of whoever built them.  To make your
