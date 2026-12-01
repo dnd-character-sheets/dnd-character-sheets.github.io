@@ -8,31 +8,38 @@
 # each file for which the two differ in TeX, messages, or exit status.
 # The templates' directory is /charsheet/templates in WebAssembly and
 # templates/ in this checkout natively; that difference is ignored.
+# The files are compared in parallel, one per processor.
 
 set -uo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/in-browser/in-parallel.bash"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-# outcome WHICH YAML: write WHICH's TeX and messages, normalized, to $tmp/WHICH.out
+# outcome WHICH YAML DIR: write WHICH's TeX and messages, normalized, to DIR/WHICH.out
 outcome() {
   local status
   case $1 in
-    native) "$root/bin/charsheet" -wasm -o "$tmp/sheet.tex" "$2" 2> "$tmp/messages" ;;
-    wasm)   "$root/in-browser/wasm-charsheet" -o "$tmp/sheet.tex" "$2" 2> "$tmp/messages" ;;
+    native) "$root/bin/charsheet" -wasm -o "$3/sheet.tex" "$2" 2> "$3/messages" ;;
+    wasm)   "$root/in-browser/wasm-charsheet" -o "$3/sheet.tex" "$2" 2> "$3/messages" ;;
   esac
   status=$?
-  { echo "exit $status"; cat "$tmp/messages" "$tmp/sheet.tex" 2>/dev/null; } |
-    sed "s|$root/templates|/charsheet/templates|g" > "$tmp/$1.out"
-  rm -f "$tmp/sheet.tex"
+  { echo "exit $status"; cat "$3/messages" "$3/sheet.tex" 2>/dev/null; } |
+    sed "s|$root/templates|/charsheet/templates|g" > "$3/$1.out"
+  rm -f "$3/sheet.tex"
 }
 
-differ=0
-for yaml; do
-  outcome native "$yaml"
-  outcome wasm "$yaml"
-  cmp -s "$tmp/native.out" "$tmp/wasm.out" || { echo "$yaml"; differ=$((differ + 1)); }
-done
+# mismatch YAML: YAML, if the native and WebAssembly outcomes on it differ
+mismatch() {
+  local dir
+  dir=$(mktemp -d -p "$tmp")
+  outcome native "$1" "$dir"
+  outcome wasm "$1" "$dir"
+  cmp -s "$dir/native.out" "$dir/wasm.out" || echo "$1"
+}
+
+in_parallel "$(nproc)" mismatch "$@" | tee "$tmp/different"
+differ=$(wc -l < "$tmp/different")
 echo "$arg0: $# YAML files, $differ different" >&2
 [[ $differ -eq 0 ]]

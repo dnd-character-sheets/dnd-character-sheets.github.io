@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --experimental-websocket
 // browser-test -- typeset sheets in a headless browser and time it
 //
-// usage: browser-test BROWSER URL|DIR OUTDIR YAML...
+// usage: browser-test [-1] BROWSER URL|DIR OUTDIR YAML...
 //
 // BROWSER is the command that runs Chrome, Chromium, or Firefox.  URL is
 // selftest.html in the typesetting files (build-typesetting), or DIR is a
@@ -9,15 +9,17 @@
 // browser headless with a throwaway profile and typesets every YAML file
 // three times: on a fresh page (pass `first`), again on the same page
 // (`warm`), and after reloading the page, with the browser's cache full
-// (`reload`).  Writes OUTDIR/NAME.pdf (or NAME.error) from the last pass
-// and prints tab-separated lines PASS NAME MILLISECONDS on stdout.
+// (`reload`); with -1, only the first time.  Writes OUTDIR/NAME.pdf (or
+// NAME.error) from the last pass and prints tab-separated lines
+// PASS NAME MILLISECONDS on stdout.
 
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { started, served } = require('../lib/headless.cjs');
 
-const [browser, url, outdir, ...yamls] = process.argv.slice(2);
+const once = process.argv[2] === '-1';
+const [browser, url, outdir, ...yamls] = process.argv.slice(once ? 3 : 2);
 const cases = yamls.map(f => [path.basename(f, '.yaml'), fs.readFileSync(f, 'utf8')]);
 fs.mkdirSync(outdir, { recursive: true });
 
@@ -36,7 +38,7 @@ async function ready(b) {
     await b.open(fs.existsSync(url) ? (await served(url)) + 'selftest.html' : url);
     await ready(b);
     let results;
-    for (const pass of ['first', 'warm', 'reload']) {
+    for (const pass of once ? ['first'] : ['first', 'warm', 'reload']) {
       if (pass === 'reload') { await b.reload(); await ready(b); }
       results = JSON.parse(await b.evaluate(`selftest(${JSON.stringify(cases)}).then(JSON.stringify)`));
       for (const r of results) process.stdout.write(`${pass}\t${r.name}\t${Math.round(r.ms)}\n`);

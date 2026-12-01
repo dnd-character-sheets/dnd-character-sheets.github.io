@@ -189,8 +189,8 @@ test-in-browser: test-browser in-browser $(SILVERKINGYAMLS)
 	in-browser/compare-charsheets yaml/*.yaml yaml/*/*.yaml testing/valid-yamls/*.yaml \
 	  testing/crashers/*.yaml in-browser/baseline/markup.yaml
 	rm -rf $(B)/test
-	in-browser/record-baseline -d $(B)/test/native in-browser/baseline/cases > /dev/null
-	in-browser/browser-test $(TEST_BROWSER) $(TYPESETTING) $(B)/test/browser $(B)/test/native/*.yaml > /dev/null
+	in-browser/record-baseline -j $$(nproc) -d $(B)/test/native in-browser/baseline/cases > /dev/null
+	in-browser/browser-test -1 $(TEST_BROWSER) $(TYPESETTING) $(B)/test/browser $(B)/test/native/*.yaml > /dev/null
 	in-browser/compare-pdfs $(B)/test/native $(B)/test/browser
 
 #################### cleaning

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # record-baseline -- typeset baseline character sheets and time them
 #
-# usage: record-baseline [-d DIR] [-n RUNS] [-f FMTDIR] CASES-FILE...
+# usage: record-baseline [-d DIR] [-n RUNS] [-f FMTDIR] [-j JOBS] CASES-FILE...
 #
 # For each case (format described in in-browser/baseline/cases), writes
 # DIR/NAME.{yaml,tex,pdf,fls,log} and prints a tab-separated line
@@ -13,20 +13,24 @@
 # engine also loads FMTDIR/charsheet-ENGINE.fmt.
 # PDFs are reproducible (fixed timestamps), so reruns can be compared
 # with cmp.  Environment variables PDFLATEX and XELATEX name the engines.
+# With -j, up to JOBS cases are typeset at once, which skews the timings.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
+source "$root/in-browser/in-parallel.bash"
 dir=$root/in-browser/build/baseline
 runs=1
 fmtdir=
+jobs=1
 
-while getopts d:n:f: opt; do
+while getopts d:n:f:j: opt; do
   case $opt in
     d) dir=$OPTARG ;;
     n) runs=$OPTARG ;;
     f) export TEXFORMATS="$(cd "$OPTARG" && pwd):"; fmtdir=$OPTARG ;;
-    *) echo "usage: $arg0 [-d DIR] [-n RUNS] [-f FMTDIR] CASES-FILE..." >&2; exit 2 ;;
+    j) jobs=$OPTARG ;;
+    *) echo "usage: $arg0 [-d DIR] [-n RUNS] [-f FMTDIR] [-j JOBS] CASES-FILE..." >&2; exit 2 ;;
   esac
 done
 shift $((OPTIND - 1))
@@ -57,42 +61,42 @@ with_layout() {
 }
 seconds() { printf '%d.%03d' $(($1 / 1000000)) $(($1 % 1000000 / 1000)); }
 
-cd "$root"
-failed=0
-for cases in "$@"; do
-  while read -r name layout command; do
-    [[ -z $name || $name == \#* ]] && continue
-    echo "$arg0: $name" >&2
-    layout_args=()
-    [[ $layout != - ]] && layout_args=(-t "$layout")
+# record CASE: typeset CASE, a line of a cases file, in $dir and print its
+# line of the table (nothing for a blank line or a comment)
+record() {
+  local name layout command layout_args=() t0 lua engine fmt=() best=0 run t1 t2 pages
+  read -r name layout command <<< "$1"
+  [[ -z $name || $name == \#* ]] && return
+  echo "$arg0: $name" >&2
+  [[ $layout != - ]] && layout_args=(-t "$layout")
 
-    # The YAML names its layout, so that typesetting it elsewhere, as
-    # browser-test does, uses the same layout
-    bash -c "$command" | with_layout "$layout" > "$dir/$name.yaml"
-    t0=$(now)
-    bin/charsheet -templates templates "${layout_args[@]}" \
-                  -o "$dir/$name.tex" "$dir/$name.yaml" 2> "$dir/$name.charsheet-stderr" || true
-    lua=$(($(now) - t0))
-    engine=pdftex
-    LC_ALL=C grep -q $'[\x80-\xff]' "$dir/$name.tex" && engine=xetex
-    fmt=()
-    [[ -n $fmtdir ]] && fmt=(-fmt="charsheet-$engine")
-    best=0
-    for ((run = 0; run < runs; run++)); do
-      t1=$(now)
-      if ! "${engines[$engine]}" "${fmt[@]}" "${flags[@]}" -output-directory "$dir" "$dir/$name.tex" \
-             > "$dir/$name.stdout" 2>&1 < /dev/null; then
-        echo "$arg0: $name: $engine failed; see $dir/$name.log" >&2
-        failed=1
-        continue 2
-      fi
-      t2=$(now)
-      ((best == 0 || t2 - t1 < best)) && best=$((t2 - t1))
-    done
-    pages=$(pdfinfo "$dir/$name.pdf" | awk '/^Pages:/ { print $2 }')
-    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$engine" \
-           "$(seconds $lua)" "$(seconds $best)" "$pages" \
-           "$(wc -c < "$dir/$name.pdf")"
-  done < "$cases"
-done
-exit $failed
+  # The YAML names its layout, so that typesetting it elsewhere, as
+  # browser-test does, uses the same layout
+  bash -c "$command" | with_layout "$layout" > "$dir/$name.yaml"
+  t0=$(now)
+  bin/charsheet -templates templates "${layout_args[@]}" \
+                -o "$dir/$name.tex" "$dir/$name.yaml" 2> "$dir/$name.charsheet-stderr" || true
+  lua=$(($(now) - t0))
+  engine=pdftex
+  LC_ALL=C grep -q $'[\x80-\xff]' "$dir/$name.tex" && engine=xetex
+  [[ -n $fmtdir ]] && fmt=(-fmt="charsheet-$engine")
+  for ((run = 0; run < runs; run++)); do
+    t1=$(now)
+    if ! "${engines[$engine]}" "${fmt[@]}" "${flags[@]}" -output-directory "$dir" "$dir/$name.tex" \
+           > "$dir/$name.stdout" 2>&1 < /dev/null; then
+      echo "$arg0: $name: $engine failed; see $dir/$name.log" >&2
+      return 1
+    fi
+    t2=$(now)
+    ((best == 0 || t2 - t1 < best)) && best=$((t2 - t1))
+  done
+  pages=$(pdfinfo "$dir/$name.pdf" | awk '/^Pages:/ { print $2 }')
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$engine" \
+         "$(seconds $lua)" "$(seconds $best)" "$pages" \
+         "$(wc -c < "$dir/$name.pdf")"
+}
+
+cd "$root"
+lines=()
+for cases; do mapfile -t -O ${#lines[@]} lines < "$cases"; done
+in_parallel "$jobs" record "${lines[@]}"
