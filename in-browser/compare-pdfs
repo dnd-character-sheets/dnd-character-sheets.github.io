@@ -11,10 +11,12 @@
 # depends on the output path, is zeroed), `same-pixels` (every page
 # renders identically at DPI, default 100), or `DIFFERENT`, with DETAIL
 # giving page counts or the number of differing pixels on each page.
-# Exits nonzero if any pair is DIFFERENT or missing.
+# Exits nonzero if any pair is DIFFERENT or missing.  The pairs are
+# compared in parallel, one per processor.
 
 set -euo pipefail
 arg0=$(basename "$0")
+source "$(dirname "$0")/in-parallel.bash"
 dpi=100
 while getopts r: opt; do
   case $opt in
@@ -38,36 +40,35 @@ without_id() {
 }
 pages() { pdfinfo "$1" 2>/dev/null | awk '/^Pages:/ { print $2 }' || true; }
 
-status=0
-for name in "${names[@]}"; do
-  a=$old/$name.pdf b=$new/$name.pdf
+# verdict NAME: NAME's line of the report; fails if the PDFs differ
+verdict() {
+  local a=$old/$1.pdf b=$new/$1.pdf pa pb png n detail=() differs=0
   if [[ ! -r $a || ! -r $b ]]; then
-    printf '%s\tDIFFERENT\tmissing PDF\n' "$name"; status=1; continue
+    printf '%s\tDIFFERENT\tmissing PDF\n' "$1"; return 1
   fi
   if cmp -s <(without_id "$a") <(without_id "$b"); then
-    printf '%s\tidentical\t\n' "$name"; continue
+    printf '%s\tidentical\t\n' "$1"; return
   fi
   pa=$(pages "$a") pb=$(pages "$b")
   if [[ -z $pa || -z $pb ]]; then
-    printf '%s\tDIFFERENT\tunreadable PDF\n' "$name"; status=1; continue
+    printf '%s\tDIFFERENT\tunreadable PDF\n' "$1"; return 1
   fi
   if [[ $pa != "$pb" ]]; then
-    printf '%s\tDIFFERENT\t%s vs %s pages\n' "$name" "$pa" "$pb"; status=1; continue
+    printf '%s\tDIFFERENT\t%s vs %s pages\n' "$1" "$pa" "$pb"; return 1
   fi
-  pdftoppm -r "$dpi" -png "$a" "$tmp/a"
-  pdftoppm -r "$dpi" -png "$b" "$tmp/b"
-  detail=() differs=0
-  for pa in "$tmp"/a-*.png; do
-    pb=$tmp/b-${pa##*/a-}
+  png=$(mktemp -d -p "$tmp")
+  pdftoppm -r "$dpi" -png "$a" "$png/a"
+  pdftoppm -r "$dpi" -png "$b" "$png/b"
+  for pa in "$png"/a-*.png; do
+    pb=$png/b-${pa##*/a-}
     n=$(compare -metric AE "$pa" "$pb" null: 2>&1 || true)
     detail+=("${n%% *}")
     [[ ${n%% *} != 0 ]] && differs=1
   done
-  rm -f "$tmp"/*.png
   if ((differs)); then
-    printf '%s\tDIFFERENT\tpixels per page: %s\n' "$name" "${detail[*]}"; status=1
-  else
-    printf '%s\tsame-pixels\t\n' "$name"
+    printf '%s\tDIFFERENT\tpixels per page: %s\n' "$1" "${detail[*]}"; return 1
   fi
-done
-exit $status
+  printf '%s\tsame-pixels\t\n' "$1"
+}
+
+in_parallel "$(nproc)" verdict "${names[@]}"
