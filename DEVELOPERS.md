@@ -12,7 +12,6 @@ docs                     directory that serves github pages
 exported                 ??? why is this here
 in-browser               code to make charsheet and LaTeX run in the browser
 lib                      various scripts used to build the site
-private.mk               used to deploy to github pages
 samples                  used to hold example character sheets
 samples.mk               used to build example character sheets
 templates                *.tex layouts, *.sty packages, plus images
