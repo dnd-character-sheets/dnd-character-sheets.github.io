@@ -9,7 +9,6 @@
 bin                      scripts: charsheet, gmsheet, gmspells
 configure                configuration script
 docs                     directory that serves github pages
-exported                 ??? why is this here
 in-browser               code to make charsheet and LaTeX run in the browser
 lib                      various scripts used to build the site
 samples                  used to hold example character sheets
