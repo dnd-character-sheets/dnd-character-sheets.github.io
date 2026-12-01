@@ -80,7 +80,7 @@ PROFICIENCIES:
 # ... and so on
 ```
 
-You can download Mario's complete character sheet from [the web site](https://dnd-character-sheets.github.io).
+You can download [Mario's complete character sheet]](https://dnd-character-sheets.github.io/yaml/mario.yaml) from the web site.
 
 
 # Using the web service
