@@ -52,8 +52,11 @@ export LUA_PATH_5_2 := $(LUA_LIB);$(LUA_PATH_5_2);;
 # The Lua modules that bin/charsheet uses, which the in-browser typesetting
 # carries: those in lib/lua, unless a makefile that includes this one says
 # otherwise.
-LUA_MODULE_SOURCES ?= $(wildcard lib/lua/*.lua lib/lua/*/*.lua)
+LUA_MODULE_SOURCES ?= lib/lua $(wildcard lib/lua/*.lua lib/lua/*/*.lua)
 COPY_LUA_MODULES ?= cp -r lib/lua/. $@/
+lib/lua:
+	@echo 'make: lib/lua is missing; it holds the Lua modules that charsheet uses' >&2
+	exit 1
 
 .PHONY: all in-browser-yes in-browser-no
 all: site in-browser-$(IN_BROWSER)
