@@ -160,9 +160,10 @@ TESTS = test-quick test-crashers test-form-roundtrip test-in-browser
 # The tests need no X display, so nothing waits on one that has hung
 test-all $(TESTS) test-dnd-keys: export DISPLAY =
 
-# one after another: a concurrent pdflatex job corrupts formcrash's results
+# one after another: a concurrent pdflatex job corrupts formcrash's results;
+# -f passes on the makefile that make was given, which make itself does not
 test-all:
-	for t in $(TESTS); do $(MAKE) $$t; done
+	for t in $(TESTS); do $(MAKE) -f $(firstword $(MAKEFILE_LIST)) $$t; done
 
 test-quick: test-dnd-keys
 	rm -rf $(TESTOUT)/quickstart
