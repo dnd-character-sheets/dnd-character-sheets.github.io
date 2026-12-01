@@ -111,7 +111,7 @@ local fields = require 'flags'.parser()
   :output_file('output as o'):help('where to write if not stdout')
   :bool('verbose as v')
   :bool('nocolor'):help('disable color')
-  :bool('quiet as q'):help('suppress stdout from pdflatex')
+  :bool('quiet as q'):help('suppress stdout from pdflatex (or xelatex), unless it fails')
   :bool('strict'):help('halt on field validation errors (default: warn and continue)')
   :bool('standalone as s'):help('emit just definitions, not full file')
   :string('layout as t as l'):help('template for character sheet')
@@ -1674,6 +1674,7 @@ end
 local runlatex = [=[
 pdflatex=$PDFLATEX
 output=$OUTPUT  # quoted using `os.quote` below
+quiet=$QUIET    # true for -q: TeX's terminal output reaches stderr only if TeX fails
 templates=$TEMPLATES
 export TEXINPUTS=".:$templates//:$TEXINPUTS"
 rm -f "$output" # guarantees caller can see failure even in Lua 5.1
@@ -1683,10 +1684,15 @@ trap "rm -rf $dir" 0
 # sheet.tex stays inside private $dir; a copy at a fixed public path
 # could be redirected through a planted symlink
 cat > "$dir/sheet.tex"
-$pdflatex -output-directory "$dir" "$dir/sheet.tex"
+if [[ $quiet == true ]]; then
+  $pdflatex -output-directory "$dir" "$dir/sheet.tex" > "$dir/terminal"
+else
+  $pdflatex -output-directory "$dir" "$dir/sheet.tex"
+fi
 rc=$?
 
 if [[ $rc -ne 0 ]]; then
+  [[ -r "$dir/terminal" ]] && cat "$dir/terminal" >&2
   exit $rc
 elif [[ -r "$dir/sheet.pdf" ]]; then
   cp "$dir/sheet.pdf" "$output"
@@ -1745,6 +1751,7 @@ function write_output(output)
   elseif fields.output:find '%.pdf$' then
     local command = runlatex:gsub('%$PDFLATEX', shell_quote(pdflatex))
                             :gsub('%$OUTPUT', shell_quote(fields.output))
+                            :gsub('%$QUIET', tostring(fields.quiet))
                             :gsub('%$TEMPLATES', shell_quote(fields.templates))
     if output:find("[\128-\255]") then
       command = command:gsub('pdflatex', 'xelatex') -- unicode inside
