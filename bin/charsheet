@@ -235,7 +235,20 @@ end
 
 ----------------- yaml utilities --------------------
 
-local lyaml  = require "lyaml"
+do
+  -- If package paths don't lead to lyaml, ask luarocks for paths to add
+  if not pcall(require, 'lyaml') then
+    package.loaded.lyaml = nil   -- Lua 5.1 marks a module that failed to load
+    for _, path in ipairs { 'path', 'cpath' } do
+      local ok, rocks =
+        pcall(capture, stringf('luarocks --lua-version=%s path --lr-%s 2>/dev/null',
+                               _VERSION:match '%d+%.%d+', path))
+      if ok and rocks ~= '' then package[path] = stringf('%s;%s', package[path], rocks) end
+    end
+  end
+end
+
+local lyaml = require 'lyaml'
 function isnull(v) return v == lyaml.null end
 
 local function false_yaml(v)
