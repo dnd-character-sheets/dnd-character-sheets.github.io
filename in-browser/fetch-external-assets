@@ -14,7 +14,8 @@ dir=$root/in-browser/build/external-assets
 read -r url commit < <(grep -v '^#' "$root/in-browser/external-assets")
 
 [[ -d $dir/.git ]] || git clone -q --no-checkout "$url" "$dir"
-if [[ -n $(git -C "$dir" status --porcelain) ]]; then
+# a clone never checked out has no index, and nothing of its own to lose
+if [[ -e $dir/.git/index && -n $(git -C "$dir" status --porcelain) ]]; then
   echo "$arg0: $dir has uncommitted changes; commit or discard them first" >&2
   exit 1
 fi
