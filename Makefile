@@ -85,7 +85,7 @@ docs/vendor/%: www/vendor/%
 	cp $< $@
 
 mario.pdf: bin/charsheet yaml/mario.yaml $(LAYOUTS) $(STYS)
-	bin/charsheet -o $@ yaml/mario.yaml
+	bin/charsheet -q -o $@ yaml/mario.yaml
 
 # the README's images of sheets
 PREVIEWS = mario-preview.png gmsheet-preview.png
