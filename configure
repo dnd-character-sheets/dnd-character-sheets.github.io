@@ -2,15 +2,19 @@
 #
 # configure -- check that this machine has what charsheet needs
 #
-# usage: configure [-no-in-browser] [-local-deploy-to DIR]
+# usage: configure (-install-dir DIR | -no-install) [-in-browser] [-local-deploy-to DIR]
 #
-# Checks for what bin/charsheet needs and, unless -no-in-browser is given,
-# for what building the in-browser typesetting needs (in-browser/INSTALL.md).
+# Checks for what bin/charsheet needs and, with -in-browser, for what
+# building the in-browser typesetting needs (in-browser/INSTALL.md).
 # Writes config.mk, which tells make whether `make all` builds the
 # in-browser typesetting, where `make deploy-local` copies the site (DIR,
 # default ~/public_html/dnd-character-sheets, or HOST:DIR as rsync takes
-# it), and which browser the tests drive.  Run it after cloning, and again whenever you reinstall Lua,
-# luarocks packages, TeX Live, or Emscripten on this machine.
+# it), and which browser the tests drive.  Then, with -install-dir, links
+# DIR/charsheet, DIR/gmsheet, and DIR/gmspells to the commands in bin/,
+# replacing symbolic links already there but no other files; -no-install
+# leaves running them to the user, who puts bin/ on $PATH.  Given neither,
+# recommends one and stops.  Run it after cloning, and again whenever you
+# reinstall Lua, luarocks packages, TeX Live, or Emscripten on this machine.
 
 set -euo pipefail
 
@@ -28,24 +32,84 @@ if [[ -t 2 ]]; then
   plain=$(tput sgr0 2>/dev/null || true)
 fi
 
-usage() { echo "usage: $arg0 [-no-in-browser] [-local-deploy-to DIR]" 1>&2; exit 2; }
-in_browser=yes
+usage() { echo "usage: $arg0 (-install-dir DIR | -no-install) [-in-browser] [-local-deploy-to DIR]" 1>&2; exit 2; }
+# the command line as given, to recommend additions to, and without -in-browser
+command_line=$arg0 without_in_browser=$arg0
+for a in "$@"; do
+  command_line+=" $(printf %q "$a")"
+  [[ $a == -in-browser ]] || without_in_browser+=" $(printf %q "$a")"
+done
+in_browser=no
 local_deploy_to=$HOME/public_html/dnd-character-sheets
+install=          # dir for -install-dir, no for -no-install
 while [[ $# -gt 0 ]]; do
   case $1 in
-    -no-in-browser)   in_browser=no; shift ;;
+    -install-dir)     [[ $# -ge 2 && -z $install ]] || usage; install=dir; install_dir=$2; shift 2 ;;
+    -no-install)      [[ -z $install ]] || usage; install=no; shift ;;
+    -in-browser)      in_browser=yes; shift ;;
     -local-deploy-to) [[ $# -ge 2 ]] || usage; local_deploy_to=$2; shift 2 ;;
     *)                usage ;;
   esac
 done
 
+# ---- how the user runs the commands -------------------------------------
+commands=(charsheet gmsheet gmspells)
+names="charsheet, gmsheet, and gmspells"
+IFS=: read -ra path_dirs <<< "$PATH"
+
+# on_path DIR: whether DIR is one of the directories on $PATH
+on_path() {
+  local d p
+  d=$(cd "$1" && pwd -P)
+  for p in "${path_dirs[@]}"; do
+    [[ $p == /* && -d $p && $(cd "$p" && pwd -P) == "$d" ]] && return 0
+  done
+  return 1
+}
+
+# Given neither -install-dir nor -no-install, recommend one and stop.
+if [[ -z $install ]]; then
+  on_path "$here/bin" &&
+    fail "say how you will run $names; $here/bin is on \$PATH, so
+$arg0: ${bold}run '$command_line -no-install'$plain"
+  for p in "${path_dirs[@]}"; do
+    [[ $p == /* && -d $p && -w $p ]] &&
+      fail "say how you will run $names (see INSTALL.md); to link them
+$arg0: from $p, the first directory on \$PATH that you can write,
+$arg0: ${bold}run '$command_line -install-dir $p'$plain"
+  done
+  fail "say how you will run $names; no directory on \$PATH is one you can write,
+$arg0: so ${bold}run '$command_line -no-install'$plain and put $here/bin on \$PATH,
+$arg0: or ${bold}see INSTALL.md$plain"
+fi
+
+if [[ $install == dir ]]; then
+  [[ -d $install_dir ]] ||
+    fail "$install_dir does not exist; ${bold}create it$plain, or choose another directory"
+  install_dir=$(cd "$install_dir" && pwd -P)
+  [[ $install_dir != "$(cd "$here/bin" && pwd -P)" ]] ||
+    fail "$install_dir holds the commands themselves; ${bold}use -no-install$plain instead"
+  [[ -w $install_dir ]] ||
+    fail "you cannot write in $install_dir; ${bold}choose another directory$plain"
+  for c in "${commands[@]}"; do
+    if [[ -e $install_dir/$c && ! -L $install_dir/$c ]]; then
+      fail "$install_dir/$c is not a symbolic link, so $arg0 will not replace it;
+$arg0: ${bold}remove $install_dir/$c$plain, then run $arg0 again"
+    fi
+  done
+fi
+
 # ---- realpath -----------------------------------------------------------
 # bin/charsheet uses realpath, when present, to resolve a symlink to
 # itself (from anywhere, under any of its three names) back to this
 # checkout.  Without it, only same-directory symlinks and direct/$PATH
-# invocations work
-command -v realpath >/dev/null 2>&1 \
-  || note "warning: no symlinks -- realpath not found on \$PATH; symlinks to bin/charsheet won't work unless they're in bin/ itself; ${bold}install realpath (e.g. 'apt install coreutils')$plain"
+# invocations work, so the links that -install-dir makes need it
+if ! command -v realpath >/dev/null 2>&1; then
+  [[ $install == dir ]] &&
+    fail "realpath not found on \$PATH, and the links that -install-dir makes need it;
+$arg0: ${bold}install realpath (e.g. 'apt install coreutils')$plain, or use -no-install"
+  note "warning: no symlinks -- realpath not found on \$PATH; symlinks to bin/charsheet won't work unless they're in bin/ itself; ${bold}install realpath (e.g. 'apt install coreutils')$plain"
+fi
 
 # ---- Lua interpreter, luarocks, lyaml ------------------------
 # charsheet runs under either Lua 5.1 or 5.2.  A version only counts as
@@ -177,7 +241,7 @@ if [[ $in_browser == yes ]]; then
   # fail_in_browser MESSAGE: fail, saying how to configure without the in-browser typesetting
   fail_in_browser() {
     fail "$*
-$arg0: to configure without the in-browser typesetting, ${bold}run '$arg0 -no-in-browser'$plain"
+$arg0: to configure without the in-browser typesetting, ${bold}run '$without_in_browser'$plain"
   }
 
   # commands the build runs, and the Debian packages that provide them
@@ -251,6 +315,19 @@ if [[ $first_run == yes ]] && make --version 2>/dev/null | grep -q '^GNU Make'; 
   make -s -C "$here" touch-committed
 fi
 
-note "configured.  charsheet finds its own templates/, Lua modules, and"
-note "TeX search path; just ${bold}put $here/bin on \$PATH,$plain"
-note "${bold}or symlink bin/dndsheets as INSTALL.md describes$plain."
+if [[ $install == dir ]]; then
+  for c in "${commands[@]}"; do
+    link=$install_dir/$c
+    case $(readlink "$link" || true) in
+      "$here/bin/$c") note "$link already links to $here/bin/$c"; continue ;;
+      "")             note "linking $link to $here/bin/$c" ;;
+      *)              note "linking $link to $here/bin/$c, replacing its link to $(readlink "$link")" ;;
+    esac
+    ln -sfn "$here/bin/$c" "$link"
+  done
+  where=$install_dir
+else
+  where=$here/bin
+fi
+on_path "$where" || note "${bold}put $where on \$PATH$plain, so that your shell finds $names"
+note "configured; $names run from $where"

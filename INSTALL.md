@@ -31,8 +31,9 @@ sudo apt install lua5.1 luarocks \
     texlive-latex-base texlive-latex-recommended \
     texlive-latex-extra texlive-base texlive-pictures \
     texlive-plain-generic texlive-xetex \
-    fonts-texgyre
-luarocks install lyaml
+    fonts-texgyre \
+    libyaml-dev
+luarocks --lua-version=5.1 install lyaml
 ```
 
 ## Check out the repository
@@ -42,27 +43,14 @@ git clone https://github.com/dnd-character-sheets/dnd-character-sheets.github.io
 cd charsheets
 ```
 
-## Check dependencies
+## Plan for commands and configure the system
 
 The repo includes a `configure` script that checks for the necessary
 dependencies.
-
-```sh
-./configure
-```
-
-This script checks for the dependencies above, including the LaTeX
-packages actually used in the templates.  It prints what it's
-checking, and if something is missing it tells you what to install.
-
-No actual configuration is written; the main script uses `realpath` to
-locate its installation directory, which contains everything else it
-needs.
-
-## Make commands visible
-
-To run the `charsheet`, `gmsheet`, and
-`gmspells`  scripts, you have one of two approaches:
+This script demands to be told how you plan to make the
+`charsheet`, `gmsheet`, and
+`gmspells` commands available to be run.
+You have two options:
 
   - Put the installation directory's `bin` on your `$PATH`, as in
 
@@ -70,20 +58,17 @@ To run the `charsheet`, `gmsheet`, and
     export PATH="$(pwd)/bin:$PATH"
     ```
 
-  - Create symbolic links from a directory already on your `$PATH`,
-    perhaps `~/bin`:
+    To exercise this option, run `./configure -no-install`, and change
+    the `$PATH` yourself in your shell's startup file.
 
-    ```sh
-    ln -s "$(pwd)/bin/charsheet" ~/bin/charsheet
-    ln -s "$(pwd)/bin/gmsheet"   ~/bin/gmsheet
-    ln -s "$(pwd)/bin/gmspells"  ~/bin/gmspells
-    ```
+  - Have the `configure` script create symbolic links in a directory
+    that is already on your `$PATH`, perhaps `~/bin`.
+    To exercise this option, run `./configure -install-dir ~/bin`.
 
-If you want to copy the scripts to another location, you will have to
-let them know where to find their LaTeX templates:
-Either set the `CHARSHEETS` environment variable to point to the
-`templates` directory,  or use the `-templates` option when invoking 
-the scripts.
+Before installing anything, the `configure`
+script checks for the dependencies above, including the LaTeX
+packages actually used in the templates.  It prints what it's
+checking, and if something is missing it tells you what to install.
 
 ## Verify
 
@@ -98,7 +83,8 @@ output.
 (LaTeX will emit a tremendous amount of noise; ignore it.)
 
 If `charsheet` complains about a missing Lua module or can't find
-`charsheet.sty`, run `./configure` to see what it's missing.
+`charsheet.sty`, run `./configure` again with the options you chose;
+it should tell you what is missing.
 
 
 ## Creating game-master sheets
@@ -111,3 +97,13 @@ for each of the characters in your party, as in these examples:
 gmspells -o /tmp/spells.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml
 gmsheet -o /tmp/sheet.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml
 ```
+
+## If you want to make your own web site
+
+The web site includes a compiled version of TeX Live, plus all the
+material in the `templates` directory.
+If you want to make your own, perhaps to include new layouts,
+you'll need to run `./configure` with the `-in-browser` option.
+The script will check for additional dependencies and will get you
+set up to run `make in-browser`, which builds the site.
+For details, see `in-browser/INSTALL.md`.
