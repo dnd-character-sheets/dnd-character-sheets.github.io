@@ -80,7 +80,12 @@ PROFICIENCIES:
 # ... and so on
 ```
 
-You can download [Mario's complete character sheet]](https://dnd-character-sheets.github.io/yaml/mario.yaml) from the web site.
+You can download Mario's complete character sheet 
+either [direct from the git
+repository](https://dnd-character-sheets.github.io/yaml/mario.yaml) 
+or by going to
+[the web site](https://dnd-character-sheets.github.io), 
+loading Mario, and downloading the resulting `mario-greymist.yaml`.
 
 
 # Using the web service
