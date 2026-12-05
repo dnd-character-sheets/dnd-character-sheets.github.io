@@ -11,7 +11,7 @@ I don't have to mouse, click, tap, or fiddle with a device.
 And I can scribble on it!
 When my character levels up, however, or even just prepares new spells, 
 a paper sheet is a pain to update.
-But if the paper sheet is created by the right kind of software,
+But when the paper sheet is created by the right kind of software,
 the pain goes away.
 
 To relieve all of our pain,
