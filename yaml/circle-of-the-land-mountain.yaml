@@ -12,22 +12,36 @@ FEATURES:
 # Circle spells for Mountain terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Spider Climb (Circle)"
+  - name: "Spider Climb"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Spike Growth (Circle)"
+  - name: "Spike Growth"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 5
-  - name: "Lightning Bolt (Circle)"
+  - name: "Lightning Bolt"
+    freebie: true
+    save: true
     description: ""
-  - name: "Meld into Stone (Circle)"
+  - name: "Meld into Stone"
+    freebie: true
+    ritual: true
     description: ""
   - acquired at level: 7
-  - name: "Stone Shape (Circle)"
+  - name: "Stone Shape"
+    freebie: true
     description: ""
-  - name: "Stoneskin (Circle)"
+  - name: "Stoneskin"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 9
-  - name: "Passwall (Circle)"
+  - name: "Passwall"
+    freebie: true
     description: ""
-  - name: "Wall of Stone (Circle)"
+  - name: "Wall of Stone"
+    freebie: true
+    concentration: true
     description: ""

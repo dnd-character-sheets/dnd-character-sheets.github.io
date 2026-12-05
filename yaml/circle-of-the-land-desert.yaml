@@ -12,22 +12,38 @@ FEATURES:
 # Circle spells for Desert terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Blur (Circle)"
+  - name: "Blur"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Silence (Circle)"
+  - name: "Silence"
+    freebie: true
+    concentration: true
+    ritual: true
     description: ""
   - acquired at level: 5
-  - name: "Create Food and Water (Circle)"
+  - name: "Create Food and Water"
+    freebie: true
     description: ""
-  - name: "Protection from Energy (Circle)"
+  - name: "Protection from Energy"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 7
-  - name: "Blight (Circle)"
+  - name: "Blight"
+    freebie: true
+    save: true
     description: ""
-  - name: "Hallucinatory Terrain (Circle)"
+  - name: "Hallucinatory Terrain"
+    freebie: true
     description: ""
   - acquired at level: 9
-  - name: "Insect Plague (Circle)"
+  - name: "Insect Plague"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
-  - name: "Wall of Stone (Circle)"
+  - name: "Wall of Stone"
+    freebie: true
+    concentration: true
     description: ""

@@ -12,22 +12,37 @@ FEATURES:
 # Circle spells for Grassland terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Invisibility (Circle)"
+  - name: "Invisibility"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Pass without Trace (Circle)"
+  - name: "Pass without Trace"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 5
-  - name: "Daylight (Circle)"
+  - name: "Daylight"
+    freebie: true
     description: ""
-  - name: "Haste (Circle)"
+  - name: "Haste"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 7
-  - name: "Divination (Circle)"
+  - name: "Divination"
+    freebie: true
+    ritual: true
     description: ""
-  - name: "Freedom of Movement (Circle)"
+  - name: "Freedom of Movement"
+    freebie: true
     description: ""
   - acquired at level: 9
-  - name: "Dream (Circle)"
+  - name: "Dream"
+    freebie: true
+    save: true
     description: ""
-  - name: "Insect Plague (Circle)"
+  - name: "Insect Plague"
+    freebie: true
+    concentration: true
+    save: true
     description: ""

@@ -12,22 +12,37 @@ FEATURES:
 # Circle spells for Forest terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Barkskin (Circle)"
+  - name: "Barkskin"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Spider Climb (Circle)"
+  - name: "Spider Climb"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 5
-  - name: "Call Lightning (Circle)"
+  - name: "Call Lightning"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
-  - name: "Plant Growth (Circle)"
+  - name: "Plant Growth"
+    freebie: true
     description: ""
   - acquired at level: 7
-  - name: "Divination (Circle)"
+  - name: "Divination"
+    freebie: true
+    ritual: true
     description: ""
-  - name: "Freedom of Movement (Circle)"
+  - name: "Freedom of Movement"
+    freebie: true
     description: ""
   - acquired at level: 9
-  - name: "Commune with Nature (Circle)"
+  - name: "Commune with Nature"
+    freebie: true
+    ritual: true
     description: ""
-  - name: "Tree Stride (Circle)"
+  - name: "Tree Stride"
+    freebie: true
+    concentration: true
     description: ""

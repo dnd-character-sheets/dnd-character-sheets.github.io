@@ -12,22 +12,40 @@ FEATURES:
 # Circle spells for Swamp terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Darkness (Circle)"
+  - name: "Darkness"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Melf's Acid Arrow (Circle)"
+  - name: "Melf's Acid Arrow"
+    freebie: true
+    attack: true
     description: ""
   - acquired at level: 5
-  - name: "Water Walk (Circle)"
+  - name: "Water Walk"
+    freebie: true
+    ritual: true
     description: ""
-  - name: "Stinking Cloud (Circle)"
+  - name: "Stinking Cloud"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
   - acquired at level: 7
-  - name: "Freedom of Movement (Circle)"
+  - name: "Freedom of Movement"
+    freebie: true
     description: ""
-  - name: "Locate Creature (Circle)"
+  - name: "Locate Creature"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 9
-  - name: "Insect Plague (Circle)"
+  - name: "Insect Plague"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
-  - name: "Scrying (Circle)"
+  - name: "Scrying"
+    freebie: true
+    concentration: true
+    save: true
     description: ""

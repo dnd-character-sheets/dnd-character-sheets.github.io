@@ -12,22 +12,37 @@ FEATURES:
 # Circle spells for Coast terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Mirror Image (Circle)"
+  - name: "Mirror Image"
+    freebie: true
     description: ""
-  - name: "Misty Step (Circle)"
+  - name: "Misty Step"
+    freebie: true
+    bonus: true
     description: ""
   - acquired at level: 5
-  - name: "Water Breathing (Circle)"
+  - name: "Water Breathing"
+    freebie: true
+    ritual: true
     description: ""
-  - name: "Water Walk (Circle)"
+  - name: "Water Walk"
+    freebie: true
+    ritual: true
     description: ""
   - acquired at level: 7
-  - name: "Control Water (Circle)"
+  - name: "Control Water"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Freedom of Movement (Circle)"
+  - name: "Freedom of Movement"
+    freebie: true
     description: ""
   - acquired at level: 9
-  - name: "Conjure Elemental (Circle)"
+  - name: "Conjure Elemental"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Scrying (Circle)"
+  - name: "Scrying"
+    freebie: true
+    concentration: true
+    save: true
     description: ""

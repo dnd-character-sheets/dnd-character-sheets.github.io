@@ -12,22 +12,41 @@ FEATURES:
 # Circle spells for Underdark terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Spider Climb (Circle)"
+  - name: "Spider Climb"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Web (Circle)"
+  - name: "Web"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
   - acquired at level: 5
-  - name: "Gaseous Form (Circle)"
+  - name: "Gaseous Form"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Stinking Cloud (Circle)"
+  - name: "Stinking Cloud"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
   - acquired at level: 7
-  - name: "Greater Invisibility (Circle)"
+  - name: "Greater Invisibility"
+    freebie: true
+    concentration: true
     description: ""
-  - name: "Stone Shape (Circle)"
+  - name: "Stone Shape"
+    freebie: true
     description: ""
   - acquired at level: 9
-  - name: "Cloudkill (Circle)"
+  - name: "Cloudkill"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
-  - name: "Insect Plague (Circle)"
+  - name: "Insect Plague"
+    freebie: true
+    concentration: true
+    save: true
     description: ""

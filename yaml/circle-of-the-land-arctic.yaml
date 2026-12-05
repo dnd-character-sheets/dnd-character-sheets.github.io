@@ -12,22 +12,40 @@ FEATURES:
 # Circle spells for Arctic terrain
 MAGIC:
   - acquired at level: 3
-  - name: "Hold Person (Circle)"
+  - name: "Hold Person"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
-  - name: "Spike Growth (Circle)"
+  - name: "Spike Growth"
+    freebie: true
+    concentration: true
     description: ""
   - acquired at level: 5
-  - name: "Sleet Storm (Circle)"
+  - name: "Sleet Storm"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
-  - name: "Slow (Circle)"
+  - name: "Slow"
+    freebie: true
+    concentration: true
+    save: true
     description: ""
   - acquired at level: 7
-  - name: "Freedom of Movement (Circle)"
+  - name: "Freedom of Movement"
+    freebie: true
     description: ""
-  - name: "Ice Storm (Circle)"
+  - name: "Ice Storm"
+    freebie: true
+    save: true
     description: ""
   - acquired at level: 9
-  - name: "Commune with Nature (Circle)"
+  - name: "Commune with Nature"
+    freebie: true
+    ritual: true
     description: ""
-  - name: "Cone of Cold (Circle)"
+  - name: "Cone of Cold"
+    freebie: true
+    save: true
     description: ""
