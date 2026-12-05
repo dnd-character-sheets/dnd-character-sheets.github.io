@@ -106,12 +106,11 @@ href="YAML.html"><code>YAML.html</code></a>.</p>
 <p>To build your character, go through each section of the guide, copy
 the YAML, and fill in just the basics. You can add detail later. You can
 also explore the many examples in the <a href="yaml"><code>yaml</code>
-directory</a>. If you have installed the software on Linux, you can
-try</p>
+directory</a>.</p>
+<p>Next, upload your YAML to <a
+href="https://dnd-character-sheets.github.io">the web form</a> and
+try it. Or if you have installed the software on Linux, you can try</p>
 <pre><code>charsheet -o mycharacter.pdf mycharacter.yaml</code></pre>
-<p>Or just upload your YAML to <a
-href="https://dnd-character-sheets.github.io">the web form</a> and try
-it there.</p>
 <h2 id="basic-character-identity-light-green">Basic character identity
 (light green)</h2>
 <div class="playername">
@@ -266,7 +265,7 @@ MAGIC FONT: \scriptsize    # Smaller yet</code></pre>
 <p>If spells won’t fit even with a small font, move magic to its own
 page:</p>
 <div class="sourceCode" id="cb5"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">    # Magic section on separate page (not yet implemented)</span></span></code></pre></div>
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">    # Magic section on separate page</span></span></code></pre></div>
 <p>A sorcerer will have not only spells but also sorcery points:</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SORCERY POINTS</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span></code></pre></div>
@@ -277,7 +276,7 @@ passive abilities.</p>
 <div class="features">
 <p>Class features, racial traits, and special abilities are found in the
 right-hand column below <code>ATTACKS</code> (or <code>MAGIC</code>,
-if present) The <code>FEATURES</code> section is structured like a
+if present). The <code>FEATURES</code> section is structured like a
 simplified version of the <code>MAGIC</code> section: there are no
 levels or slots, and there are few properties. Each feature has a
 <code>name</code> and a <code>description</code>, and maybe a property
@@ -304,10 +303,6 @@ total.</p></li>
 &lt;div class=&quot;equipment&quot;&gt;
 
 The equipment section appears at the bottom of the character sheet.
-
-- Equipment section may display in multiple columns for non-casters
-
-
 It includes the character&#39;s armor, weapons, and gear.
 These things are listed under `EQUIPMENT`.
 

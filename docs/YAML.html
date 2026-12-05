@@ -116,10 +116,12 @@ plain text</h1>
 <p>YAML handles plain text well and does not hit you with a ton of
 bureaucracy (special quote marks and so on). But sometimes you want more
 than plain text. And I provide a hook: the back end exploits the full
-power of the LaTeX typesetting system. LaTeX can be intimidating, but it
-is very powerful, and it provides not only traditional typesetting but
-also graphic-design tools. (Much of the graphic design has been done
-using the <a href="https://tikz.dev">TikZ package</a>.)</p>
+power of the LaTeX typesetting system.<a href="#fn1"
+class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>
+LaTeX can be intimidating, but it is very powerful, and it provides not
+only traditional typesetting but also graphic-design tools. (Much of the
+graphic design has been done using the <a href="https://tikz.dev">TikZ
+package</a>.)</p>
 <p>You can benefit from LaTeX without being an expert. You just need to
 know that the text that you write is interpreted by LaTeX, and that
 LaTeX treats the <code>\</code>, <code>{</code>, and <code>}</code>
@@ -176,7 +178,9 @@ should be a LaTeX font command, as in these examples:</p>
 <code>ATTACKS</code>, <code>FEATURES</code>, <code>MAGIC</code>,
 <code>EQUIPMENT</code>, and <code>PROFICIENCIES</code></p>
 <p>If a font-size specification seems not to be having any effect, there
-is a bug in my code. Open a Github issue.</p>
+is a bug in my code. <a
+href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues">Open
+a GitHub issue</a>.</p>
 <h2 id="keys-with-calculated-values">Keys with calculated values</h2>
 <p>The following keys are automatically calculated rendering engine.
 Unless you want to override the calculated values, do not include them
@@ -192,7 +196,9 @@ proficiencies.)</li>
 <code>SPELLCASTING ABILITY MODIFIER</code> are calculated automatically
 for spellcasters.</li>
 <li><code>PROFICIENCY BONUS</code> is calculated automatically based on
-LEVEL.</li>
+<code>LEVEL</code>.</li>
+<li><code>PASSIVE INSIGHT</code> is calculated based on the rules for
+passive skills.</li>
 <li><code>BONUS ACTIONS</code> and <code>REACTIONS</code> are assembled
 automatically from the <code>FEATURES</code> entries marked
 <code>bonus: true</code> or <code>reaction: true</code>; they are not
@@ -927,5 +933,13 @@ page.</p>
 proficiency in Wisdom, the rendering engine defines
 <code>WIS SAVING</code> to be <code>true</code>. Otherwise
 <code>WIS SAVING</code> is left undefined.</p>
+<section id="footnotes" class="footnotes footnotes-end-of-document"
+role="doc-endnotes">
+<hr />
+<ol>
+<li id="fn1"><p>Caveat: Not all fonts are installed in the browser.<a
+href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section>
 </body>
 </html>
