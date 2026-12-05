@@ -8,11 +8,13 @@
 # kernel format with only English hyphenation (in-browser/texmf), then
 # in-browser/charsheet-format.tex on top of it.  Environment variables
 # PDFTEX and XETEX name the engines; a format must be built by the same
-# engine build that will load it.
+# engine build that will load it.  LAYOUTS names the layouts, as config.mk
+# does (from config.mk if it is not set); each must start like caster.tex.
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
+layouts=${LAYOUTS-$(sed -n 's/^LAYOUTS=//p' "$root/config.mk" 2>/dev/null || true)}
 dir=$root/in-browser/build/fmt-native
 
 while getopts d: opt; do
@@ -31,7 +33,7 @@ rm -f -- *.fmt
 # The format holds caster.tex's preamble up to \endofdump, so every
 # layout must start with those same lines, comments aside.
 prefix() { sed '/endofdump/q' "$root/templates/$1.tex" | grep -v '^[[:space:]]*\(%.*\)\?$'; }
-for layout in 3col tropical; do
+for layout in ${layouts:?"no layouts: run ./configure, or set LAYOUTS"}; do
   cmp -s <(prefix caster) <(prefix $layout) ||
     { echo "$arg0: $layout.tex does not start like caster.tex" >&2; exit 1; }
 done

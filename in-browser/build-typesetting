@@ -18,11 +18,17 @@
 # in-browser/texlive), and build-formats (with the same BusyTeX, into
 # in-browser/build/fmt-busytex) first, and put bin/charsheet in
 # in-browser/build/lua/charsheet.lua and the Lua modules it uses in
-# in-browser/build/lua/modules.
+# in-browser/build/lua/modules.  LAYOUTS names the layouts, as config.mk
+# does (from config.mk if it is not set).
 
 set -euo pipefail
 arg0=$(basename "$0")
 root=$(cd "$(dirname "$0")/.." && pwd)
+layouts=${LAYOUTS-$(sed -n 's/^LAYOUTS=//p' "$root/config.mk" 2>/dev/null || true)}
+layout_files=()
+for layout in ${layouts:?"no layouts: run ./configure, or set LAYOUTS"}; do
+  layout_files+=("$root/templates/$layout.tex")
+done
 build=$root/in-browser/build
 dir=$root/docs/typesetting
 
@@ -71,7 +77,7 @@ stage "$tmp/core" "$root/in-browser/texlive/sheets.files" \
 mkdir -p "$tmp/core/charsheet/templates"
 cp -L "$root"/templates/{charsheet,charsheet-packages,articlesize}.sty \
       "$root"/templates/{splash.png,splash-nocolor.png,merman.pdf} \
-      "$root"/templates/{caster,silverpine,3col,tropical}.tex "$tmp/core/charsheet/templates/"
+      "${layout_files[@]}" "$tmp/core/charsheet/templates/"
 mkdir -p "$tmp/core/charsheet/lib/lua"
 cp -r "$build/lua/modules/." "$tmp/core/charsheet/lib/lua/"
 "${tar[@]}" -C "$tmp/core" -cf "$tmp/core.tar" texmf charsheet

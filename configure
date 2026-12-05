@@ -2,20 +2,25 @@
 #
 # configure -- check that this machine has what charsheet needs
 #
-# usage: configure (-install-dir DIR | -no-install) [-in-browser] [-local-deploy-to DIR]
+# usage: configure (-install-dir DIR | -no-install) [-with-tests] [-in-browser] [-local-deploy-to DIR]
 #
-# Checks for what bin/charsheet needs and, with -in-browser, for what
-# building the in-browser typesetting needs (in-browser/INSTALL.md).
-# Writes config.mk, which tells make whether `make all` builds the
-# in-browser typesetting, where `make deploy-local` copies the site (DIR,
-# default ~/public_html/dnd-character-sheets, or HOST:DIR as rsync takes
-# it), and which browser the tests drive.  Then, with -install-dir, links
-# DIR/charsheet, DIR/gmsheet, and DIR/gmspells to the commands in bin/,
-# replacing symbolic links already there but no other files, and records
-# DIR in config.mk as INSTALL_DIR; -no-install
-# leaves running them to the user, who puts bin/ on $PATH.  Given neither,
-# recommends one and stops.  Run it after cloning, and again whenever you
-# reinstall Lua, luarocks packages, TeX Live, or Emscripten on this machine.
+# Checks for what bin/charsheet needs; with -with-tests, for what the tests
+# need (INSTALL.md); and with -in-browser, for what building the site and
+# its in-browser typesetting needs (in-browser/INSTALL.md).  -with-tests is
+# the default where there is a GNUmakefile.  Writes config.mk, which tells
+# make whether `make all` builds the in-browser typesetting and whether the
+# tests may run, where `make deploy-local` copies the site (DIR, default
+# ~/public_html/dnd-character-sheets, or HOST:DIR as rsync takes it), which
+# browser the tests drive, and the layouts: the templates that start with
+# the formats' preamble, through its endofdump line.  Configured with neither
+# -with-tests nor -in-browser, make does nothing but uninstall and clean up.
+# Then, with -install-dir, links DIR/charsheet, DIR/gmsheet, and
+# DIR/gmspells to the commands in bin/, replacing symbolic links already
+# there but no other files, and records DIR in config.mk as INSTALL_DIR;
+# -no-install leaves running them to the user, who puts bin/ on $PATH.
+# Given neither, recommends one and stops.  Run it after cloning, and again
+# whenever you reinstall Lua, lyaml, TeX Live, or Emscripten on this
+# machine, or add a layout.
 
 set -euo pipefail
 
@@ -33,20 +38,27 @@ if [[ -t 2 ]]; then
   plain=$(tput sgr0 2>/dev/null || true)
 fi
 
-usage() { echo "usage: $arg0 (-install-dir DIR | -no-install) [-in-browser] [-local-deploy-to DIR]" 1>&2; exit 2; }
-# the command line as given, to recommend additions to, and without -in-browser
-command_line=$arg0 without_in_browser=$arg0
-for a in "$@"; do
-  command_line+=" $(printf %q "$a")"
-  [[ $a == -in-browser ]] || without_in_browser+=" $(printf %q "$a")"
-done
+usage() { echo "usage: $arg0 (-install-dir DIR | -no-install) [-with-tests] [-in-browser] [-local-deploy-to DIR]" 1>&2; exit 2; }
+args=("$@")
+
+# command_line_without OPTION: the command line as given, less OPTION, to
+# recommend changes to
+command_line_without() {
+  local line=$arg0 a
+  for a in "${args[@]}"; do [[ $a == "$1" ]] || line+=" $(printf %q "$a")"; done
+  echo "$line"
+}
+command_line=$(command_line_without '')
+
 in_browser=no
+with_tests=$([[ -e $here/GNUmakefile ]] && echo yes || echo no)
 local_deploy_to=$HOME/public_html/dnd-character-sheets
 install=          # dir for -install-dir, no for -no-install
 while [[ $# -gt 0 ]]; do
   case $1 in
     -install-dir)     [[ $# -ge 2 && -z $install ]] || usage; install=dir; install_dir=$2; shift 2 ;;
     -no-install)      [[ -z $install ]] || usage; install=no; shift ;;
+    -with-tests)      with_tests=yes; shift ;;
     -in-browser)      in_browser=yes; shift ;;
     -local-deploy-to) [[ $# -ge 2 ]] || usage; local_deploy_to=$2; shift 2 ;;
     *)                usage ;;
@@ -112,42 +124,29 @@ $arg0: ${bold}install realpath (e.g. 'apt install coreutils')$plain, or use -no-
   note "warning: no symlinks -- realpath not found on \$PATH; symlinks to bin/charsheet won't work unless they're in bin/ itself; ${bold}install realpath (e.g. 'apt install coreutils')$plain"
 fi
 
-# ---- Lua interpreter, luarocks, lyaml ------------------------
-# charsheet runs under either Lua 5.1 or 5.2.  A version only counts as
-# working if lyaml loads from its luarocks tree.
-
-command -v luarocks >/dev/null 2>&1 \
-  || fail "luarocks not found on \$PATH; ${bold}install it (e.g. 'apt install luarocks')$plain"
-
+# ---- Lua and lyaml ------------------------------------------------------
+# charsheet runs under Lua 5.1 or 5.2, with lyaml from Lua's own module
+# path or, where charsheet looks when that fails, from where luarocks put it.
 working=()
 for version in 5.1 5.2; do
-  candidate=lua$version
-  command -v "$candidate" >/dev/null 2>&1 || { note "$candidate not found"; continue; }
-
-  path=$(luarocks --lua-version=$version path --lr-path 2>/dev/null || true)
-  cpath=$(luarocks --lua-version=$version path --lr-cpath 2>/dev/null || true)
-  if [[ -z $path ]]; then
-    # older luarocks: fall back to parsing `luarocks path`'s export lines
-    path=$(luarocks --lua-version=$version path 2>/dev/null \
-             | sed -n "s/^export LUA_PATH='\(.*\)'\$/\1/p")
-    cpath=$(luarocks --lua-version=$version path 2>/dev/null \
-             | sed -n "s/^export LUA_CPATH='\(.*\)'\$/\1/p")
-  fi
-  if [[ -z $path ]]; then
-    note "$candidate found, but luarocks has no Lua $version rocks path"
+  lua=lua$version
+  command -v "$lua" >/dev/null 2>&1 || { note "$lua not found"; continue; }
+  if "$lua" -e "require 'lyaml'" >/dev/null 2>&1; then
+    note "$lua works: lyaml loads"
+  elif env -u LUA_PATH_5_2 -u LUA_CPATH_5_2 \
+         LUA_PATH="$(luarocks --lua-version=$version path --lr-path 2>/dev/null);;" \
+         LUA_CPATH="$(luarocks --lua-version=$version path --lr-cpath 2>/dev/null);;" \
+         "$lua" -e "require 'lyaml'" >/dev/null 2>&1; then
+    note "$lua works: lyaml loads from where luarocks put it"
+  else
+    note "$lua found, but lyaml doesn't load"
     continue
   fi
-
-  if ! LUA_PATH="$path;;" LUA_CPATH="$cpath;;" "$candidate" -e "require 'lyaml'" >/dev/null 2>&1; then
-    note "$candidate found, but lyaml doesn't load via its luarocks path -- ${bold}run 'luarocks --lua-version=$version install lyaml'$plain"
-    continue
-  fi
-
-  note "$candidate works: lyaml loads"
-  working+=("$candidate")
+  working+=("$lua")
 done
 
-[[ ${#working[@]} -gt 0 ]] || fail "no working Lua 5.1 or 5.2 install found -- ${bold}see the notes above$plain"
+[[ ${#working[@]} -gt 0 ]] ||
+  fail "charsheet needs Lua 5.1 or 5.2 with lyaml; ${bold}see \"Dependencies\" in INSTALL.md$plain"
 
 shebang_lua=$(sed -n '1s|^#!/usr/bin/env \(lua5\.[12]\)$|\1|p' "$charsheet")
 if [[ -n $shebang_lua ]] && [[ ! " ${working[*]} " == *" $shebang_lua "* ]]; then
@@ -156,8 +155,8 @@ if [[ -n $shebang_lua ]] && [[ ! " ${working[*]} " == *" $shebang_lua "* ]]; the
 fi
 
 # ---- TeX ---------------------------------------------------------------
-command -v pdflatex >/dev/null 2>&1 || fail "pdflatex not found; ${bold}install a TeXLive distribution$plain"
-command -v xelatex  >/dev/null 2>&1 || fail "xelatex not found; ${bold}install a TeXLive distribution$plain"
+command -v pdflatex >/dev/null 2>&1 || fail "pdflatex not found; ${bold}install a TeX Live distribution$plain"
+command -v xelatex  >/dev/null 2>&1 || fail "xelatex not found; ${bold}install a TeX Live distribution$plain"
 note "found pdflatex and xelatex"
 
 # Find every package templates/*.tex and templates/*.sty actually
@@ -178,13 +177,13 @@ elif command -v kpsewhich >/dev/null 2>&1; then
   missing=()
   checked=0
   for p in "${packages[@]}"; do
-    [[ -e "$here/templates/$p.sty" ]] && continue  # ships with the repo, not a TeXLive package
+    [[ -e "$here/templates/$p.sty" ]] && continue  # ships with the repo, not a TeX Live package
     checked=$((checked + 1))
     kpsewhich "$p.sty" >/dev/null 2>&1 || missing+=("$p")
   done
   if [[ ${#missing[@]} -gt 0 ]]; then
     note "warning: kpsewhich can't find these TeX packages: ${missing[*]}"
-    note "warning: ${bold}a fuller TeXLive install may be needed$plain"
+    note "warning: ${bold}a fuller TeX Live install may be needed$plain"
   else
     note "all $checked TeX packages templates/ asks for were found"
   fi
@@ -214,58 +213,56 @@ fi
 rm -f "$pdf"
 note "bin/charsheet runs, via '${run[*]}'"
 
-# ---- site ----------------------------------------------------------------
-# Building the site, the samples, and the tests needs GNU make; the site's
-# pages also need pandoc, and the README's images ImageMagick.
-make --version 2>/dev/null | grep -q '^GNU Make' ||
-  note "GNU make not found; you need it only to build the site, samples, or tests (make)"
-command -v pandoc >/dev/null 2>&1 ||
-  note "pandoc not found; you need it only to rebuild the site's pages (make site)"
-# make test-crashers and make test-in-browser run their jobs with GNU parallel.
-parallel --version 2>/dev/null | grep -q '^GNU parallel' ||
-  note "GNU parallel not found; you need it only for make test-crashers and test-in-browser"
+# ---- what the tests and the site need -------------------------------------
+# commands, and the Debian packages that provide them
+declare -A package=(
+  [make]=make [parallel]=parallel [yamllint]=yamllint [ksh]=ksh [lua5.1]=lua5.1
+  [lua5.2]=lua5.2 [pdfinfo]=poppler-utils [pdftoppm]=poppler-utils
+  [compare]=imagemagick [convert]=imagemagick [node]=nodejs [pandoc]=pandoc
+  [rsync]=rsync [emcc]=emscripten [gcc]=gcc [g++]=g++ [cmake]=cmake [gperf]=gperf
+  [perl]=perl [python3]=python3 [git]=git [wget]=wget [curl]=curl [pigz]=pigz
+)
+# commands that count only as GNU's, by how their --version output starts
+declare -A gnu=([make]='GNU Make' [parallel]='GNU parallel')
 
-# ---- a browser for the tests --------------------------------------------
-# make test-form-roundtrip and make test-in-browser drive a headless browser.
+# present COMMAND: whether COMMAND is on $PATH, and GNU's if it must be
+present() {
+  command -v "$1" >/dev/null 2>&1 &&
+    [[ -z ${gnu[$1]-} || $("$1" --version 2>/dev/null) == "${gnu[$1]}"* ]]
+}
+
+# need WHAT OPTION SEE COMMAND...: unless every COMMAND is present, fail,
+# saying that WHAT needs them, how to install them, to see SEE, and, if
+# the user gave OPTION, how to configure without it
+need() {
+  local what=$1 option=$2 see=$3 c missing=()
+  shift 3
+  for c; do present "$c" || missing+=("$c"); done
+  [[ ${#missing[@]} -eq 0 ]] && return
+  note "$what needs these commands, which are not on \$PATH (make and parallel must be GNU's): ${missing[*]}"
+  [[ -f /etc/debian_version ]] &&
+    note "to install them: ${bold}sudo apt install $(for c in "${missing[@]}"; do echo "${package[$c]}"; done | sort -u | xargs)$plain"
+  [[ " ${args[*]} " == *" $option "* ]] &&
+    note "to configure without $option, ${bold}run '$(command_line_without "$option")'$plain"
+  fail "${bold}see $see$plain"
+}
+
 test_browser=none
-for b in google-chrome chromium chromium-browser firefox; do
-  if command -v "$b" >/dev/null 2>&1; then test_browser=$b; break; fi
-done
-if [[ $test_browser == none ]]; then
-  note "no Chrome, Chromium, or Firefox found; you need one only for make test-form-roundtrip and test-in-browser"
-else
-  note "the tests that need a browser will use $test_browser"
+if [[ $with_tests == yes ]]; then
+  need "running the tests" -with-tests '"If you want to run the tests" in INSTALL.md' \
+       make parallel yamllint ksh lua5.1 lua5.2 pdfinfo pdftoppm compare node
+  [[ " ${working[*]} " == *" lua5.1 "* ]] ||
+    fail "the tests need Lua 5.1 with lyaml; ${bold}see \"Dependencies\" in INSTALL.md$plain"
+  for b in google-chrome chromium chromium-browser firefox; do
+    if command -v "$b" >/dev/null 2>&1; then test_browser=$b; break; fi
+  done
+  [[ $test_browser != none ]] ||
+    fail "the tests drive a headless browser; ${bold}install Chrome, Chromium, or Firefox$plain"
 fi
 
-# ---- in-browser typesetting ----------------------------------------------
 if [[ $in_browser == yes ]]; then
-  # fail_in_browser MESSAGE: fail, saying how to configure without the in-browser typesetting
-  fail_in_browser() {
-    fail "$*
-$arg0: to configure without the in-browser typesetting, ${bold}run '$without_in_browser'$plain"
-  }
-
-  # commands the build runs, and the Debian packages that provide them
-  declare -A package=(
-    [emcc]=emscripten [node]=nodejs [gcc]=gcc [g++]=g++ [make]=make
-    [cmake]=cmake [gperf]=gperf [perl]=perl [python3]=python3 [git]=git
-    [wget]=wget [curl]=curl [pigz]=pigz
-  )
-  missing=()
-  for c in "${!package[@]}"; do
-    command -v "$c" >/dev/null 2>&1 || missing+=("$c")
-  done
-  if [[ ${#missing[@]} -gt 0 ]]; then
-    note "building the in-browser typesetting needs these commands, which are not on \$PATH:" \
-         $(printf '%s\n' "${missing[@]}" | sort)
-    if [[ -f /etc/debian_version ]]; then
-      note "to install them: ${bold}sudo apt install" \
-           $(for c in "${missing[@]}"; do echo "${package[$c]}"; done | sort -u)"$plain"
-    fi
-    fail_in_browser "${bold}see \"Prerequisites\" in in-browser/INSTALL.md$plain"
-  fi
-  make --version 2>/dev/null | grep -q '^GNU Make' ||
-    fail_in_browser "BusyTeX's build needs GNU make, but 'make' is another make; ${bold}see \"Prerequisites\" in in-browser/INSTALL.md$plain"
+  need "building the site and its in-browser typesetting" -in-browser '"Prerequisites" in in-browser/INSTALL.md' \
+       make pandoc convert rsync emcc node gcc g++ cmake gperf perl python3 git wget curl pigz
 
   version=$(emcc --version 2>/dev/null | sed -nE '1s/.* ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p')
   IFS=. read -r major minor patch <<< "${version:-0.0.0}"
@@ -279,10 +276,10 @@ $arg0: to configure without the in-browser typesetting, ${bold}run '$without_in_
   assets=$here/in-browser/build/external-assets
   if [[ $(git -C "$assets" rev-parse HEAD 2>/dev/null) != "$commit" ||
         -n $(git -C "$assets" status --porcelain 2>/dev/null) ]]; then
-    fail_in_browser "in-browser/build/external-assets does not hold the commit named in in-browser/external-assets;
-$arg0: ${bold}run in-browser/fetch-external-assets, then $arg0 again$plain (see \"Building\" in in-browser/INSTALL.md)"
+    note "in-browser/build/external-assets does not hold the commit named in in-browser/external-assets;"
+    note "${bold}run in-browser/fetch-external-assets, then $arg0 again$plain (see \"Building\" in in-browser/INSTALL.md)"
+    fail "to configure without the in-browser typesetting, ${bold}run '$(command_line_without -in-browser)'$plain"
   fi
-  note "found everything that building the in-browser typesetting needs"
 
   # Compare the TeX Live snapshot with this machine's TeX Live.
   if command -v kpsewhich >/dev/null 2>&1; then
@@ -305,21 +302,27 @@ $arg0: ${bold}run in-browser/fetch-external-assets, then $arg0 again$plain (see 
     fi
   fi
 fi
+
+# ---- config.mk ----------------------------------------------------------
+# the layouts: the templates that start with the formats' preamble, which
+# ends at endofdump
+layouts=$(cd "$here/templates" && grep -l endofdump -- *.tex | sed 's/\.tex$//' | sort | xargs) ||
+  fail "found no layouts: no template in templates/ has the formats' preamble, through endofdump"
 first_run=$([[ -f $here/config.mk ]] && echo no || echo yes)
-settings=("IN_BROWSER=$in_browser" "LOCAL_DEPLOY_TO=$local_deploy_to" "TEST_BROWSER=$test_browser")
-# INSTALL_DIR, which make does not use, records where the commands were linked
+settings=("IN_BROWSER=$in_browser" "WITH_TESTS=$with_tests" "LOCAL_DEPLOY_TO=$local_deploy_to"
+          "TEST_BROWSER=$test_browser" "LAYOUTS=$layouts")
+# INSTALL_DIR, which only make uninstall uses, records where the commands were linked
 [[ $install == dir ]] && settings+=("INSTALL_DIR=$install_dir")
 printf '%s\n' "${settings[@]}" > "$here/config.mk"
-printf -v summary '%s, ' "${settings[@]}"
-note "wrote config.mk: ${summary%, }"
 
 # In a fresh checkout, every file has the time of the checkout, so make may
 # think that committed generated files, such as docs/*.html, are out of
 # date and need tools to rebuild them; touch them in order instead.
-if [[ $first_run == yes ]] && make --version 2>/dev/null | grep -q '^GNU Make'; then
+if [[ $first_run == yes && ( $with_tests == yes || $in_browser == yes ) ]]; then
   make -s -C "$here" touch-committed
 fi
 
+# ---- the commands ---------------------------------------------------------
 if [[ $install == dir ]]; then
   for c in "${commands[@]}"; do
     link=$install_dir/$c
@@ -335,4 +338,9 @@ else
   where=$here/bin
 fi
 on_path "$where" || note "${bold}put $where on \$PATH$plain, so that your shell finds $names"
-note "configured; $names run from $where"
+
+facts=("$names run from $where")
+[[ $with_tests == yes ]] && facts+=("make test-all runs the tests")
+[[ $in_browser == yes ]] && facts+=("make builds the site, and make deploy-local copies it to $local_deploy_to")
+printf -v summary '%s; ' "${facts[@]}"
+note "configured: ${summary%; }"

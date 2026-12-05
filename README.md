@@ -272,7 +272,8 @@ But the popular models are trained on my work—I have been putting code on the
 I have not used AI blindly;
 the core back end is mine, and even where I got AI help, I have
 rewritten it.
-But I have only glanced at the JavaScript used to get the back
+But I have only glanced at the `configure` script and the JavaScript
+used to get the back
 end to run in the browser,
 and I have not even looked at the tests.
 Finally, AI doesn't write for me; this README is all mine.
