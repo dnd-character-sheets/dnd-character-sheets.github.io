@@ -55,6 +55,7 @@ IMAGES = templates/splash.png templates/splash-nocolor.png templates/merman.pdf
 GITDOCS = index.html README.html YAML.html QUICKSTART.html CHANGELOG.html INSTALL.html \
 	  DEVELOPERS.html \
 	  mario.pdf mario-preview.png gmsheet.pdf gmsheet-preview.png \
+	  zanogh.pdf miriel.pdf \
 	  vendor/js-yaml-4.1.0.min.js
 
 B = in-browser/build
@@ -110,8 +111,10 @@ docs/vendor/%: www/vendor/%
 	mkdir -p $(@D)
 	cp $< $@
 
-mario.pdf: bin/charsheet yaml/mario.yaml $(LAYOUT_FILES) $(STYS)
-	bin/charsheet -q -o $@ yaml/mario.yaml
+# the sheets that the README and the Quick-Start Guide show
+SHEETS = mario.pdf zanogh.pdf miriel.pdf
+$(SHEETS): %.pdf: yaml/%.yaml bin/charsheet $(LAYOUT_FILES) $(STYS)
+	bin/charsheet -q -o $@ $<
 
 # the README's images of sheets
 PREVIEWS = mario-preview.png gmsheet-preview.png
@@ -124,7 +127,7 @@ yaml/silver-king-%.yaml: yaml/king-%.yaml lib/un3ify
 # Generated files that are committed.  Every file in a fresh checkout has
 # the time of the checkout, in no particular order, so ./configure, on its
 # first run, touches these in this order to show that they are up to date.
-COMMITTED = mario.pdf $(PREVIEWS) $(GITDOCS:%=docs/%)
+COMMITTED = $(SHEETS) $(PREVIEWS) $(GITDOCS:%=docs/%)
 
 .PHONY: touch-committed
 touch-committed:
