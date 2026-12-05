@@ -1,3 +1,5 @@
+(This page is written by Claude.)
+
 # Typesetting character sheets in the browser
 
 The character form (`www/character-form.html`, deployed as
@@ -6,6 +8,30 @@ run in the browser, compiled to WebAssembly, in a Web Worker whose
 files the form finds in `typesetting/` beside it (`INSTALL.md` lists them).
 The PDFs are identical to those that `bin/charsheet` makes with the TeX
 Live 2025 files in the external assets' snapshot (`INSTALL.md`).
+
+## How the in-browser support is organized
+
+The typesetting files (`docs/typesetting`) hold the layouts,
+`charsheet.sty`, the formats, the TeX tree, and `bin/charsheet` with its
+Lua modules.  `make in-browser` rebuilds them whenever any of those
+changes, or an image does.
+
+The external assets, in the `dnd-character-sheets/external-assets`
+repository, are the Lua and lyaml tarballs and the TeX Live snapshot.
+They change only when
+
+  - you upgrade Lua or lyaml,
+  - you move to a newer TeX Live, or
+  - the templates start using TeX Live files that the snapshot lacks,
+    such as a new package or font.  `make test-in-browser` catches this,
+    because a baseline sheet then fails in the browser.
+
+Each such change is a new commit in that repository, which
+`in-browser/external-assets` then names (see "Updating the external
+assets" and ["Refreshing the TeX Live
+snapshot"](INSTALL.md#refreshing-the-tex-live-snapshot) in
+`INSTALL.md`).  Its history is never rewritten: other checkouts, and
+other people's sites, build with the commits they name.
 
 ## How a sheet is typeset
 
@@ -71,7 +97,9 @@ and Firefox.
 
 **Templates.**  The layouts share a preamble, `charsheet-packages.sty`,
 which loads packages only and so can live in a format.  Each layout
-loads it, marks `\endofdump`, and sets its type size with `\articlesize`
+loads it, marks the end of the shared preamble with `\csname
+endofdump\endcsname` (`./configure` recognizes layouts by that line),
+and sets its type size with `\articlesize`
 from `articlesize.sty`, which reproduces the article class's size
 option after the class.  `DOCUMENT FONT` rewrites that `\articlesize`
 argument.  booktabs (which measures in em as it loads) and fontspec
@@ -125,6 +153,10 @@ BUSYTEX=$PWD/in-browser/build/engines/busytex-slim TEXMFTREE=$PWD/in-browser/bui
 in-browser/build-typesetting -d docs/typesetting
 ```
 
+`build-formats` and `build-typesetting` take the layouts from `LAYOUTS`,
+which `./configure` writes to `config.mk` and `make` exports; run by
+hand, they read `config.mk` themselves.
+
 `in-browser/wasm-bin` holds links to `busytex` named for the programs it
 runs.  When the templates need other TeX Live files, or TeX Live
 changes, regenerate `in-browser/texlive/*.files` and refresh the
@@ -132,6 +164,23 @@ snapshot (`INSTALL.md`).
 
 The page needs WebAssembly, Web Workers, and `DecompressionStream`
 (Chrome 80, Firefox 113, Safari 16.4).
+
+## The baseline sheets
+
+The baseline sheets, listed in `baseline/cases`, determine which TeX
+Live files go into the snapshot, and so into the browser:
+`texlive-files` traces native TeX as it typesets them.  A file that a
+sheet needs reaches the browser only if typesetting some baseline sheet
+reads it.  So the cases cover both engines (pdfTeX for ASCII sheets,
+XeTeX otherwise) in every layout, the type sizes, color and no color,
+magic on a page of its own, and, through `baseline/markup.yaml`, the
+fonts that markup in a sheet's text can select.
+
+Each line of `baseline/cases` gives a case's name, a layout (or `-` for
+the sheet's own), and a command that writes the sheet's YAML; the
+comment at the top of the file explains the format.  A new layout needs
+two cases: copy the `markup-tropical` and `markup-unicode-tropical`
+lines, and change `tropical` to the new layout's name.
 
 ## Testing
 

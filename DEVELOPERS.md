@@ -1,37 +1,81 @@
-# How to add a new layout
+# Extending or improving the system
 
-- To the templates dir (nothing else required?)
-- To the web form
+## How to add a new layout on the command line
 
-# things that are here
+To add or change a layout, all you need to do is add a `.tex` file to the `templates` directory.  For example, if I want to add a layout called `2page`, I write a file `templates/2page.tex`, then I run
+
+    charsheet -layout 2page ...
+
+You will also want to add the new layout to the `LAYOUT` entry in `YAML.md`.
+
+To test the new layout, try `lib/build-layout-samples 2page`.
+The script should put sample PDFs in directory `samples`.
+
+I don't yet have any guidance for creating a new layout;
+when I build the existing layouts I was feeling my way,
+and the existing code is a mess.
+Maybe copy an existing layout, study [TikZ](https://tikz.dev), and wish yourself luck?
+
+
+## How to add a new layout to the web form
+
+Because a new layout needs to be precompiled into the browser's
+assets, adding one is a bit involved.
+
+   - The layout must start with the same preamble that is used in
+     `templates/caster.tex`, through `\csname endofdump\endcsname`.
+   - In `www/character-form.html`, look for the `div` with ID
+     `sheet-options` and add a radiobutton.
+   - In `www/character-form.html`, look for "`Version:`", and bump the
+     version to the next letter of the alphabet.
+   - Rerun `./configure -in-browser`; this step will add the new layout to the
+     list in `config.mk`.
+   - Add at least two new lines to `in-browser/baseline/cases`.  Each
+     new line should typeset a character sheet using your new layout:
+     one with XeTeX and one with pdfTeX.  Adding your layout to the
+     baseline ensures that the compiled browser assets include any
+     LaTeX packages your layout needs.
+
+     I recommend copying and editing the lines for `mario-ascii` and `mario`.
+   - Run `make in-browser`.
+   - Run `make test-in-browser`.
+   - If `make test-in-browser` fails, the problem may be that your
+     new layout uses a package or font that is not already in the
+     external-assets bundle. If so, [open an issue on GitHub](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues).
+
+<!--Note: make in-browser rebuilds the typesetting files whenever charsheet.sty, a layout or an image changes.-->
+
+For details, consult `in-browser/README.md`.
+
+## Guide to the repository
 
 ----------------------   --------------------------------------------------------
-bin                      scripts: charsheet, gmsheet, gmspells
+bin                      scripts: charsheet, with gmsheet & gmspells links
 configure                configuration script
 docs                     directory that serves github pages
 in-browser               code to make charsheet and LaTeX run in the browser
-lib                      various scripts used to build the site
-samples                  used to hold example character sheets
+lib                      scripts used to build the site and run tests
+lib/lua                  Lua modules used in scripts
+Makefile                 used to build the web site or run tests
+samples                  example character sheets built by samples.mk
 samples.mk               used to build example character sheets
 templates                *.tex layouts, *.sty packages, plus images
-testing                  AI-generated test code
-www                      Template www/character-form.html (site root)
+testing                  the tests that `make test-all` runs (AI-generated)
+www                      The web form's source and its `js-yaml`
 yaml                     Sample character sheets and other YAML data
+----------------------   --------------------------------------------------------
 
+## Expectations of the code
 
+The following properties ought to hold, regardless of changes:
 
----> you will need luarocks things on your path
+  - `YAML.md`, `templates/charsheet.sty`, and `bin/charsheet` (`sheet_validation` text) all agree on the set of YAML keys that are supported and the type of each key.
 
-Not the external assets. What changes with charsheet.sty is the typesetting files. Here's the difference:
+  - Uploading and then downloading YAML preserves all the fields, even those that are unknown or undocumented.  Exception: if `CLASS` or `LAYOUT` are invalid, those fields are not preserved.
 
-- The typesetting files (docs/typesetting) hold the layouts, charsheet.sty, the formats and the TeX tree. make in-browser rebuilds them whenever charsheet.sty, a layout or an image changes. The dry run above shows a change to charsheet.sty rebuilding just the formats and the typesetting files. They go public through mk deploy-github, and nothing gets pushed to the external-assets repository.
-- The external assets are the Lua and lyaml tarballs and the TeX Live snapshot, in the dnd-character-sheets/external-assets repository. They change only in three cases:
-  - you upgrade Lua or lyaml;
-  - you move to a newer TeX Live;
-  - the templates start using TeX Live files the snapshot doesn't have, such as a new package or font.
+  - Any well-formed YAML produces a PDF.
+  
+  - System changes update the version field in the web form (alphabetical vegetables).
 
-  Only then do you push to that repository and update the commit named in in-browser/external-assets.
+  - Tests pass (`make test-all`).
 
-There is one connection between the two. If an edit to charsheet.sty loads a package it didn't use before, the typesetting files will lack that package's files. Then you need the steps in "Refreshing the TeX Live snapshot" in in-browser/INSTALL.md: rerun the texlive-files loop, refresh the snapshot, push it, and update the pinned commit.
-
-make test-in-browser would catch the omission. The baseline sheets would fail to typeset in the browser, because the package isn't there. It's a good check to run after any edit to charsheet.sty.
