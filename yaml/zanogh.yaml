@@ -84,9 +84,12 @@ ATTACKS:
 #    NOTES: Can be thrown.
 
 MAGIC:
-  - name: Beast Sense (R,C)
+  - name: Beast Sense
+    ritual: true
+    concentration: true
     description: Touch a willing beast. For 1 hr, use an action to switch to the beast's eyes and ears (or switch back).
-  - name: Speak With Animals (R)
+  - name: Speak With Animals
+    ritual: true
     description: For 10 minutes, understand and speak with beasts.
 
 FEATURES:
@@ -107,6 +110,7 @@ FEATURES:
   - name: Danger Sense
     description: Advantage on DEX saves against threats you can see.
   - name: Rage
+    bonus: true
     description: |
        Start/stop as a bonus action. Lasts 1 minute or until you are
        unconscious or fail to attack or take damage for 1 turn. Can’t
