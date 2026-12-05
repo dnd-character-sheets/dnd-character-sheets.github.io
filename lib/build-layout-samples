@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# build-layout-samples -- typeset sample sheets in a layout, to try the layout out
+#
+# usage: build-layout-samples [-d DIR] LAYOUT
+#
+# Typesets, with templates/LAYOUT.tex, the silver kings (yaml/silver-*.yaml),
+# whole sheets with spells, features, and equipment; yaml/mario.yaml, whose
+# non-ASCII text makes charsheet use XeTeX instead of pdfTeX;
+# testing/valid-yamls/core-scalars.yaml, which sets every single-valued key;
+# and in-browser/baseline/markup.yaml, which uses the markup that text may
+# contain.  Writes DIR/SHEET.LAYOUT.pdf for each sheet (DIR is samples/ in
+# this checkout by default), and for a sheet that fails, DIR/SHEET.LAYOUT.log,
+# which holds what charsheet and TeX printed.  Exits nonzero if any sheet fails.
+
+set -uo pipefail
+arg0=$(basename "$0")
+root=$(cd "$(dirname "$0")/.." && pwd)
+dir=$root/samples
+
+usage() { echo "usage: $arg0 [-d DIR] LAYOUT" >&2; exit 2; }
+while getopts d: opt; do
+  case $opt in
+    d) dir=$OPTARG ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+[[ $# -eq 1 ]] || usage
+layout=$1
+[[ -f $root/templates/$layout.tex ]] ||
+  { echo "$arg0: there is no templates/$layout.tex" >&2; exit 1; }
+mkdir -p "$dir" || exit 1
+
+sheets=("$root"/yaml/silver-*.yaml "$root"/yaml/mario.yaml
+        "$root"/testing/valid-yamls/core-scalars.yaml "$root"/in-browser/baseline/markup.yaml)
+failed=0
+for yaml in "${sheets[@]}"; do
+  out=$dir/$(basename "$yaml" .yaml).$layout
+  if "$root/bin/charsheet" -q -layout "$layout" -o "$out.pdf" "$yaml" 2> "$out.log"; then
+    rm -f "$out.log"
+  else
+    echo "$arg0: $(basename "$yaml") failed; see $out.log" >&2
+    failed=$((failed + 1))
+  fi
+done
+if [[ $failed -eq 0 ]]; then
+  echo "$arg0: wrote $dir/*.$layout.pdf" >&2
+else
+  echo "$arg0: $failed of ${#sheets[@]} sheets failed" >&2
+  exit 1
+fi
