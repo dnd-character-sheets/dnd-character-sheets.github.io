@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>DEVELOPERS</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="charsheet.css" />
+</head>
+<body>
+<h1 id="extending-or-improving-the-system">Extending or improving the
+system</h1>
+<h2 id="how-to-add-a-new-layout-on-the-command-line">How to add a new
+layout on the command line</h2>
+<p>To add or change a layout, all you need to do is add a
+<code>.tex</code> file to the <code>templates</code> directory. For
+example, if I want to add a layout called <code>2page</code>, I write a
+file <code>templates/2page.tex</code>, then I run</p>
+<pre><code>charsheet -layout 2page ...</code></pre>
+<p>You will also want to add the new layout to the <code>LAYOUT</code>
+entry in <code>YAML.html</code>.</p>
+<p>To test the new layout, try
+<code>lib/build-layout-samples 2page</code>. The script should put
+sample PDFs in directory <code>samples</code>.</p>
+<p>I don’t yet have any guidance for creating a new layout; when I build
+the existing layouts I was feeling my way, and the existing code is a
+mess. Maybe copy an existing layout, study <a
+href="https://tikz.dev">TikZ</a>, and wish yourself luck?</p>
+<h2 id="how-to-add-a-new-layout-to-the-web-form">How to add a new layout
+to the web form</h2>
+<p>Because a new layout needs to be precompiled into the browser’s
+assets, adding one is a bit involved.</p>
+<ul>
+<li><p>The layout must start with the same preamble that is used in
+<code>templates/caster.tex</code>, through
+<code>\csname endofdump\endcsname</code>.</p></li>
+<li><p>In <code>www/character-form.html</code>, look for the
+<code>div</code> with ID <code>sheet-options</code> and add a
+radiobutton.</p></li>
+<li><p>In <code>www/character-form.html</code>, look for
+“<code>Version:</code>”, and bump the version to the next letter of the
+alphabet.</p></li>
+<li><p>Rerun <code>./configure -in-browser</code>; this step will add
+the new layout to the list in <code>config.mk</code>.</p></li>
+<li><p>Add at least two new lines to
+<code>in-browser/baseline/cases</code>. Each new line should typeset a
+character sheet using your new layout: one with XeTeX and one with
+pdfTeX. Adding your layout to the baseline ensures that the compiled
+browser assets include any LaTeX packages your layout needs.</p>
+<p>I recommend copying and editing the lines for
+<code>mario-ascii</code> and <code>mario</code>.</p></li>
+<li><p>Run <code>make in-browser</code>.</p></li>
+<li><p>Run <code>make test-in-browser</code>.</p></li>
+<li><p>If <code>make test-in-browser</code> fails, the problem may be
+that your new layout uses a package or font that is not already in the
+external-assets bundle. If so, <a
+href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues">open
+an issue on GitHub</a>.</p></li>
+</ul>
+<!--Note: make in-browser rebuilds the typesetting files whenever charsheet.sty, a layout or an image changes.-->
+<p>For details, consult <code>in-browser/README.html</code>.</p>
+<h2 id="guide-to-the-repository">Guide to the repository</h2>
+<table>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">bin</td>
+<td style="text-align: left;">scripts: charsheet, with gmsheet &amp;
+gmspells links</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">configure</td>
+<td style="text-align: left;">configuration script</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">docs</td>
+<td style="text-align: left;">directory that serves github pages</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">in-browser</td>
+<td style="text-align: left;">code to make charsheet and LaTeX run in
+the browser</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">lib</td>
+<td style="text-align: left;">scripts used to build the site and run
+tests</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lib/lua</td>
+<td style="text-align: left;">Lua modules used in scripts</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Makefile</td>
+<td style="text-align: left;">used to build the web site or run
+tests</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">samples</td>
+<td style="text-align: left;">example character sheets built by
+samples.mk</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">samples.mk</td>
+<td style="text-align: left;">used to build example character
+sheets</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">templates</td>
+<td style="text-align: left;"><em>.tex layouts, </em>.sty packages, plus
+images</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">testing</td>
+<td style="text-align: left;">the tests that <code>make test-all</code>
+runs (AI-generated)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">www</td>
+<td style="text-align: left;">The web form’s source and its
+<code>js-yaml</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">yaml</td>
+<td style="text-align: left;">Sample character sheets and other YAML
+data</td>
+</tr>
+</tbody>
+</table>
+<h2 id="expectations-of-the-code">Expectations of the code</h2>
+<p>The following properties ought to hold, regardless of changes:</p>
+<ul>
+<li><p><code>YAML.html</code>, <code>templates/charsheet.sty</code>, and
+<code>bin/charsheet</code> (<code>sheet_validation</code> text) all
+agree on the set of YAML keys that are supported and the type of each
+key.</p></li>
+<li><p>Uploading and then downloading YAML preserves all the fields,
+even those that are unknown or undocumented. Exception: if
+<code>CLASS</code> or <code>LAYOUT</code> are invalid, those fields are
+not preserved.</p></li>
+<li><p>Any well-formed YAML produces a PDF.</p></li>
+<li><p>System changes update the version field in the web form
+(alphabetical vegetables).</p></li>
+<li><p>Tests pass (<code>make test-all</code>).</p></li>
+</ul>
+</body>
+</html>
