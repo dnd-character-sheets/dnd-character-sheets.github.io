@@ -20,7 +20,7 @@ Comprehensive, alphabetical documentation of the YAML is found in [`YAML.md`](YA
 To build your character,
 go through each section of the guide, copy the YAML, and
 fill in just the basics.  You can add detail later.
-You can also explore the many examples in the [`yaml` directory](yaml).
+You can also explore the many examples in the [`yaml` directory](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml).
 
 Next, upload your YAML to [the web
 form](https://dnd-character-sheets.github.io) and try it.
@@ -284,9 +284,11 @@ MAGIC:
     duration: 1 min
 
   - name: Cure Wounds
+    domain: true  # domain spell; does not count against the limit
     description: A touched creature regains 1d8+3 HP, +3 more [Life domain]
 
   - name: Bless
+    domain: true
     description: >-
        Up to three allies within 30 ft gain +1d4 to
        attacks and saves for 1 minute [Life domain].
@@ -334,7 +336,7 @@ Sorcery points are shown in the white section along with senses and passive abil
 <div class="features">
 
 Class features, racial traits, and special abilities are found in the
-right-hand column below `ATTACKS` (or `MAGIC`, if present)
+right-hand column below `ATTACKS` (or `MAGIC`, if present).
 The `FEATURES` section is structured like a simplified version of the `MAGIC` section: there are no levels or slots, and there are few properties.
 Each feature has a `name` and a `description`, and maybe a property like `bonus` or `duration`.
 
@@ -368,10 +370,6 @@ FEATURES:
 <div class="equipment">
 
 The equipment section appears at the bottom of the character sheet.
-
-- Equipment section may display in multiple columns for non-casters
-
-
 It includes the character's armor, weapons, and gear.
 These things are listed under `EQUIPMENT`.
 

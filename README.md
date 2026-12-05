@@ -82,7 +82,7 @@ PROFICIENCIES:
 
 You can download Mario's complete character sheet 
 either [direct from the git
-repository](https://dnd-character-sheets.github.io/yaml/mario.yaml) 
+repository](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml/mario.yaml)
 or by going to
 [the web site](https://dnd-character-sheets.github.io), 
 loading Mario, and downloading the resulting `mario-greymist.yaml`.
@@ -105,7 +105,7 @@ To help you get started, I have provided some pregenerated characters to play 
 
  1. Go to
     [`https://dnd-character-sheets.github.io`](https://dnd-character-sheets.github.io).
-    From the first dropdown ("best at 2 columns"), choose a
+    From the first dropdown ("best at 2 cols"), choose a
     pregenerated character, perhaps Mario.  Then click "Load this
     character" on the right.
  
@@ -136,7 +136,7 @@ you will continue to use the web service to generate PDF:
 If you have Linux and are comfortable with software,
 you can try dispensing with the web service and generating PDF on your own machine.
 The software you'll need is sketched in [`INSTALL.md`](INSTALL.md),
-and my code is in [a Github repository](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io).
+and my code is in [a GitHub repository](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io).
 If you want help, ask.
 
 If you do install the software locally, you get a couple of other goodies.
@@ -210,12 +210,12 @@ Show the bot an example YAML sheet or the [user documentation](YAML.md), then as
 
 To see more examples of YAML, including fragments that you might want
 to incorporate into your own character sheets,
-check out the [`yaml`](yaml) directory.
-For example, if you want to roll up a ranger, you can include [`yaml/ranger-class.yaml`](yaml/ranger-class.yaml).
+check out the [`yaml`](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml) directory.
+For example, if you want to roll up a ranger, you can include [`yaml/ranger-class.yaml`](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml/ranger-class.yaml).
 Or if your druid is about to specialize, try
-[`yaml/circle-of-the-land-forest.yaml`](yaml/circle-of-the-land-forest.yaml).
+[`yaml/circle-of-the-land-forest.yaml`](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml/circle-of-the-land-forest.yaml).
 
-The snippets in the [`yaml`](yaml) directory aren't comprehensive;
+The snippets in the [`yaml`](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml) directory aren't comprehensive;
 they are just fragments I put together for my own game.  If you find
 them useful, we're both surprised and pleased.
 
@@ -230,7 +230,7 @@ My YAML doesn't support all of D&D 5e.
     I want everything I need on one sheet of paper.  So my format doesn't
     support such properties as traits, bonds, ideals—they're not
     immediately useful during play, and I could not find room for them.
-    If these are things that you want, sketch the layout you are looking for and open [a Github issue](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues).
+    If these are things that you want, sketch the layout you are looking for and open [a GitHub issue](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues).
   
   - Electrum pieces clutter the character sheet, and they tend to confuse players: unlike the other coins, they are not ten times as valuable as the next most valuable coin.  Electrum pieces do have a dedicated YAML key, but they do not display on any of the existing layouts.
 
@@ -238,7 +238,7 @@ My YAML doesn't support all of D&D 5e.
 
 Although I have some training in information design,
 I am not a graphic designer.
-If you want another layout, please open [a Github issue](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues).
+If you want another layout, please open [a GitHub issue](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues).
 
 ## Privacy
 

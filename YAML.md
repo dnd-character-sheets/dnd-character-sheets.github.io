@@ -90,7 +90,7 @@ and
 
 If a font-size specification seems not to be having any effect,
 there is a bug in my code.
-Open a Github issue.
+[Open a GitHub issue](https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues).
 
 ## Keys with calculated values
 

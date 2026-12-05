@@ -82,7 +82,7 @@ You have two options:
     To exercise this option, run `./configure -install-dir ~/bin`.
     You won't need to change your shell's startup file.
 
-If you're not sure which option you want, fun `./configure` with no
+If you're not sure which option you want, run `./configure` with no
 options and it will suggest something.
 
 When you run the `./configure` script, it 
@@ -160,6 +160,7 @@ GNU Make, GNU parallel, yamllint, ksh, Lua 5.2, Poppler (pdfinfo,
 pdftoppm), ImageMagick, Node.js, and Chrome, Chromium or Firefox.
 You will need to rerun `./configure`, adding the `-with-tests` option.
 The `configure` script will then check for missing dependencies.
+
 ## If you want to extend the system
 
 If you want to change an existing layout or make a new one, or fix a
