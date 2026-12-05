@@ -179,8 +179,9 @@ fonts that markup in a sheet's text can select.
 Each line of `baseline/cases` gives a case's name, a layout (or `-` for
 the sheet's own), and a command that writes the sheet's YAML; the
 comment at the top of the file explains the format.  A new layout needs
-two cases: copy the `markup-tropical` and `markup-unicode-tropical`
-lines, and change `tropical` to the new layout's name.
+two cases, one for each engine: copy the `mario-ascii` (pdfTeX) and
+`mario` (XeTeX) lines, give each copy a new name, and replace its `-`
+with the new layout's name.
 
 ## Testing
 
