@@ -1,0 +1,11 @@
+{
+  "busytex.js": "busytex.js-364129aa4c24.gz",
+  "busytex.wasm": "busytex.wasm-86600a49e370.gz",
+  "lua.js": "lua.js-4d452f1b4cea.gz",
+  "lua.wasm": "lua.wasm-aac366f6d78f.gz",
+  "charsheet.lua": "charsheet.lua-6b44858419d6.gz",
+  "core.tar": "core.tar-deb1f5e0f000.gz",
+  "extras.tar": "extras.tar-98ec4a334711.gz",
+  "charsheet-pdftex.fmt": "charsheet-pdftex.fmt-0884a1bd7e0f.gz",
+  "charsheet-xetex.fmt": "charsheet-xetex.fmt-c8d5081b6325.gz"
+}
