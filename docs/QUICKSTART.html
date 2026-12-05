@@ -93,9 +93,15 @@
 <h1 class="title">Quick-Start Guide to YAML Character Sheets</h1>
 </header>
 <!--
+This file is GitHub-flavored Markdown: the Makefile renders it with
+pandoc -f gfm+smart, because its fences carry labels (```yaml zanogh)
+that lib/yaml-examples-from-md reads and pandoc's own Markdown rejects.
+
 Background colors in docs/charsheet.css match the corresponding colors defined in `charsheet.sty` and used in `caster.tex`.
 -->
+
 <article>
+
 <p>To create a D&amp;D character sheet using YAML, follow this guide.
 The guide is organized around the colored sections of character sheets
 generated in two-column PDF. The guide uses examples from <a
@@ -105,7 +111,8 @@ documentation of the YAML is found in <a
 href="YAML.html"><code>YAML.html</code></a>.</p>
 <p>To build your character, go through each section of the guide, copy
 the YAML, and fill in just the basics. You can add detail later. You can
-also explore the many examples in the <a href="yaml"><code>yaml</code>
+also explore the many examples in the <a
+href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/blob/main/yaml"><code>yaml</code>
 directory</a>.</p>
 <p>Next, upload your YAML to <a
 href="https://dnd-character-sheets.github.io">the web form</a> and
@@ -114,9 +121,22 @@ try it. Or if you have installed the software on Linux, you can try</p>
 <h2 id="basic-character-identity-light-green">Basic character identity
 (light green)</h2>
 <div class="playername">
+
 <p>Your character’s basic identity appears in the colored banner at the
 top of the character sheet.</p>
-<p><code>yaml zanogh CHARACTER NAME: Zanogh Greyfist PLAYER NAME: Carolyn AGE: young adult  # Optional: age category or life stage DESCRIPTION: Tall half-orc with gray skin and fierce amber eyes  # optional CLASS: Barbarian LEVEL: 3 SPECIALTY: ""  # optional subclass, domain, archetype, etc. RACE: Half-Orc BACKGROUND: Hermit ALIGNMENT: "" EXPERIENCE POINTS: "" MOTIVATION: Get in touch with her orcish side  # optional</code></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">CHARACTER NAME</span><span class="kw">:</span><span class="at"> Zanogh Greyfist</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PLAYER NAME</span><span class="kw">:</span><span class="at"> Carolyn</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">AGE</span><span class="kw">:</span><span class="at"> young adult</span><span class="co">  # Optional: age category or life stage</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">DESCRIPTION</span><span class="kw">:</span><span class="at"> Tall half-orc with gray skin and fierce amber eyes</span><span class="co">  # optional</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">CLASS</span><span class="kw">:</span><span class="at"> Barbarian</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">LEVEL</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">SPECIALTY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span><span class="co">  # optional subclass, domain, archetype, etc.</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">RACE</span><span class="kw">:</span><span class="at"> Half-Orc</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">BACKGROUND</span><span class="kw">:</span><span class="at"> Hermit</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ALIGNMENT</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">EXPERIENCE POINTS</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">MOTIVATION</span><span class="kw">:</span><span class="at"> Get in touch with her orcish side</span><span class="co">  # optional</span></span></code></pre></div>
 <p>Notes:</p>
 <ul>
 <li><code>SPECIALTY</code> is optional—use it for subclass, domain,
@@ -128,36 +148,67 @@ double quotes. (Quoting strings is otherwise mostly optional.)</li>
 Here I’ve added a note about a new player who does not always remember
 how to roll an attack. The note helps me keep things moving during
 combat.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">GM NOTES</span><span class="kw">:</span><span class="at"> Scimitar attack +5, 1d6+3 slashing.</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">GM NOTES</span><span class="kw">:</span><span class="at"> Scimitar attack +5, 1d6+3 slashing.</span></span></code></pre></div>
 </div>
+
 <h2 id="ability-scores-warm-blue">Ability scores (warm blue)</h2>
 <div class="stats">
+
 <p>Your ability scores appear in the left column with blue background.
 Fill in all six scores with the raw numbers. (The system calculates
 modifiers for ability checks and saving throws.)</p>
-<p><code>yaml zanogh STR: 17 DEX: 14 CON: 14 INT: 8 WIS: 12 CHA: 10</code></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">STR</span><span class="kw">:</span><span class="at"> </span><span class="dv">17</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">DEX</span><span class="kw">:</span><span class="at"> </span><span class="dv">14</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">CON</span><span class="kw">:</span><span class="at"> </span><span class="dv">14</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">INT</span><span class="kw">:</span><span class="at"> </span><span class="dv">8</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">WIS</span><span class="kw">:</span><span class="at"> </span><span class="dv">12</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">CHA</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></span></code></pre></div>
 </div>
+
 <h2 id="proficiencies-yellow">Proficiencies (yellow)</h2>
 <div class="proficiencies">
+
 <p>Proficiencies appear in the yellow column immediately to the right of
 the blue ability scores. The section starts with the proficiency bonus.
 You can include it, or you can let the system calculate it.</p>
-<p><code>yaml zanogh PROFICIENCY BONUS: +2</code></p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PROFICIENCY BONUS</span><span class="kw">:</span><span class="at"> </span><span class="dv">+2</span></span></code></pre></div>
 <p>Writing the proficiencies themselves requires something new: instead
 of a simple number or string, <code>PROFICIENCIES</code> are a list:</p>
-<p><code>yaml zanogh PROFICIENCIES:   - Animal Handling   - Athletics   - Perception   - Intimidation   - Survival   -   - Herbalism Kit   -   - Common   - Orcish   - Dwarvish   - Light Armor   - Medium Armor   - Shield   - Simple Weapons   - Martial Weapons</code></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PROFICIENCIES</span><span class="kw">:</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Animal Handling</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Athletics</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Perception</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Intimidation</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Survival</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Herbalism Kit</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Common</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Orcish</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Dwarvish</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Light Armor</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Medium Armor</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Shield</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Simple Weapons</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Martial Weapons</span></span></code></pre></div>
 <p>The blank list elements provide a useful visual separator. They also
 divide proficiencies into groups; only the first two or three groups are
 shown on the GM’s sheet.</p>
 </div>
+
 <h2 id="senses-and-passive-abilities-white">Senses and passive abilities
 (white)</h2>
 <p>Next to the proficiencies are a couple of white boxes, on a white
 background. These boxes hold information that varies by character class
 and race. For Zanogh the barbarian it is her darkvision and her passive
 Perception.</p>
-<p><code>yaml zanogh SENSES: Darkvision 60 ft. PASSIVE PERCEPTION: 13</code></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SENSES</span><span class="kw">:</span><span class="at"> Darkvision 60 ft.</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PASSIVE PERCEPTION</span><span class="kw">:</span><span class="at"> </span><span class="dv">13</span></span></code></pre></div>
 <p>Notes:</p>
 <ul>
 <li>The space in <code>60 ft.</code> is actually a non-breaking space
@@ -166,13 +217,21 @@ Perception.</p>
 <h2 id="combat-statistics-white-on-gray">Combat statistics (white on
 gray)</h2>
 <div class="hpetc">
+
 <p>To the right of senses and spells, below the green banner at the top
 of the sheet, is the information you will use in combat. It appears in
 white boxes on a gray background.</p>
-<p><code>yaml zanogh MAX HP: 32 INITIATIVE: +2 SPEED: 30 ft ARMOR CLASS: 14 HIT DICE: d12  # should match the class</code></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAX HP</span><span class="kw">:</span><span class="at"> </span><span class="dv">32</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">INITIATIVE</span><span class="kw">:</span><span class="at"> </span><span class="dv">+2</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="fu">SPEED</span><span class="kw">:</span><span class="at"> 30 ft</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ARMOR CLASS</span><span class="kw">:</span><span class="at"> </span><span class="dv">14</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="fu">HIT DICE</span><span class="kw">:</span><span class="at"> d12</span><span class="co">  # should match the class</span></span></code></pre></div>
 </div>
+
 <h2 id="attacks-orange">Attacks (orange)</h2>
 <div class="attacks">
+
 <p>Below the white boxes is an orange section that shows your
 character’s weapon attacks. The attacks are specified using our most
 complex YAML yet:</p>
@@ -186,36 +245,49 @@ table of key-value pairs.</li>
 for weapons that require ammunition. (And if your table doesn’t track
 ammunition, you can leave them out.)</p>
 <h3 id="attack-entries">Attack Entries</h3>
-<p>```yaml zanogh ATTACKS:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ATTACKS</span><span class="kw">:</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">NAME</span><span class="kw">:</span><span class="at"> Greataxe</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ATTACK</span><span class="kw">:</span><span class="at"> </span><span class="dv">+5</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">DAMAGE</span><span class="kw">:</span><span class="at"> 1d12+3</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">TYPE</span><span class="kw">:</span><span class="at"> slashing</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">RANGE</span><span class="kw">:</span><span class="at"> 5 ft.</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">NAME</span><span class="kw">:</span><span class="at"> Hand Axe</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ATTACK</span><span class="kw">:</span><span class="at"> </span><span class="dv">+5</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">DAMAGE</span><span class="kw">:</span><span class="at"> 1d6+3</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">TYPE</span><span class="kw">:</span><span class="at"> slashing</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">RANGE</span><span class="kw">:</span><span class="at"> 5ft, 20/60 ft.</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">AMMO COUNT</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">AMMO TYPE</span><span class="kw">:</span><span class="at"> axes</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">NAME</span><span class="kw">:</span><span class="at"> Light Crossbow</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ATTACK</span><span class="kw">:</span><span class="at"> </span><span class="dv">+4</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">DAMAGE</span><span class="kw">:</span><span class="at"> 1d8+2</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">TYPE</span><span class="kw">:</span><span class="at"> piercing</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">RANGE</span><span class="kw">:</span><span class="at"> 80/320 ft.</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">AMMO TYPE</span><span class="kw">:</span><span class="at"> bolts</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">AMMO COUNT</span><span class="kw">:</span><span class="at"> </span><span class="dv">20</span></span></code></pre></div>
+<p>Notes:</p>
 <ul>
-<li><p>NAME: Greataxe ATTACK: +5 DAMAGE: 1d12+3 TYPE: slashing RANGE: 5
-ft.</p></li>
-<li><p>NAME: Hand Axe ATTACK: +5 DAMAGE: 1d6+3 TYPE: slashing RANGE:
-5ft, 20/60 ft. AMMO COUNT: 2 AMMO TYPE: axes</p></li>
-<li><p>NAME: Light Crossbow ATTACK: +4 DAMAGE: 1d8+2 TYPE: piercing
-RANGE: 80/320 ft. AMMO TYPE: bolts AMMO COUNT: 20</p></li>
+<li>If <code>AMMO COUNT</code> is present, <code>AMMO TYPE</code> must
+also be present.</li>
+<li>If a weapon can be used in melee and also thrown, <code>RANGE</code>
+should include multiple ranges.</li>
 </ul>
-<pre><code>
-Notes:
+</div>
 
-  - If `AMMO COUNT` is present, `AMMO TYPE` must also be present.
-  - If a weapon can be used in melee and also thrown, `RANGE` should include multiple ranges.
+<h2 id="magic-pale-magenta">Magic (pale magenta)</h2>
+<div class="magic">
 
-&lt;/div&gt;
-
-## Magic (pale magenta)
-
-&lt;div class=&quot;magic&quot;&gt;
-
-If your character is a spellcaster, you will list spells in
-a `MAGIC` section.
-On the character sheet, this section appears right below the attacks.
-
-Although the system will check, it&#39;s a good idea to specify your
-spell DC explicitly.
-
-```yaml miriel
-SPELL DC: 13</code></pre>
+<p>If your character is a spellcaster, you will list spells in a
+<code>MAGIC</code> section. On the character sheet, this section appears
+right below the attacks.</p>
+<p>Although the system will check, it’s a good idea to specify your
+spell DC explicitly.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SPELL DC</span><span class="kw">:</span><span class="at"> </span><span class="dv">13</span></span></code></pre></div>
 <p>Just like attacks, spells are specified by a list of tables. Each
 spell has a <code>name</code> and a <code>description</code>.</p>
 <p>Spells are segregated by level, and each level is headed by a table
@@ -228,52 +300,74 @@ may have other properties, including <code>duration</code>,
 others. The full list, with explanations, can be found in the <a
 href="YAML.html#magic"><code>MAGIC</code> section</a> of the <a
 href="YAML.html#magic">alphabetical reference</a>.</p>
-<p>```yaml miriel MAGIC:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC</span><span class="kw">:</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">level</span><span class="kw">:</span><span class="at"> </span><span class="dv">0</span><span class="co">  # Cantrips</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Sacred Flame</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Target one creature; DEX save or 1d8 radiant damage.</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">save</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">  # target must make a saving throw</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Spare the Dying</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> One unconscious creature you touch is stabilized.</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">level</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">slots</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Bane</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">concentration</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">  # requires concentration</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">save</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">           # target must make a saving throw</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a><span class="fu">    description</span><span class="kw">: </span><span class="ch">&gt;-</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        Up to three targets within 30 ft gain \textminus 1d4 to attacks and</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        saves for 1 minute (CHA saving throw).</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">duration</span><span class="kw">:</span><span class="at"> 1 min</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Cure Wounds</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">  # domain spell; does not count against the limit</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> A touched creature regains 1d8+3 HP, +3 more [Life domain]</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Bless</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">domain</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a><span class="fu">    description</span><span class="kw">: </span><span class="ch">&gt;-</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>       Up to three allies within 30 ft gain +1d4 to</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>       attacks and saves for 1 minute [Life domain].</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">concentration</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">duration</span><span class="kw">:</span><span class="at"> 1 min</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Guiding Bolt</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">attack</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">  # requires a spell attack roll</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a><span class="fu">    description</span><span class="kw">: </span><span class="ch">&gt;-</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>       Ranged spell attack \psatk, 120 ft, 4d6 radiant damage;</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>       next attack against the target has advantage.</span></code></pre></div>
+<p>Notes:</p>
 <ul>
-<li><p>level: 0 # Cantrips</p></li>
-<li><p>name: Sacred Flame description: Target one creature; DEX save or
-1d8 radiant damage. save: true # target must make a saving
-throw</p></li>
-<li><p>name: Spare the Dying description: One unconscious creature you
-touch is stabilized.</p></li>
-<li><p>level: 1 slots: 2</p></li>
-<li><p>name: Bane concentration: true # requires concentration save:
-true # target must make a saving throw description: &gt;- Up to three
-targets within 30 ft gain 1d4 to attacks and saves for 1 minute (CHA
-saving throw). duration: 1 min</p></li>
-<li><p>name: Cure Wounds description: A touched creature regains 1d8+3
-HP, +3 more [Life domain]</p></li>
-<li><p>name: Bless description: &gt;- Up to three allies within 30 ft
-gain +1d4 to attacks and saves for 1 minute [Life domain].
-concentration: true duration: 1 min</p></li>
-<li><p>name: Guiding Bolt attack: true # requires a spell attack roll
-description: &gt;- Ranged spell attack , 120 ft, 4d6 radiant damage;
-next attack against the target has advantage.</p></li>
+<li>In the description of Bane, <code>\textminus</code> is supposed to
+produce a good-looking minus sign, instead of the usual hyphen.</li>
+<li>In the description of Guiding Bolt, <code>\psatk</code> stands for
+“plus spell attack modifier,” and it asks the system to calculate the
+modifier.</li>
 </ul>
-<pre><code>
-Notes:
-
-  - In the description of Bane, `\textminus` is supposed to produce a good-looking minus sign, instead of the usual hyphen.
-  - In the description of Guiding Bolt, `\psatk` stands for &quot;plus spell attack modifier,&quot; and it asks the system to calculate the modifier.
-
-Spell lists can take up a lot of room.
-At need, you can shrink the font as follows:
-```yaml
-MAGIC FONT: \small         # Render magic section in smaller font
-MAGIC FONT: \footnotesize  # Even smaller
-MAGIC FONT: \scriptsize    # Smaller yet</code></pre>
+<p>Spell lists can take up a lot of room. At need, you can shrink the
+font as follows:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC FONT</span><span class="kw">:</span><span class="at"> \small</span><span class="co">         # Render magic section in smaller font</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC FONT</span><span class="kw">:</span><span class="at"> \footnotesize</span><span class="co">  # Even smaller</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC FONT</span><span class="kw">:</span><span class="at"> \scriptsize</span><span class="co">    # Smaller yet</span></span></code></pre></div>
 <p>If spells won’t fit even with a small font, move magic to its own
 page:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">    # Magic section on separate page</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">    # Magic section on separate page</span></span></code></pre></div>
 <p>A sorcerer will have not only spells but also sorcery points:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SORCERY POINTS</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">SORCERY POINTS</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span></code></pre></div>
 <p>Sorcery points are shown in the white section along with senses and
 passive abilities.</p>
 </div>
+
 <h2 id="features-warm-pink">Features (warm pink)</h2>
 <div class="features">
+
 <p>Class features, racial traits, and special abilities are found in the
 right-hand column below <code>ATTACKS</code> (or <code>MAGIC</code>,
 if present). The <code>FEATURES</code> section is structured like a
@@ -281,74 +375,124 @@ simplified version of the <code>MAGIC</code> section: there are no
 levels or slots, and there are few properties. Each feature has a
 <code>name</code> and a <code>description</code>, and maybe a property
 like <code>bonus</code> or <code>duration</code>.</p>
-<p>```yaml zanogh FEATURES: - name: Rage bonus: true duration: 1 min
-description: &gt;- Start/stop as a bonus action. Lasts 1 minute or until
-you are unconscious or fail to attack or take damage for 1 turn. Can’t
-concentrate. While raging: • Advantage on Str checks &amp; saves. •
-Melee Str attacks deal +2 damage. • You take half damage from
-bludgeoning, piercing, and slashing damage. • At 3rd level, 3 times per
-long rest.</p>
-<ul>
-<li><p>name: Unarmored Defense description: If you wear no armor, your
-AC is 10 + Dex + Con.</p></li>
-<li><p>name: Savage Attacks description: &gt;- When you score a critical
-hit with a melee attack, add one extra weapon damage die to the
-total.</p></li>
-</ul>
-<pre><code>
-&lt;/div&gt;
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">FEATURES</span><span class="kw">:</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Rage</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">bonus</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">duration</span><span class="kw">:</span><span class="at"> 1 min</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="fu">    description</span><span class="kw">: </span><span class="ch">&gt;-</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>      Start/stop as a bonus action. Lasts 1 minute or until you are</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>      unconscious or fail to attack or take damage for 1 turn. Can&#39;t</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>      concentrate. While raging: • Advantage on Str checks &amp; saves. • Melee</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>      Str attacks deal +2 damage. • You take half damage from bludgeoning,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>      piercing, and slashing damage. • At 3rd level, 3 times per long rest.</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Unarmored Defense</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> If you wear no armor, your AC is 10 + Dex + Con.</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Savage Attacks</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="fu">    description</span><span class="kw">: </span><span class="ch">&gt;-</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>       When you score a critical hit with a melee attack,</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>       add one extra weapon damage die to the total.</span></code></pre></div>
+</div>
 
-## Equipment (light green)
+<h2 id="equipment-light-green">Equipment (light green)</h2>
+<div class="equipment">
 
-&lt;div class=&quot;equipment&quot;&gt;
-
-The equipment section appears at the bottom of the character sheet.
-It includes the character&#39;s armor, weapons, and gear.
-These things are listed under `EQUIPMENT`.
-
-### Equipment List
-```yaml zanogh
-EQUIPMENT:
-  - Scale Mail Armor
-  - Shield (+2 AC)
-  - Backpack
-  - Bedroll
-  - Mess Kit
-  - Tinderbox
-  - Torches (10)
-  - Rations (10)
-  - Waterskin</code></pre>
+<p>The equipment section appears at the bottom of the character sheet.
+It includes the character’s armor, weapons, and gear. These things are
+listed under <code>EQUIPMENT</code>.</p>
+<h3 id="equipment-list">Equipment List</h3>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">EQUIPMENT</span><span class="kw">:</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Scale Mail Armor</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Shield (+2 AC)</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Backpack</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Bedroll</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Mess Kit</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Tinderbox</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Torches (10)</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Rations (10)</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Waterskin</span></span></code></pre></div>
 <p>The equipment section also includes the contents of the character’s
 purse.</p>
-<p><code>yaml zanogh CP:     # Copper pieces SP:     # Silver pieces GP: 10  # Gold pieces PP:     # Platinum pieces</code></p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">CP</span><span class="kw">:</span><span class="co">     # Copper pieces</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">SP</span><span class="kw">:</span><span class="co">     # Silver pieces</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">GP</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span><span class="co">  # Gold pieces</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">PP</span><span class="kw">:</span><span class="co">     # Platinum pieces</span></span></code></pre></div>
 </div>
+
 <h2 id="complete-example-basic-fighter">Complete Example: Basic
 Fighter</h2>
 <p>Here’s a small example for a 1st-level Fighter; the player has yet to
 choose some features and proficiencies:</p>
-<p>```yaml fighter CHARACTER NAME: PLAYER NAME: CLASS: Fighter LEVEL: 1
-RACE: Human BACKGROUND: Soldier ALIGNMENT: EXPERIENCE POINTS:</p>
-<p>STR: 16 DEX: 13 CON: 14 INT: 10 WIS: 12 CHA: 8</p>
-<p>PROFICIENCY BONUS: +2 MAX HP: 12 CURRENT HIT POINTS: HIT DICE: d10
-INITIATIVE: +1 SPEED: 30 ARMOR CLASS: 16 PASSIVE PERCEPTION: 11</p>
-<p>PROFICIENCIES: - Athletics - Intimidation - - Common - All Armor -
-Shield - Simple Weapons - Martial Weapons</p>
-<p>ATTACKS: - NAME: Longsword ATTACK: +5 DAMAGE: 1d8+3 TYPE: slashing
-RANGE: 5 ft.</p>
-<p>FEATURES: - name: Fighting Style description: Choose a fighting style
-that grants combat benefits.</p>
-<ul>
-<li>name: Second Wind description: Regain 1d10+1 hit points as a bonus
-action. Once per rest.</li>
-</ul>
-<p>EQUIPMENT: - Chain Mail - Shield - Longsword - Backpack - Bedroll -
-Rations (10)</p>
-<p>CP: SP: GP: PP:</p>
-<pre><code>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">CHARACTER NAME</span><span class="kw">:</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">PLAYER NAME</span><span class="kw">:</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">CLASS</span><span class="kw">:</span><span class="at"> Fighter</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">LEVEL</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="fu">RACE</span><span class="kw">:</span><span class="at"> Human</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="fu">BACKGROUND</span><span class="kw">:</span><span class="at"> Soldier</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="fu">ALIGNMENT</span><span class="kw">:</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="fu">EXPERIENCE POINTS</span><span class="kw">:</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu">STR</span><span class="kw">:</span><span class="at"> </span><span class="dv">16</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="fu">DEX</span><span class="kw">:</span><span class="at"> </span><span class="dv">13</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="fu">CON</span><span class="kw">:</span><span class="at"> </span><span class="dv">14</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="fu">INT</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a><span class="fu">WIS</span><span class="kw">:</span><span class="at"> </span><span class="dv">12</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="fu">CHA</span><span class="kw">:</span><span class="at"> </span><span class="dv">8</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="fu">PROFICIENCY BONUS</span><span class="kw">:</span><span class="at"> </span><span class="dv">+2</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="fu">MAX HP</span><span class="kw">:</span><span class="at"> </span><span class="dv">12</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a><span class="fu">CURRENT HIT POINTS</span><span class="kw">:</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="fu">HIT DICE</span><span class="kw">:</span><span class="at"> d10</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a><span class="fu">INITIATIVE</span><span class="kw">:</span><span class="at"> </span><span class="dv">+1</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a><span class="fu">SPEED</span><span class="kw">:</span><span class="at"> </span><span class="dv">30</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a><span class="fu">ARMOR CLASS</span><span class="kw">:</span><span class="at"> </span><span class="dv">16</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a><span class="fu">PASSIVE PERCEPTION</span><span class="kw">:</span><span class="at"> </span><span class="dv">11</span></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a><span class="fu">PROFICIENCIES</span><span class="kw">:</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Athletics</span></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Intimidation</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Common</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> All Armor</span></span>
+<span id="cb18-32"><a href="#cb18-32" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Shield</span></span>
+<span id="cb18-33"><a href="#cb18-33" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Simple Weapons</span></span>
+<span id="cb18-34"><a href="#cb18-34" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Martial Weapons</span></span>
+<span id="cb18-35"><a href="#cb18-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-36"><a href="#cb18-36" aria-hidden="true" tabindex="-1"></a><span class="fu">ATTACKS</span><span class="kw">:</span></span>
+<span id="cb18-37"><a href="#cb18-37" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">NAME</span><span class="kw">:</span><span class="at"> Longsword</span></span>
+<span id="cb18-38"><a href="#cb18-38" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">ATTACK</span><span class="kw">:</span><span class="at"> </span><span class="dv">+5</span></span>
+<span id="cb18-39"><a href="#cb18-39" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">DAMAGE</span><span class="kw">:</span><span class="at"> 1d8+3</span></span>
+<span id="cb18-40"><a href="#cb18-40" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">TYPE</span><span class="kw">:</span><span class="at"> slashing</span></span>
+<span id="cb18-41"><a href="#cb18-41" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">RANGE</span><span class="kw">:</span><span class="at"> 5 ft.</span></span>
+<span id="cb18-42"><a href="#cb18-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-43"><a href="#cb18-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-44"><a href="#cb18-44" aria-hidden="true" tabindex="-1"></a><span class="fu">FEATURES</span><span class="kw">:</span></span>
+<span id="cb18-45"><a href="#cb18-45" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Fighting Style</span></span>
+<span id="cb18-46"><a href="#cb18-46" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Choose a fighting style that grants combat benefits.</span></span>
+<span id="cb18-47"><a href="#cb18-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-48"><a href="#cb18-48" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Second Wind</span></span>
+<span id="cb18-49"><a href="#cb18-49" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> Regain 1d10+1 hit points as a bonus action. Once per rest.</span></span>
+<span id="cb18-50"><a href="#cb18-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-51"><a href="#cb18-51" aria-hidden="true" tabindex="-1"></a><span class="fu">EQUIPMENT</span><span class="kw">:</span></span>
+<span id="cb18-52"><a href="#cb18-52" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Chain Mail</span></span>
+<span id="cb18-53"><a href="#cb18-53" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Shield</span></span>
+<span id="cb18-54"><a href="#cb18-54" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Longsword</span></span>
+<span id="cb18-55"><a href="#cb18-55" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Backpack</span></span>
+<span id="cb18-56"><a href="#cb18-56" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Bedroll</span></span>
+<span id="cb18-57"><a href="#cb18-57" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> Rations (10)</span></span>
+<span id="cb18-58"><a href="#cb18-58" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-59"><a href="#cb18-59" aria-hidden="true" tabindex="-1"></a><span class="fu">CP</span><span class="kw">:</span></span>
+<span id="cb18-60"><a href="#cb18-60" aria-hidden="true" tabindex="-1"></a><span class="fu">SP</span><span class="kw">:</span></span>
+<span id="cb18-61"><a href="#cb18-61" aria-hidden="true" tabindex="-1"></a><span class="fu">GP</span><span class="kw">:</span></span>
+<span id="cb18-62"><a href="#cb18-62" aria-hidden="true" tabindex="-1"></a><span class="fu">PP</span><span class="kw">:</span></span></code></pre></div>
+</article>
 
-&lt;/article&gt;
-
-&lt;!--
+<!--
 ```yaml miriel
 CHARACTER NAME: Miriel
 PLAYER NAME: Michelle
@@ -363,11 +507,11 @@ CON: 14
 INT: 11
 WIS: 16
 CHA: 13
-PROFICIENCY BONUS: &#39;2&#39;
+PROFICIENCY BONUS: '2'
 MAX HP: 29
 HIT DICE: d8
-INITIATIVE: &#39;+2&#39;
-SPEED: &#39;30&#39;
+INITIATIVE: '+2'
+SPEED: '30'
 ARMOR CLASS: 18
 PASSIVE PERCEPTION: 13
 PROFICIENCIES:
@@ -386,26 +530,26 @@ PROFICIENCIES:
   - Simple Weapons
 ATTACKS:
   - NAME: Frost brand scimitar
-    ATTACK: &#39;+2&#39;
+    ATTACK: '+2'
     DAMAGE: 1d6+2/1d6
     TYPE: slashing/cold
     RANGE: 5 ft.
   - NAME: Light Crossbow
-    ATTACK: &#39;+4&#39;
+    ATTACK: '+4'
     DAMAGE: 1d8+2
     TYPE: piercing
     RANGE: 80/320 ft.
     AMMO TYPE: bolts
 FEATURES:
   - name: Disciple of Life
-    description: Healing spells restore an additional 2 HP + spell&#39;s level.
+    description: Healing spells restore an additional 2 HP + spell's level.
   - name: Channel Divinity
-    description: &gt;-
+    description: >-
        Turn Undead; Preserve Life (HP = 5\(\times\)level).
        1 per rest until level 6.
 
 EQUIPMENT:
-  - Cleric&#39;s Vestments
+  - Cleric's Vestments
   - Holy Symbol
   - Scale Mail Armor
   - Shield (+2 AC)
@@ -416,7 +560,8 @@ EQUIPMENT:
   - Censer
   - Tinderbox
   - Rations (10)
-  - Waterskin</code></pre>
-<p>–&gt;</p>
+  - Waterskin
+```
+-->
 </body>
 </html>

@@ -3,6 +3,10 @@ title: 'Quick-Start Guide to YAML Character Sheets'
 ---
 
 <!--
+This file is GitHub-flavored Markdown: the Makefile renders it with
+pandoc -f gfm+smart, because its fences carry labels (```yaml zanogh)
+that lib/yaml-examples-from-md reads and pandoc's own Markdown rejects.
+
 Background colors in docs/charsheet.css match the corresponding colors defined in `charsheet.sty` and used in `caster.tex`.
 -->
 

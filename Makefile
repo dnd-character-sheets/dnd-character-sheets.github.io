@@ -99,8 +99,14 @@ site: $(GITDOCS:%=docs/%)
 docs/index.html: yaml/mario.yaml $(KINGYAMLS) $(SILVERKINGYAMLS) lib/insert-pregen-yamls www/character-form.html
 	lib/insert-pregen-yamls -html www/character-form.html -o $@ yaml/mario.yaml $(KINGYAMLS) $(SILVERKINGYAMLS)
 
+MARKDOWN = markdown
+# The Quick-Start Guide labels its fences with the sheet they build
+# (```yaml zanogh), which GitHub-flavored Markdown accepts and pandoc's own
+# Markdown takes for text
+docs/QUICKSTART.html: MARKDOWN = gfm+smart
+
 docs/%.html: %.md
-	pandoc -s -t html -c charsheet.css $< | sed -E 's/(QUICKSTART|README|YAML|INSTALL|DEVELOPERS)\.md/\1.html/g' > $@
+	pandoc -s -f $(MARKDOWN) -t html -c charsheet.css $< | sed -E 's/(QUICKSTART|README|YAML|INSTALL|DEVELOPERS)\.md/\1.html/g' > $@
 
 docs/%.pdf: %.pdf
 	cp $< $@
