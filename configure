@@ -337,7 +337,17 @@ if [[ $install == dir ]]; then
 else
   where=$here/bin
 fi
-on_path "$where" || note "${bold}put $where on \$PATH$plain, so that your shell finds $names"
+
+# wrapped: whether, with -no-install, the charsheet on $PATH is not
+# bin/charsheet but names this checkout, as a wrapper script that runs it
+# would (the checkout's path may start with $HOME or ~ instead)
+wrapped() {
+  local found
+  found=$(command -v charsheet) || return 1
+  [[ $install == no && $(realpath "$found") != "$(realpath "$here/bin/charsheet")" ]] &&
+    grep -qF -e "$here" -e "${here/#$HOME/\$HOME}" -e "${here/#$HOME/\~}" -- "$found"
+}
+on_path "$where" || wrapped || note "${bold}put $where on \$PATH$plain, so that your shell finds $names"
 
 facts=("$names run from $where")
 [[ $with_tests == yes ]] && facts+=("make test-all runs the tests")
