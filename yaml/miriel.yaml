@@ -97,7 +97,7 @@ ATTACKS:
     RANGE: 80/320 ft.
     NOTES: ""
 
-SPELLS KNOWN: 5
+SPELLS KNOWN: 6
 DOMAIN SPELLS: 2
 MAGIC FONT: \small
 MAGIC:
@@ -114,17 +114,22 @@ MAGIC:
     description: One unconscious creature you touch is stabilized.
   - level: 1
     slots: 4
-  - name: Bane [C]
+  - name: Bane
+    concentration: true
     description: Up to three targets within 30 ft gain -1d4 to attacks and saves for 1 minute (CHA saving throw).
-  - name: Bless [C]  # life domain
+  - name: Bless
+    domain: true  # life domain
+    concentration: true
     description: Up to three allies within 30 ft gain +1d4 to attacks and saves for 1 minute [Life domain].
-  - name: Cure Wounds # life domain
+  - name: Cure Wounds
+    domain: true  # life domain
     description: A touched creature regains 1d8+3 HP, +3 more (DoL). # Life domain
   - name: Guiding Bolt
     description: Ranged spell attack (+5), 120 ft, 4d6 radiant damage; next attack against the target has advantage.
   - name: Inflict Wounds
     description: Spell attack on creature you can reach, 3d10 necrotic damage.
   - name: Healing Word \rlap{[B]}
+    bonus: true
     description: A visible creature within 60 ft regains 1d4+3 HP, +3 more.
 #  - name: Sanctuary [B]
 #    description: A creature within 30 ft is warded for 1 minute. DC 13 WIS save or choose a new target or lose the attack/spell.
@@ -136,11 +141,14 @@ MAGIC:
     slots: 2
   - name: Aid
     description: For 3 hours, up to 3 creatures gain 5 max and current HP.
-  - name: Lesser Restoration # domain spell
+  - name: Lesser Restoration
+    domain: true  # domain spell
     description: End one disease or condition on one creature you touch.
   - name: Prayer of Healing
     description: Up to 6 creatures you can see regain 2d8+3 HP, +4 more (DoL). 10 min to cast.
-  - name: Spiritual Weapon [B]
+  - name: Spiritual Weapon
+    bonus: true
+    domain: true
     description: For one minute, a spectral weapon can attack for 1d8+3 force damage.
 
 FEATURES:
