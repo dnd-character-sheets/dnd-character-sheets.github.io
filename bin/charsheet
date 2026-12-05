@@ -97,6 +97,11 @@ local options = { -- specialized for different scripts
 }
 options.gmspells = options.gmsheet
 options['charsheet-fontable-keys'] = options['charsheet-validation-keys']
+options['charsheet-keys-with-props'] = options['charsheet-validation-keys']
+
+local scripts = { } -- eventual functions to be called
+
+
 
 if not options[basename] then
   local basenames = { }
@@ -147,6 +152,7 @@ local default_layouts = {
   gmspells = 'gmspells',
   ['charsheet-validation-keys'] = no_layout_needed,
   ['charsheet-fontable-keys'] = no_layout_needed,
+  ['charsheet-keys-with-props'] = no_layout_needed,
 }
 
 local default_layout =
@@ -1794,21 +1800,58 @@ function write_output(output)
 end
 
 
--------------------- invoke logic determined by arg[0] -----------
+function scripts.charsheet(arg)
+  -- character sheet
+  local sheet, font = sheet_of_file(arg[1])
+  local layout = fields.layout or sheet.LAYOUT or default_layout
+  local latex = sanitize_control_sequences(escape_tex(render_sheet(sheet)))
+  write_output(wrap_latex(latex, layout, font))
+end
 
-local scripts = { }
+-------------------- various key enumeration ----------------------------
 
----- the top-level keys that validation accepts, for comparison with
----- YAML.md and charsheet.sty (testing/compare-dnd-keys), and those that
----- may have a FONT key
+-- Tree of *table* keys found in `sheet_validation`, where
+--    type tree = { name : string, nested : tree } list
+-- If `name` designates a scalar, then `nested` is empty.
+-- But if it designates a table, then `nested` contains information
+-- about each of its keys.
+
+local function nested_yaml_keys()
+  -- semantics type A = tree, type K = { name : string, nested : tree }
+  local no_keys = { }
+  local methods = setmetatable({}, default_validator_meta(function() return no_keys end))
+  function methods:key(name, _, keys)
+    return { name = name, nested = keys or no_keys }
+  end
+  function methods:table(keys)
+    local named = { }
+    for _, key in ipairs(keys) do
+      if key.name then table.insert(named, key) end  -- not a wildcard key (*)
+    end
+    return named
+  end
+  function methods:list(keys) return keys end
+  function methods:named(_, keys) return keys end
+  function methods:validate(_, keys) return keys end
+  function methods:alts(alts)
+    local keys = { }
+    for _, alt in ipairs(alts) do
+      for _, key in ipairs(alt) do table.insert(keys, key) end
+    end
+    return keys
+  end
+  return validate.parse(methods, sheet_validation)
+end
 
 scripts['charsheet-validation-keys'] = function()
+  -- top-level keys to compare with YAML.md and charsheet.sty
   for _, field in ipairs(sheet_fields) do
     io.stdout:write(field.name, '\n')
   end
 end
 
 scripts['charsheet-fontable-keys'] = function()
+  -- top-level keys that are fontable
   for _, field in ipairs(sheet_fields) do
     if field.props.fontable then
       io.stdout:write(field.name, '\n')
@@ -1816,16 +1859,20 @@ scripts['charsheet-fontable-keys'] = function()
   end
 end
 
----- character sheet
-
-function scripts.charsheet(arg)
-  local sheet, font = sheet_of_file(arg[1])
-  local layout = fields.layout or sheet.LAYOUT or default_layout
-  local latex = sanitize_control_sequences(escape_tex(render_sheet(sheet)))
-  write_output(wrap_latex(latex, layout, font))
+scripts['charsheet-keys-with-props'] = function()
+  -- (top-level, nested) key pairs, e.g. MAGIC<tab>description
+  for _, field in ipairs(nested_yaml_keys()) do
+    local names = { }
+    for _, key in ipairs(field.nested) do
+      names[key.name] = true
+    end
+    for _, name in ipairs(sorted_keys(names)) do
+      io.stdout:write(field.name, '\t', name, '\n')
+    end
+  end
 end
 
----- GM's summary sheet
+-------------------------- GM's summary sheet  ---------------------------
 
 local function plus_newline(s)
   return s .. '\n'
@@ -2054,9 +2101,7 @@ function scripts.gmsheet(arg)
   write_output(wrap_latex(table.concat(latexes, '\n'), layout, font))
 end
 
---- list of spells/features for GM reference
-
-
+----------------- list of spells/features for GM reference --------------------
 
 local function gm_macro_defs(spell)
   local defs = { }
