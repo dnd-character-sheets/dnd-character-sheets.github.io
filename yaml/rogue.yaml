@@ -86,5 +86,6 @@ FEATURES:
   - name: Expertise
     description: Add double your proficiency bonus to Stealth and Perception checks.
   - name: Sneak Attack 1/turn
+    attack: true
     description: If you attack with advantage or have an ally adjacent to your target, deal +1d6 damage with an attack.
 

@@ -84,6 +84,7 @@ MAGIC:
     description: Creatures in a 15-foot cone take 3d6 fire damage, or half as much if they make a Dexterity save (DC 13).
     save: Dex
   - name: Detect Magic
+    concentration: true
     description: You sense the presence of magic objects within 30 ft.; visible magic objects appear to glow.
     ritual: true
   - name: Identify

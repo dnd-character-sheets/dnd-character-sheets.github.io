@@ -15,7 +15,13 @@ PROFICIENCIES:
 # Domain spells (1st level only)
 MAGIC:
   - acquired at level: 1
-  - name: "Divine Favor [B,D]"
+  - name: "Divine Favor"
+    bonus: true
+    domain: true
+    concentration: true
     description: "For 1 minute, weapons deal extra 1d4 radiant."
-  - name: "Shield of Faith [D,B,C]" 
+  - name: "Shield of Faith"
+    domain: true
+    bonus: true
+    concentration: true
     description: "A creature within 60ft gains +2 AC for up to 10 min."

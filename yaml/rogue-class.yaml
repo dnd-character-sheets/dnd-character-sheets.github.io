@@ -42,6 +42,7 @@ FEATURES:
   - name: "Expertise"
     description: "Double proficiency bonus for two skills or one skill plus thieves' tools."
   - name: "Sneak Attack"
+    attack: true
     description: "1d6 damage to target with finesse or ranged weapon.  Must have Advantage, or straight roll plus target is threatened.  Once per turn."
   - name: "Thieves' Cant"
     description: "Hide messages in normal conversation (4x slowdown).  Plus secret signs and symbols."

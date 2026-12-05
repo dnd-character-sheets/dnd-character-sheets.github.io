@@ -78,6 +78,7 @@ ATTACKS:
 FEATURES:
   - name: Great Weapon Fighting
     description: When you roll a 1 or 2 on a damage die with your greatsword, reroll it and use the new result.
-  - name: Second Wind [B] 1/rest
+  - name: Second Wind 1/rest
+    bonus: true
     description: Recover 1d10+1 hit points.
 

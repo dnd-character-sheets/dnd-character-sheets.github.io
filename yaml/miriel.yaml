@@ -109,12 +109,14 @@ MAGIC:
 #  - name: Mending
 #    description: Repair a non-magical object you can touch.
   - name: Sacred Flame
+    save: true
     description: Target one creature; DEX save or 1d8 radiant damage.
   - name: Spare the Dying
     description: One unconscious creature you touch is stabilized.
   - level: 1
     slots: 4
   - name: Bane
+    save: true
     concentration: true
     description: Up to three targets within 30 ft gain -1d4 to attacks and saves for 1 minute (CHA saving throw).
   - name: Bless
@@ -125,8 +127,10 @@ MAGIC:
     domain: true  # life domain
     description: A touched creature regains 1d8+3 HP, +3 more (DoL). # Life domain
   - name: Guiding Bolt
+    attack: true
     description: Ranged spell attack (+5), 120 ft, 4d6 radiant damage; next attack against the target has advantage.
   - name: Inflict Wounds
+    attack: true
     description: Spell attack on creature you can reach, 3d10 necrotic damage.
   - name: Healing Word \rlap{[B]}
     bonus: true
@@ -147,6 +151,7 @@ MAGIC:
   - name: Prayer of Healing
     description: Up to 6 creatures you can see regain 2d8+3 HP, +4 more (DoL). 10 min to cast.
   - name: Spiritual Weapon
+    attack: true
     bonus: true
     domain: true
     description: For one minute, a spectral weapon can attack for 1d8+3 force damage.

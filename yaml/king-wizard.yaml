@@ -105,7 +105,8 @@ MAGIC:
 #    description: Melee spell attack +5; 1d8 lightning, advantage on metal armor; target can’t take reactions until its next turn.
   - level: 1
     slots: 2                                  # 1st LEVEL
-  - name: Detect Magic [R]
+  - name: Detect Magic
+    concentration: true
     description: Sense magic within 30 ft for 10 min; ritual.
     ritual: true
     duration: 10 min

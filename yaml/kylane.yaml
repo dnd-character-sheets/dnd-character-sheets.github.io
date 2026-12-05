@@ -86,24 +86,31 @@ ATTACKS:
 MAGIC:
   - level: 0                               # CANTRIPS
   - name: Fire Bolt
+    attack: true
     description: Ranged spell attack +5, 120 ft; 1d10 fire damage.
   - name: Ray of Frost
+    attack: true
     description: Ranged spell attack +5, 60 ft; 1d8 cold damage and target’s speed −10 ft. until your next turn.
   - name: Shocking Grasp
+    attack: true
     description: Melee spell attack +5, 1d8 lightning; advantage on creatures wearing metal armor; target can’t take reactions until its next turn.
   - name: Light
     description: Touched object shines like a torch for 1 hour.
   - level: 1
     slots: 4
   - name: Burning Hands
+    save: true
     description: 15-ft. cone; each creature Dex DC 13 for 3d6 fire (half on success).
   - name: Magic Missile
+    enemy: true
     description: Create three darts that each deal 1d4+1 force damage to a target you choose; darts never miss.
   - name: Shield
+    reaction: true
     description: As a reaction, gain +5 to AC and suffer no damage from \emph{magic missile}.
   - level: 2
     slots: 2
-  - name: Misty Step [B]
+  - name: Misty Step
+    bonus: true
     description: Teleport 30 ft to an unoccupied space you can see.
 
 FEATURES:

@@ -93,11 +93,13 @@ MAGIC:
   - name: Cure Wounds
     description: A creature you touch regains 1d8+3 hit points.
   - name: Divine Favor
+    domain: true
     bonus: true
     concentration: true
     description: Your weapon deals +1d4 radiant damage for up to 1 minute.
     duration: 1 min
   - name: Shield of Faith
+    domain: true
     bonus: true
     concentration: true
     description: A creature within 60 feet gains +2 AC for up to 10 minutes.
@@ -105,6 +107,7 @@ MAGIC:
 
 FEATURES:
   - name: War Priest 3/day
+    attack: true
     bonus: true
     description: As a bonus action, make an extra attack when you attack.
 

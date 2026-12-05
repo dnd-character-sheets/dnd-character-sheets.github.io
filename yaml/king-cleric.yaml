@@ -97,10 +97,12 @@ MAGIC:
   - level : 1
     slots : 2                             # 1st LEVEL
   - name: Bless
+    domain: true
     description: Up to three allies within 30 ft gain +1d4 to attacks and saves for 1 minute while you maintain concentration.
     duration: 1 min
     concentration: true
   - name: Cure Wounds
+    domain: true
     description: A touched creature regains 1d8+3 HP.
   - name: Guiding Bolt
     description: Ranged spell attack (+5), 120 ft, 4d6 radiant damage; next attack against the target has advantage; consumes a spell slot.
@@ -109,6 +111,7 @@ MAGIC:
     description: Bonus action; a creature within 60 ft regains 1d4+3 HP.
     bonus: true
   - name: Sanctuary
+    bonus: true
     description: >-
       Bonus action; a creature within 30 ft is warded for 1
       minute. Attackers must pass a \spelldc\ \textsc{wis} save or choose a new

@@ -106,6 +106,7 @@ MAGIC:
   - name: Druidcraft
     description: Whisper to nature to create sensory effects or predict the weather.
   - name: Resistance
+    concentration: true
     description: Target gains +1d4 on one saving throw within 1 minute.
 
   - level: 1
@@ -113,8 +114,12 @@ MAGIC:
   - name: Cure Wounds
     description: A creature you touch regains 1d8+3 hit points.
   - name: Detect Magic
+    concentration: true
+    ritual: true
     description: Sense magic within 30 feet for up to 10 minutes.
-  - name: Entangle [C]
+  - name: Entangle
+    concentration: true
+    save: true
     description: Plants fill a 20-foot square, restraining creatures in the area.
   - name: Longstrider
     description: One creature’s speed increases by 10 ft. for 1 hour.
