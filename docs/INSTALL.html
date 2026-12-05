@@ -101,58 +101,76 @@ Master to use at the table.</p>
 <h2 id="dependencies">Dependencies</h2>
 <p>The character-sheet software requires the following dependencies:</p>
 <ul>
-<li><p>Lua version 5.1 or 5.2.</p></li>
-<li><p><code>luarocks</code>, to install <code>lyaml</code></p></li>
-<li><p>The <code>lyaml</code> Lua binding for YAML parsing</p></li>
 <li><p>The TeX Live distribution from 2025. Later distributions may
 work, but new TeX Live distributions often introduce
 incompatibilities.</p>
-<p>A full or nearly-full TeXLive install covers the packages the
+<p>A full or nearly-full TeX Live install covers the packages the
 templates need.</p></li>
 <li><p>TeX Gyre fonts</p></li>
+<li><p>Lua version 5.1 or 5.2.</p></li>
+<li><p>The <code>lyaml</code> Lua binding for YAML parsing</p></li>
+<li><p>Possibly <code>luarocks</code>, to install <code>lyaml</code>,
+plus a C compiler</p></li>
 </ul>
-<p>Lua, <code>luarocks</code>, and TeXLive should all be easy to install
-with your distribution’s package manager. On Debian/Ubuntu, the
-following should suffice:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install lua5.1 luarocks <span class="dt">\</span></span>
+<p>TeX Live and Lua should both be easy to install with your
+distribution’s package manager. On Debian/Ubuntu, the following should
+suffice:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install <span class="dt">\</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    texlive-latex-base texlive-latex-recommended <span class="dt">\</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    texlive-latex-extra texlive-base texlive-pictures <span class="dt">\</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    texlive-plain-generic texlive-xetex <span class="dt">\</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    fonts-texgyre <span class="dt">\</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    libyaml-dev</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">luarocks</span> <span class="at">--local</span> <span class="at">--lua-version</span><span class="op">=</span>5.1 install lyaml</span></code></pre></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    lua5.1</span></code></pre></div>
+<p>If you’re lucky the <code>lyaml</code> binding can also be installed
+using your package manager:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install lua-yaml</span></code></pre></div>
+<p>If that fails, you’ll need a YAML development library, LuaRocks, and
+a C compiler. Then you’ll need to use LuaRocks to install
+<code>lyaml</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install libyaml-dev luarocks gcc</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> luarocks <span class="at">--lua-version</span><span class="op">=</span>5.1 install lyaml</span></code></pre></div>
 <h2 id="check-out-the-repository">Check out the repository</h2>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/dnd-character-sheets/dnd-character-sheets.github.io.git charsheets</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> charsheets</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/dnd-character-sheets/dnd-character-sheets.github.io.git charsheets</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> charsheets</span></code></pre></div>
 <h2 id="plan-for-commands-and-configure-the-system">Plan for commands
 and configure the system</h2>
-<p>The repo includes a <code>configure</code> script that checks for the
-necessary dependencies. This script demands to be told how you plan to
-make the <code>charsheet</code>, <code>gmsheet</code>, and
+<p>The repository includes a <code>configure</code> script that checks
+for the necessary dependencies. This script demands to be told how you
+plan to make the <code>charsheet</code>, <code>gmsheet</code>, and
 <code>gmspells</code> commands available to be run. You have two
 options:</p>
 <ul>
 <li><p>Put the installation directory’s <code>bin</code> on your
-<code>$PATH</code>, as in</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="bu">pwd</span><span class="va">)</span><span class="st">/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span></code></pre></div>
-<p>To exercise this option, run <code>./configure -no-install</code>,
-and change the <code>$PATH</code> yourself in your shell’s startup
-file.</p></li>
+<code>$PATH</code>. For example, if you checked out the repository into
+local directory <code>~/downloads/charsheets</code>, you would put the
+following line in your <a
+href="https://docs.nersc.gov/environment/shell_startup/">shell’s startup
+file</a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/downloads/charsheets/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span></code></pre></div>
+<p>If you exercise this option, run
+<code>./configure -no-install</code>.</p></li>
 <li><p>Have the <code>configure</code> script create symbolic links in a
 directory that is already on your <code>$PATH</code>, perhaps
 <code>~/bin</code>. To exercise this option, run
-<code>./configure -install-dir ~/bin</code>.</p></li>
+<code>./configure -install-dir ~/bin</code>. You won’t need to change
+your shell’s startup file.</p></li>
 </ul>
-<p>Before installing anything, the <code>configure</code> script checks
-for the dependencies above, including the LaTeX packages actually used
-in the templates. It prints what it’s checking, and if something is
-missing it tells you what to install.</p>
-<h2 id="verify">Verify</h2>
+<p>If you’re not sure which option you want, fun
+<code>./configure</code> with no options and it will suggest
+something.</p>
+<p>When you run the <code>./configure</code> script, it checks for the
+dependencies above, including the LaTeX packages actually used in the
+templates. It prints what it’s checking, and if something is missing it
+tells you what to install.</p>
+<p>Unless you are planning to create a web site of your own or to run
+the test suite, <strong>you do not need to run
+<code>make</code></strong>. Which is good, because <code>make</code> may
+take half an hour or more.</p>
+<h2 id="make-sure-it-works">Make sure it works</h2>
 <p>As a test, run</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">charsheet</span> <span class="at">-o</span> /tmp/mario.pdf yaml/mario.yaml</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">charsheet</span> <span class="at">-q</span> <span class="at">-o</span> /tmp/mario.pdf yaml/mario.yaml</span></code></pre></div>
 <p>This command should produce a one-page PDF at
-<code>/tmp/mario.pdf</code> with no error output. (LaTeX will emit a
-tremendous amount of noise; ignore it.)</p>
+<code>/tmp/mario.pdf</code> with no error output.</p>
 <p>If <code>charsheet</code> complains about a missing Lua module or
 can’t find <code>charsheet.sty</code>, run <code>./configure</code>
 again with the options you chose; it should tell you what is
@@ -162,16 +180,41 @@ missing.</p>
 main script produces pages of summary information. The arguments should
 include YAML files for each of the characters in your party, as in these
 examples:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gmspells</span> <span class="at">-o</span> /tmp/spells.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gmsheet</span> <span class="at">-o</span> /tmp/sheet.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">gmspells</span> <span class="at">-o</span> /tmp/spells.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">gmsheet</span> <span class="at">-o</span> /tmp/sheet.pdf yaml/king-barbarian.yaml yaml/king-cleric.yaml yaml/king-wizard.yaml yaml/king-rogue.yaml</span></code></pre></div>
+<h2 id="if-you-want-to-extend-or-rebuild-the-system">If you want to
+extend or rebuild the system</h2>
+<p>The repository includes a <code>Makefile</code> that can build what’s
+needed to host a web site. It can also rebuild the site after a change
+or extension. But there are many more dependencies: Emscripten 3.1.69,
+gcc, g++, cmake, ImageMagick, gperf, make, Pandoc, perl, python3,
+Node.js, wget, curl, pigz, and rsync. On Debian:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install make pandoc imagemagick rsync emscripten <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>     gcc g++ cmake gperf perl python3 nodejs wget curl pigz</span></code></pre></div>
 <h2 id="if-you-want-to-make-your-own-web-site">If you want to make your
 own web site</h2>
-<p>The web site includes a compiled version of TeX Live, plus all the
-material in the <code>templates</code> directory. If you want to make
-your own, perhaps to include new layouts, you’ll need to run
-<code>./configure</code> with the <code>-in-browser</code> option. The
-script will check for additional dependencies and will get you set up to
-run <code>make in-browser</code>, which builds the site. For details,
-see <code>in-browser/INSTALL.html</code>.</p>
+<p>The web site includes a version of TeX Live compiled for the web
+browser, plus all the material in the <code>templates</code> directory.
+If you want to make your own, perhaps to include new layouts, you’ll
+need to run <code>./configure</code> with the <code>-in-browser</code>
+option. The script will check for additional dependencies and will get
+you set up to run <code>make</code>, which builds the site. <em>The
+build may take half an hour or more.</em> Once the site is built, you
+can try <code>make deploy-local</code> to put it where it can be served
+to the Web. (The default is
+<code>~/public_html/dnd-character-sheets</code>, which can be changed by
+passing <code>-local-deploy-to DIRECTORY</code> to
+<code>./configure</code>.)</p>
+<p>For details, see <code>in-browser/INSTALL.html</code>.</p>
+<h2 id="if-you-want-to-run-the-tests">If you want to run the tests</h2>
+<p>You’ll need more dependencies: GNU Make, GNU parallel, yamllint, ksh,
+Lua 5.2, Poppler (pdfinfo, pdftoppm), ImageMagick, Node.js, and Chrome,
+Chromium or Firefox. You will need to rerun <code>./configure</code>,
+adding the <code>-with-tests</code> option. The <code>configure</code>
+script will then check for missing dependencies. ## If you want to
+extend the system</p>
+<p>If you want to change an existing layout or make a new one, or fix a
+bug, you will find guidelines in file <a
+href="DEVELOPERS.html"><code>DEVELOPERS.html</code></a>.</p>
 </body>
 </html>
