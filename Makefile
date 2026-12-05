@@ -26,10 +26,12 @@ SHELL = /bin/bash
 .SUFFIXES:
 .DEFAULT_GOAL := all
 
+# config.mk has no rule, so that make -B, which remakes even the makefiles
+# it includes, leaves it alone
+ifeq ($(wildcard config.mk),)
+$(error run ./configure first)
+endif
 include config.mk
-config.mk:
-	@echo 'make: run ./configure first' >&2
-	exit 1
 
 # goals other than uninstalling and cleaning up
 building := $(filter-out uninstall clean distclean,$(or $(MAKECMDGOALS),all))
