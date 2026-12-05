@@ -818,26 +818,6 @@ end
   -- used to define partial validators
 
 
--- the top-level fields of sheet_validation, as { name = key, props = p,
--- validator = v }, where p holds the key's properties, such as fontable,
--- and v is 'number' for a number
-local function sheet_fields()
-  local methods = setmetatable({}, default_validator_meta(function(v) return v end))
-  function methods:key(name, props, validator)
-    return { name = name, props = props, validator = validator }
-  end
-  function methods:table(keys)
-    return keys
-  end
-  function methods:validate(_, v)
-    return v
-  end
-  function methods:number(_)
-    return 'number'
-  end
-  return validate.parse(methods, sheet_validation)
-end
-
 local function check_validator_use()
   local validators_used = { }
   local methods = setmetatable({}, default_validator_meta(function() return false end))
@@ -1542,6 +1522,32 @@ local function split_overlong_words_except(t, skip)
   end
 end
 
+
+-- the top-level fields of sheet_validation, as { name = key, props = p,
+-- validator = v }, where p holds the key's properties, such as fontable,
+-- and v is 'number' for a number
+local sheet_fields
+   -- : { name : string, props : prop set, validator : 'number' | function } list
+   -- where type prop = ('optional' | 'insensitive' | 'fontable')
+do
+  local methods = setmetatable({}, default_validator_meta(function(v) return v end))
+  function methods:key(name, props, validator)
+    return { name = name, props = props, validator = validator }
+  end
+  function methods:table(keys)
+    return keys
+  end
+  function methods:validate(_, v)
+    return v
+  end
+  function methods:number(_)
+    return 'number'
+  end
+  sheet_fields = validate.parse(methods, sheet_validation)
+end
+
+
+
 local function preprocess(sheet)
   for _, f in ipairs { 'EQUIPMENT', 'PROFICIENCIES', 'SECONDARY PROFICIENCIES',
                        'AGE', 'DESCRIPTION', 'MOTIVATION', 'SPECIALTY', 'CLASS', 'GM NOTES',
@@ -1564,7 +1570,7 @@ local function preprocess(sheet)
   end
 
   do -- strip known, empty fields
-    for _, field in ipairs(sheet_fields()) do
+    for _, field in ipairs(sheet_fields) do
       if isnull(sheet[field.name])
       or field.validator == 'number' and not tostring(sheet[field.name]):find '%S'
       then
@@ -1797,13 +1803,13 @@ local scripts = { }
 ---- may have a FONT key
 
 scripts['charsheet-validation-keys'] = function()
-  for _, field in ipairs(sheet_fields()) do
+  for _, field in ipairs(sheet_fields) do
     io.stdout:write(field.name, '\n')
   end
 end
 
 scripts['charsheet-fontable-keys'] = function()
-  for _, field in ipairs(sheet_fields()) do
+  for _, field in ipairs(sheet_fields) do
     if field.props.fontable then
       io.stdout:write(field.name, '\n')
     end
