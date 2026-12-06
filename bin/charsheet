@@ -2,9 +2,8 @@
 
 -- Read character-sheet YAML and emit various visualization aids
 
-local tablex = require 'tablex'
-_NOPOSIX = true -- suppress posix load from osx
-local osx = require 'osx'
+-- Note: `require` IS UNSAFE HERE!  (Can't be called until paths are set up.)
+
 
 local stringf = string.format
 
@@ -30,7 +29,14 @@ end
 -- realpath, arg[0] is used as given.  A relative arg[0] gets a leading ./
 -- so that `bin/charsheet` finds ./templates, not bin/templates.
 local function rootname()
-  local ok, real = pcall(osx.capture, stringf('realpath -- %s 2>/dev/null', osx.quote(arg[0])))
+  local function realpath(path)
+    local qpath = path:gsub("'", [['"'"']])
+    local f = assert(io.popen(stringf("realpath -- '%s' 2>/dev/null", qpath)))
+    local s = f:read '*a'
+    f:close()
+    return (s:gsub('%s+$', ''))
+  end
+  local ok, real = pcall(realpath, arg[0])
   local path = (ok and real ~= '' and real or arg[0]):gsub('^([^/.])', './%1')
   local binname = assert(path:match '^(.*)/[^/]*$',
                          arg[0] .. ': not invoked through a bin/ directory')
@@ -42,6 +48,9 @@ local root = rootname()
 -- public repository fills, and then from $LUA_PATH
 package.path = stringf('%s/lib/lua/?.lua;%s/lib/lua/?/init.lua;%s', root, root, package.path)
 
+local tablex = require 'tablex'
+_NOPOSIX = true -- luacheck: ignore 111  -- suppress posix load from osx
+local osx = require 'osx'
 local validate = require 'validate.dsl'
 
 ---- diagnostic output for option processing
