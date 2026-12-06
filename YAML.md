@@ -94,7 +94,7 @@ there is a bug in my code.
 
 ## Keys with calculated values
 
-The following keys are automatically calculated rendering engine.
+The following keys are automatically calculated by the rendering engine.
 Unless you want to override the calculated values, do not include them
 in a YAML file:
 
