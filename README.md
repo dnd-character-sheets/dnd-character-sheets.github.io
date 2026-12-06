@@ -14,7 +14,7 @@ a paper sheet is a pain to update.
 But when the paper sheet is created by the right kind of software,
 the pain goes away.
 
-To relieve all of our pain,
+To relieve our pain,
 I have created a digital character-sheet format that is easy to read and update,
 plus software that
 produces well-designed paper sheets.

@@ -1,4 +1,4 @@
-# Extending or improving the system
+# Extending or improving the character-sheet tools
 
 ## How to add a new layout on the command line
 
