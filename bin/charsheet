@@ -1501,11 +1501,16 @@ end
 
 local sheet_fields
 -- the top-level fields of sheet_validation, as
---    { name : string, props : prop set, number : bool } list,
+--    { name : string, props : prop set, number : booly } list,
 -- and prop is from validate.dsl
 do
+  -- type A = K list    -- from a table
+  --        | bool      -- true from a number, false from others
+  -- type K = { name : string, props : prop set, number : A option } | false
+  --
+  -- (In practice number is true, false, or nil.)
   local methods = setmetatable({}, default_validator_meta(function() return false end))
-  function methods:key(name, props, number) return { name = name, props = props, number = number } end
+  function methods:key(name, ps, n) return { name = name, props = ps, number = n } end
   function methods:table(keys) return keys end
   function methods:validate(_, v) return v end
   function methods:number(_) return true end
