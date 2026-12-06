@@ -103,7 +103,8 @@ involved, but for the character sheets, most quotation marks are
 optional.</p>
 <p>A couple of other notes:</p>
 <ul>
-<li>The only required key is <code>CLASS</code>.</li>
+<li>The only required key is
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>.</li>
 <li>If a top-level key is given with no value at all, it is as if the
 key were not given.</li>
 <li>Write a Boolean as <code>true</code> or <code>false</code>. Unquoted
@@ -162,7 +163,9 @@ space.</li>
 <li><code>\statdc{XXX}</code> calculates a DC from a stat modifier, as
 in <code>\statdc{CON}</code>.</li>
 <li><code>\spelldc</code> calculates a DC using the spellcasting
-modifier for the class, from the <code>SPELL DC</code> field.</li>
+modifier for the class, from the
+<code class="sourceCode yaml"><span class="fu">SPELL DC</span></code>
+field.</li>
 </ul>
 <h1 id="special-yaml-keys">Special YAML keys</h1>
 <h2 id="keys-for-changing-font-size">Keys for changing font size</h2>
@@ -170,13 +173,20 @@ modifier for the class, from the <code>SPELL DC</code> field.</li>
 when rendering the named section in the character sheet. The value
 should be a LaTeX font command, as in these examples:</p>
 <ul>
-<li><code>MAGIC FONT: \small</code></li>
-<li><code>EQUIPMENT FONT: \footnotesize</code></li>
-<li><code>FEATURES FONT: \footnotesize</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAGIC FONT</span><span class="kw">:</span><span class="at"> \small</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">EQUIPMENT FONT</span><span class="kw">:</span><span class="at"> \footnotesize</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">FEATURES FONT</span><span class="kw">:</span><span class="at"> \footnotesize</span></code></li>
 </ul>
 <p>The sections that support <code>FONT</code> keys are
-<code>ATTACKS</code>, <code>FEATURES</code>, <code>MAGIC</code>,
-<code>EQUIPMENT</code>, and <code>PROFICIENCIES</code></p>
+<code class="sourceCode yaml"><span class="fu">ATTACKS</span></code>,
+<code class="sourceCode yaml"><span class="fu">FEATURES</span></code>,
+<code class="sourceCode yaml"><span class="fu">MAGIC</span></code>,
+<code class="sourceCode yaml"><span class="fu">EQUIPMENT</span></code>,
+and
+<code class="sourceCode yaml"><span class="fu">PROFICIENCIES</span></code></p>
 <p>If a font-size specification seems not to be having any effect, there
 is a bug in my code. <a
 href="https://github.com/dnd-character-sheets/dnd-character-sheets.github.io/issues">Open
@@ -186,75 +196,107 @@ a GitHub issue</a>.</p>
 engine. Unless you want to override the calculated values, do not
 include them in a YAML file:</p>
 <ul>
-<li>Saving-throw modifiers <code>STR SAVING</code>,
-<code>DEX SAVING</code>, <code>CON SAVING</code>,
-<code>INT SAVING</code>, <code>WIS SAVING</code>, and
-<code>CHA SAVING</code> are calculated automatically based on the
-<code>CLASS</code>. (The class determines the character’s saving-throw
-proficiencies.)</li>
-<li><code>SPELL ATTACK MODIFIER</code> and
-<code>SPELLCASTING ABILITY MODIFIER</code> are calculated automatically
-for spellcasters.</li>
-<li><code>PROFICIENCY BONUS</code> is calculated automatically based on
-<code>LEVEL</code>.</li>
-<li><code>PASSIVE INSIGHT</code> is calculated based on the rules for
-passive skills.</li>
+<li>Saving-throw modifiers
+<code class="sourceCode yaml"><span class="fu">STR SAVING</span></code>,
+<code class="sourceCode yaml"><span class="fu">DEX SAVING</span></code>,
+<code class="sourceCode yaml"><span class="fu">CON SAVING</span></code>,
+<code class="sourceCode yaml"><span class="fu">INT SAVING</span></code>,
+<code class="sourceCode yaml"><span class="fu">WIS SAVING</span></code>,
+and
+<code class="sourceCode yaml"><span class="fu">CHA SAVING</span></code>
+are calculated automatically based on the
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>. (The
+class determines the character’s saving-throw proficiencies.)</li>
+<li><code class="sourceCode yaml"><span class="fu">SPELL ATTACK MODIFIER</span></code>
+and
+<code class="sourceCode yaml"><span class="fu">SPELLCASTING ABILITY MODIFIER</span></code>
+are calculated automatically for spellcasters.</li>
+<li><code class="sourceCode yaml"><span class="fu">PROFICIENCY BONUS</span></code>
+is calculated automatically based on
+<code class="sourceCode yaml"><span class="fu">LEVEL</span></code>.</li>
+<li><code class="sourceCode yaml"><span class="fu">PASSIVE INSIGHT</span></code>
+is calculated based on the rules for passive skills.</li>
 <li><code>BONUS ACTIONS</code> and <code>REACTIONS</code> are assembled
-automatically from the <code>FEATURES</code> entries marked
-<code>bonus: true</code> or <code>reaction: true</code>; they are not
-settable directly.</li>
+automatically from the
+<code class="sourceCode yaml"><span class="fu">FEATURES</span></code>
+entries marked <code
+class="sourceCode yaml"><span class="fu">bonus</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></code>
+or <code
+class="sourceCode yaml"><span class="fu">reaction</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></code>;
+they are not settable directly.</li>
 </ul>
 <p>Other calculated keys may be included, but when they are absent, the
 rendering engine calculates them:</p>
 <ul>
-<li><code>SPELL DC</code></li>
+<li><code class="sourceCode yaml"><span class="fu">SPELL DC</span></code></li>
 </ul>
 <h1 id="alphabetical-list-of-keys">Alphabetical list of keys</h1>
 <p>Each key is described briefly; most are followed by examples. Unless
 otherwise specified, a key expects to be associated with text.</p>
-<h4 id="alignment"><code>ALIGNMENT</code></h4>
+<h4
+id="alignment"><code class="sourceCode yaml"><span class="fu">ALIGNMENT</span></code></h4>
 <p>A string.</p>
 <ul>
-<li><code>"ALIGNMENT": "Chaotic Good"</code></li>
-<li><code>"ALIGNMENT": ""</code></li>
-<li><code>ALIGNMENT: Lawful Good</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;ALIGNMENT&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Chaotic Good&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;ALIGNMENT&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">ALIGNMENT</span><span class="kw">:</span><span class="at"> Lawful Good</span></code></li>
 </ul>
-<h4 id="age"><code>AGE</code></h4>
+<h4
+id="age"><code class="sourceCode yaml"><span class="fu">AGE</span></code></h4>
 <p>Could be a number or just a string describing a life stage. The age
 is displayed in parentheses after the character’s name.</p>
 <ul>
-<li><code>AGE: "young adult"</code></li>
-<li><code>AGE: "late middle age"</code></li>
-<li><code>AGE: "elderly"</code></li>
-<li><code>AGE: 35 [young]</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">AGE</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;young adult&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">AGE</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;late middle age&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">AGE</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;elderly&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">AGE</span><span class="kw">:</span><span class="at"> 35 [young]</span></code></li>
 </ul>
-<h4 id="armor-class"><code>ARMOR CLASS</code></h4>
+<h4
+id="armor-class"><code class="sourceCode yaml"><span class="fu">ARMOR CLASS</span></code></h4>
 <p>A number, which is displayed prominently in a shield-shaped box.</p>
 <ul>
-<li><code>"ARMOR CLASS": 13</code></li>
-<li><code>"ARMOR CLASS": 18</code></li>
-<li><code>ARMOR CLASS: 14</code> (unquoted form)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;ARMOR CLASS&quot;</span><span class="kw">:</span><span class="at"> </span><span class="dv">13</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;ARMOR CLASS&quot;</span><span class="kw">:</span><span class="at"> </span><span class="dv">18</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">ARMOR CLASS</span><span class="kw">:</span><span class="at"> </span><span class="dv">14</span></code>
+(unquoted form)</li>
 </ul>
-<h4 id="attacks"><code>ATTACKS</code></h4>
+<h4
+id="attacks"><code class="sourceCode yaml"><span class="fu">ATTACKS</span></code></h4>
 <p>A list of attack possibilities, each of which is described by a table
 with these fields:</p>
 <ul>
-<li><code>NAME</code>: Names the weapon or the attack, as in
-<code>Dagger</code></li>
-<li><code>ATTACK</code>: Attack bonus, as in <code>+5</code></li>
-<li><code>DAMAGE</code>: Damage dice or formula, as in
-<code>2d4+2</code></li>
-<li><code>TYPE</code>: Damage type, as in <code>Piercing</code></li>
-<li><code>RANGE</code>: optional string, as in
-<code>80/320 ft</code></li>
-<li><code>AMMO TYPE</code>: Describes ammunition, as in
-<code>bolts</code> or <code>sling bullets</code></li>
-<li><code>AMMO COUNT</code>: An optional number giving the amount of
-ammunition available</li>
-<li><code>NOTES</code>: Optional additional notes</li>
+<li><code class="sourceCode yaml"><span class="fu">NAME</span></code>:
+Names the weapon or the attack, as in <code>Dagger</code></li>
+<li><code class="sourceCode yaml"><span class="fu">ATTACK</span></code>:
+Attack bonus, as in <code>+5</code></li>
+<li><code class="sourceCode yaml"><span class="fu">DAMAGE</span></code>:
+Damage dice or formula, as in <code>2d4+2</code></li>
+<li><code class="sourceCode yaml"><span class="fu">TYPE</span></code>:
+Damage type, as in <code>Piercing</code></li>
+<li><code class="sourceCode yaml"><span class="fu">RANGE</span></code>:
+optional string, as in <code>80/320 ft</code></li>
+<li><code class="sourceCode yaml"><span class="fu">AMMO TYPE</span></code>:
+Describes ammunition, as in <code>bolts</code> or
+<code>sling bullets</code></li>
+<li><code class="sourceCode yaml"><span class="fu">AMMO COUNT</span></code>:
+An optional number giving the amount of ammunition available</li>
+<li><code class="sourceCode yaml"><span class="fu">NOTES</span></code>:
+Optional additional notes</li>
 </ul>
-<p>If <code>AMMO COUNT</code> is given, <code>AMMO TYPE</code> must also
-be given.</p>
+<p>If <code class="sourceCode yaml"><span class="fu">AMMO COUNT</span></code>
+is given,
+<code class="sourceCode yaml"><span class="fu">AMMO TYPE</span></code>
+must also be given.</p>
 <p><strong>Examples</strong>:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ATTACKS</span><span class="kw">:</span></span>
@@ -289,100 +331,150 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">RANGE</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;30/120 ft.&quot;</span></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">AMMO TYPE</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;bullets&quot;</span></span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co">    # Count omitted when not tracked</span></span></code></pre></div>
-<h4 id="background"><code>BACKGROUND</code></h4>
+<h4
+id="background"><code class="sourceCode yaml"><span class="fu">BACKGROUND</span></code></h4>
 <p>A string that is displayed in the character-information section.</p>
 <ul>
-<li><code>"BACKGROUND": "Scholar"</code></li>
-<li><code>"BACKGROUND": "Hermit"</code></li>
-<li><code>BACKGROUND: Acolyte</code></li>
-<li><code>BACKGROUND: Town Watch</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;BACKGROUND&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Scholar&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;BACKGROUND&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Hermit&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">BACKGROUND</span><span class="kw">:</span><span class="at"> Acolyte</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">BACKGROUND</span><span class="kw">:</span><span class="at"> Town Watch</span></code></li>
 </ul>
-<h4 id="cantrips-known"><code>CANTRIPS KNOWN</code></h4>
+<h4
+id="cantrips-known"><code class="sourceCode yaml"><span class="fu">CANTRIPS KNOWN</span></code></h4>
 <p>A number that may be used for cantrip tracking, checked against the
-cantrips listed in <code>MAGIC</code>. May appear only on the GM’s
-sheet. Accepts the same formula syntax as <code>SPELLS KNOWN</code> (see
-below).</p>
+cantrips listed in
+<code class="sourceCode yaml"><span class="fu">MAGIC</span></code>. May
+appear only on the GM’s sheet. Accepts the same formula syntax as
+<code class="sourceCode yaml"><span class="fu">SPELLS KNOWN</span></code>
+(see below).</p>
 <ul>
-<li><code>CANTRIPS KNOWN: 3</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CANTRIPS KNOWN</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></code></li>
 </ul>
-<h4 id="cha"><code>CHA</code></h4>
-<p>The Charisma ability score, a number, as in <code>CHA: 15</code>.</p>
-<h4 id="cha-saving-calculated-by-the-system"><code>CHA SAVING</code>
+<h4
+id="cha"><code class="sourceCode yaml"><span class="fu">CHA</span></code></h4>
+<p>The Charisma ability score, a number, as in <code
+class="sourceCode yaml"><span class="fu">CHA</span><span class="kw">:</span><span class="at"> 15</span></code>.</p>
+<h4
+id="cha-saving-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">CHA SAVING</span></code>
 (calculated by the system)</h4>
-<p>If the character <code>CLASS</code> indicates saving-throw
-proficiency in Charisma, the rendering engine defines
-<code>CHA SAVING</code> to be <code>true</code>. Otherwise
-<code>CHA SAVING</code> is left undefined.</p>
-<h4 id="character-name"><code>CHARACTER NAME</code></h4>
+<p>If the character
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>
+indicates saving-throw proficiency in Charisma, the rendering engine
+defines
+<code class="sourceCode yaml"><span class="fu">CHA SAVING</span></code>
+to be <code>true</code>. Otherwise
+<code class="sourceCode yaml"><span class="fu">CHA SAVING</span></code>
+is left undefined.</p>
+<h4
+id="character-name"><code class="sourceCode yaml"><span class="fu">CHARACTER NAME</span></code></h4>
 <p>The character’s name, which is displayed prominently.</p>
 <ul>
-<li><code>"CHARACTER NAME": "Miriel"</code></li>
-<li><code>CHARACTER NAME: Arana Alewind</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;CHARACTER NAME&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Miriel&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CHARACTER NAME</span><span class="kw">:</span><span class="at"> Arana Alewind</span></code></li>
 </ul>
-<h4 id="class"><code>CLASS</code></h4>
+<h4
+id="class"><code class="sourceCode yaml"><span class="fu">CLASS</span></code></h4>
 <p>The character’s class. It is used to determine saving-throw
 proficiencies, and it is displayed.</p>
 <ul>
-<li><code>CLASS: "Cleric"</code></li>
-<li><code>CLASS: "Fighter"</code></li>
-<li><code>CLASS: Rogue</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CLASS</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Cleric&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CLASS</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Fighter&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CLASS</span><span class="kw">:</span><span class="at"> Rogue</span></code></li>
 </ul>
-<h4 id="color"><code>COLOR</code></h4>
+<h4
+id="color"><code class="sourceCode yaml"><span class="fu">COLOR</span></code></h4>
 <p>A Boolean; if true, the rendering engine uses colored backgrounds in
 those templates that support color. (The colored backgrounds are
 primarily a teaching tool.) Defaults to <code>true</code>.</p>
 <ul>
-<li><code>COLOR: true</code></li>
-<li><code>COLOR: false</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">COLOR</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">COLOR</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></code></li>
 </ul>
-<h4 id="con"><code>CON</code></h4>
-<p>The Constitution ability score, a number, as in
-<code>CON: 15</code>.</p>
-<h4 id="con-saving-calculated-by-the-system"><code>CON SAVING</code>
+<h4
+id="con"><code class="sourceCode yaml"><span class="fu">CON</span></code></h4>
+<p>The Constitution ability score, a number, as in <code
+class="sourceCode yaml"><span class="fu">CON</span><span class="kw">:</span><span class="at"> 15</span></code>.</p>
+<h4
+id="con-saving-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">CON SAVING</span></code>
 (calculated by the system)</h4>
-<p>If the character <code>CLASS</code> indicates saving-throw
-proficiency in Constitution, the rendering engine defines
-<code>CON SAVING</code> to be <code>true</code>. Otherwise
-<code>CON SAVING</code> is left undefined.</p>
-<h4 id="cp"><code>CP</code></h4>
+<p>If the character
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>
+indicates saving-throw proficiency in Constitution, the rendering engine
+defines
+<code class="sourceCode yaml"><span class="fu">CON SAVING</span></code>
+to be <code>true</code>. Otherwise
+<code class="sourceCode yaml"><span class="fu">CON SAVING</span></code>
+is left undefined.</p>
+<h4
+id="cp"><code class="sourceCode yaml"><span class="fu">CP</span></code></h4>
 <p>Number of copper pieces in the character’s inventory. May also be
 left blank.</p>
 <ul>
-<li><code>CP: 10</code></li>
-<li><code>CP: ""</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CP</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">CP</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
 </ul>
-<h4 id="current-hit-points"><code>CURRENT HIT POINTS</code></h4>
+<h4
+id="current-hit-points"><code class="sourceCode yaml"><span class="fu">CURRENT HIT POINTS</span></code></h4>
 <p>Not actually used. It changes too frequently.</p>
-<h4 id="description"><code>DESCRIPTION</code></h4>
+<h4
+id="description"><code class="sourceCode yaml"><span class="fu">DESCRIPTION</span></code></h4>
 <p>A physical description of the character.</p>
 <ul>
-<li><p><code>yaml     DESCRIPTION: "Tall with dark hair and piercing blue eyes"`</code></p></li>
-<li><p><code>yaml     DESCRIPTION: &gt;-       Bleached blonde pulled to one side; piercing eyes. Leather armor,       rapier, shortbow, black cloak. Very young.`</code></p></li>
+<li><p><code
+class="sourceCode yaml"><span class="fu">yaml     DESCRIPTION</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Tall with dark hair and piercing blue eyes&quot;</span><span class="er">`</span></code></p></li>
+<li><p><code
+class="sourceCode yaml"><span class="fu">yaml     DESCRIPTION</span><span class="kw">:</span><span class="at"> &gt;-       Bleached blonde pulled to one side; piercing eyes. Leather armor,       rapier, shortbow, black cloak. Very young.`</span></code></p></li>
 </ul>
-<h4 id="dex"><code>DEX</code></h4>
-<p>The Dexterity ability score, a number, as in
-<code>DEX: 15</code>.</p>
-<h4 id="dex-saving-calculated-by-the-system"><code>DEX SAVING</code>
+<h4
+id="dex"><code class="sourceCode yaml"><span class="fu">DEX</span></code></h4>
+<p>The Dexterity ability score, a number, as in <code
+class="sourceCode yaml"><span class="fu">DEX</span><span class="kw">:</span><span class="at"> 15</span></code>.</p>
+<h4
+id="dex-saving-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">DEX SAVING</span></code>
 (calculated by the system)</h4>
-<p>If the character <code>CLASS</code> indicates saving-throw
-proficiency in Dexterity, the rendering engine defines
-<code>DEX SAVING</code> to be <code>true</code>. Otherwise
-<code>DEX SAVING</code> is left undefined.</p>
-<h3 id="document-font"><code>DOCUMENT FONT</code></h3>
+<p>If the character
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>
+indicates saving-throw proficiency in Dexterity, the rendering engine
+defines
+<code class="sourceCode yaml"><span class="fu">DEX SAVING</span></code>
+to be <code>true</code>. Otherwise
+<code class="sourceCode yaml"><span class="fu">DEX SAVING</span></code>
+is left undefined.</p>
+<h3
+id="document-font"><code class="sourceCode yaml"><span class="fu">DOCUMENT FONT</span></code></h3>
 <p>Controls the overall scale of fonts used to render the character
 sheet. May be <code>10pt</code>, <code>11pt</code>, or
 <code>12pt</code>.</p>
-<h4 id="domain-spells"><code>DOMAIN SPELLS</code></h4>
+<h4
+id="domain-spells"><code class="sourceCode yaml"><span class="fu">DOMAIN SPELLS</span></code></h4>
 <p>The number of spells a Cleric gets from their domain.</p>
-<h4 id="ep"><code>EP</code></h4>
+<h4
+id="ep"><code class="sourceCode yaml"><span class="fu">EP</span></code></h4>
 <p>Number of electrum pieces in the character’s inventory. May also be
 left blank.</p>
 <p><em>Warning:</em> The templates I made don’t show electrum
 pieces.</p>
 <ul>
-<li><code>EP: ""</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">EP</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
 </ul>
-<h4 id="equipment"><code>EQUIPMENT</code></h4>
+<h4
+id="equipment"><code class="sourceCode yaml"><span class="fu">EQUIPMENT</span></code></h4>
 <p>(Multicolumn?)</p>
 <p>May be a simple list of items, or a list of categories with items in
 each category. The categories are useful if the party is using the <a
@@ -390,22 +482,23 @@ href="https://thealexandrian.net/wordpress/46824/roleplaying-games/5e-encumbranc
 system of encumbrance by stones</a> to track encumbrance.</p>
 <p>The categories are as follows:</p>
 <ul>
-<li><code>HEAVY WEAPONS</code></li>
-<li><code>NORMAL WEAPONS</code></li>
-<li><code>LIGHT WEAPONS</code></li>
-<li><code>SHIELDS</code></li>
-<li><code>HEAVY ARMOR</code></li>
-<li><code>MEDIUM ARMOR</code></li>
-<li><code>LIGHT ARMOR</code></li>
-<li><code>HEAVY ITEMS</code> (items in this category may include a
-weight in the Alexandrian stone system, as in
-<code>- "Meteor iron (4 stones)"</code></li>
-<li><code>SLOTTED ITEMS</code> (items the consume a slot in the
-Alexandrian stone system)</li>
-<li><code>SMALL ITEMS</code> (items that don’t count against
-encumbrance)</li>
-<li><code>STORED ITEMS</code> (items the character owns or controls but
-does not keep on their person.)</li>
+<li><code class="sourceCode yaml"><span class="fu">HEAVY WEAPONS</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">NORMAL WEAPONS</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">LIGHT WEAPONS</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">SHIELDS</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">HEAVY ARMOR</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">MEDIUM ARMOR</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">LIGHT ARMOR</span></code></li>
+<li><code class="sourceCode yaml"><span class="fu">HEAVY ITEMS</span></code>
+(items in this category may include a weight in the Alexandrian stone
+system, as in <code>- "Meteor iron (4 stones)"</code></li>
+<li><code class="sourceCode yaml"><span class="fu">SLOTTED ITEMS</span></code>
+(items the consume a slot in the Alexandrian stone system)</li>
+<li><code class="sourceCode yaml"><span class="fu">SMALL ITEMS</span></code>
+(items that don’t count against encumbrance)</li>
+<li><code class="sourceCode yaml"><span class="fu">STORED ITEMS</span></code>
+(items the character owns or controls but does not keep on their
+person.)</li>
 </ul>
 <p>The simple list style looks like this:</p>
 <div class="sourceCode" id="cb2"><pre
@@ -437,10 +530,12 @@ category name followed by a colon, then the item name:</p>
 <ul>
 <li><code>"Longsword"</code> (no category, will be
 auto-categorized)</li>
-<li><code>"NORMAL WEAPONS: Longsword"</code> (explicitly
-categorized)</li>
-<li><code>"light armor: Leather Armor"</code> (categories can be
-singular or plural)</li>
+<li><code
+class="sourceCode yaml"><span class="st">&quot;NORMAL WEAPONS: Longsword&quot;</span></code>
+(explicitly categorized)</li>
+<li><code
+class="sourceCode yaml"><span class="st">&quot;light armor: Leather Armor&quot;</span></code>
+(categories can be singular or plural)</li>
 </ul>
 <p>You can mix both styles in the same equipment list (see the <a
 href="QUICKSTART.html">Quick-Start Guide</a>. Category names are
@@ -454,69 +549,89 @@ defined by this EBNF grammar:</p>
                 }
 &lt;category&gt;  ::= light armor | medium armor | ...
              |  &lt;category&gt;s</code></pre>
-<h4 id="equipment-cols"><code>EQUIPMENT COLS</code></h4>
+<h4
+id="equipment-cols"><code class="sourceCode yaml"><span class="fu">EQUIPMENT COLS</span></code></h4>
 <p>The number of columns used to display equipment in the equipment
 section.</p>
 <ul>
-<li><code>EQUIPMENT COLS: 2</code></li>
-<li><code>EQUIPMENT COLS: 3</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">EQUIPMENT COLS</span><span class="kw">:</span><span class="at"> </span><span class="dv">2</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">EQUIPMENT COLS</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></code></li>
 </ul>
 <p>Depending on the template, the default value may be one column or
 two.</p>
-<h4 id="equipment-left"><code>EQUIPMENT LEFT</code></h4>
+<h4
+id="equipment-left"><code class="sourceCode yaml"><span class="fu">EQUIPMENT LEFT</span></code></h4>
 <p>A Boolean that tells the default layout to put the equipment list in
 the left column, even if there is no magic. (With magic, the default is
 to use both columns for equipment.)</p>
-<h4 id="experience-points"><code>EXPERIENCE POINTS</code></h4>
+<h4
+id="experience-points"><code class="sourceCode yaml"><span class="fu">EXPERIENCE POINTS</span></code></h4>
 <p>For display, usually suggesting what’s needed to reach the next
 level.</p>
 <ul>
-<li><code>"EXPERIENCE POINTS": "0/300"</code></li>
-<li><code>"EXPERIENCE POINTS": ""</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;EXPERIENCE POINTS&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;0/300&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;EXPERIENCE POINTS&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
 </ul>
-<h4 id="features"><code>FEATURES</code></h4>
+<h4
+id="features"><code class="sourceCode yaml"><span class="fu">FEATURES</span></code></h4>
 <p>A list of class features, racial traits, and so on. Each feature is a
 structured key-value table, which <em>must</em> have at least two
 keys:</p>
 <ul>
-<li><code>name</code>: The name of the feature, formatted to take up
-very little space</li>
-<li><code>description</code>: A description that is modeled on the
-description in the rulebook but is typically condensed to take up less
-space on the character sheet. The <code>description</code> field should
-contain just enough information to use the feature at the table.</li>
+<li><code class="sourceCode yaml"><span class="fu">name</span></code>:
+The name of the feature, formatted to take up very little space</li>
+<li><code class="sourceCode yaml"><span class="fu">description</span></code>:
+A description that is modeled on the description in the rulebook but is
+typically condensed to take up less space on the character sheet. The
+<code class="sourceCode yaml"><span class="fu">description</span></code>
+field should contain just enough information to use the feature at the
+table.</li>
 </ul>
-<p>The <code>description</code> is the default description, but the
-feature may also include an <code>abbrev</code> description, which is as
-short as possible, or a <code>long</code> description, which may contain
-more verbiage.</p>
+<p>The
+<code class="sourceCode yaml"><span class="fu">description</span></code>
+is the default description, but the feature may also include an
+<code class="sourceCode yaml"><span class="fu">abbrev</span></code>
+description, which is as short as possible, or a
+<code class="sourceCode yaml"><span class="fu">long</span></code>
+description, which may contain more verbiage.</p>
 <p>In addition, each feature may be labeled with any or all of the
 following properties:</p>
 <ul>
-<li><code>bonus</code>: Made <code>true</code> if the feature involves a
-bonus action</li>
-<li><code>reaction</code>: Made <code>true</code> if the feature
-involves a reaction</li>
-<li><code>attack</code>: Made <code>true</code> if using the feature
-involves an attack roll</li>
-<li><code>save</code>: Made <code>true</code> if using the feature
-requires an enemy to make a saving throw</li>
-<li><code>enemy</code>: Made <code>true</code> if using the feature
-involves targeting an enemy</li>
-<li><code>duration</code>: A string describing how long the effect of
-the feature lasts</li>
-<li><code>GM note</code>: A Boolean or a string that governs what
-appears on the GM’s sheet</li>
-<li><code>markers</code>: If set to false, prevent system from marking
-<code>[C]</code> for concentration, and so on</li>
+<li><code class="sourceCode yaml"><span class="fu">bonus</span></code>:
+Made <code>true</code> if the feature involves a bonus action</li>
+<li><code class="sourceCode yaml"><span class="fu">reaction</span></code>:
+Made <code>true</code> if the feature involves a reaction</li>
+<li><code class="sourceCode yaml"><span class="fu">attack</span></code>:
+Made <code>true</code> if using the feature involves an attack roll</li>
+<li><code class="sourceCode yaml"><span class="fu">save</span></code>:
+Made <code>true</code> if using the feature requires an enemy to make a
+saving throw</li>
+<li><code class="sourceCode yaml"><span class="fu">enemy</span></code>:
+Made <code>true</code> if using the feature involves targeting an
+enemy</li>
+<li><code class="sourceCode yaml"><span class="fu">duration</span></code>:
+A string describing how long the effect of the feature lasts</li>
+<li><code class="sourceCode yaml"><span class="fu">GM note</span></code>:
+A Boolean or a string that governs what appears on the GM’s sheet</li>
+<li><code class="sourceCode yaml"><span class="fu">markers</span></code>:
+If set to false, prevent system from marking <code>[C]</code> for
+concentration, and so on</li>
 </ul>
-<p>If a feature has the <code>attack</code>, <code>save</code>, or
-<code>enemy</code> property, that feature will be displayed using an
-“attack color.” (Provided the template supports colors.) The other
-properties are used by the <code>gmsheet</code> and
-<code>gmspells</code> scripts in this repository, which create summaries
-for the Game Master to refer to at the table.</p>
-<p>A very similar format is also used in the <code>MAGIC</code>
+<p>If a feature has the
+<code class="sourceCode yaml"><span class="fu">attack</span></code>,
+<code class="sourceCode yaml"><span class="fu">save</span></code>, or
+<code class="sourceCode yaml"><span class="fu">enemy</span></code>
+property, that feature will be displayed using an “attack color.”
+(Provided the template supports colors.) The other properties are used
+by the <code>gmsheet</code> and <code>gmspells</code> scripts in this
+repository, which create summaries for the Game Master to refer to at
+the table.</p>
+<p>A very similar format is also used in the
+<code class="sourceCode yaml"><span class="fu">MAGIC</span></code>
 list.</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">FEATURES</span><span class="kw">:</span></span>
@@ -537,53 +652,78 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb5-1"><a href="
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Bardic Inspiration 2/day&quot;</span></span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">description</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Grant an ally within 60 ft. +1d6 inspiration they can use on any one check within 10 minutes.&quot;</span></span></code></pre></div>
-<h4 id="features-bottom"><code>FEATURES BOTTOM</code></h4>
+<h4
+id="features-bottom"><code class="sourceCode yaml"><span class="fu">FEATURES BOTTOM</span></code></h4>
 <p>A Boolean, defaulting to <code>false</code>. If true, force the
 FEATURES section to the bottom of the page, leaving a gap above. Applies
 only to the <em>Silverpine Watch</em> layout.</p>
-<h4 id="features-space"><code>FEATURES SPACE</code></h4>
+<h4
+id="features-space"><code class="sourceCode yaml"><span class="fu">FEATURES SPACE</span></code></h4>
 <p>In the default layout, an amount of vertical space that is placed
-after each feature in the <code>FEATURES</code> section. Defaults
-to <code>3pt</code>.</p>
-<h4 id="gm-notes"><code>GM NOTES</code></h4>
+after each feature in the
+<code class="sourceCode yaml"><span class="fu">FEATURES</span></code>
+section. Defaults to <code>3pt</code>.</p>
+<h4
+id="gm-notes"><code class="sourceCode yaml"><span class="fu">GM NOTES</span></code></h4>
 <p>These private notes for the game master may be used by the
 <code>gmsheet</code> script.</p>
 <ul>
-<li><code>GM NOTES: Favored enemy: undead.  Favored terrain: forest.</code></li>
-<li><code>GM NOTES: The dagger is cursed, but player doesn't know it yet.</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">GM NOTES</span><span class="kw">:</span><span class="at"> Favored enemy: undead.  Favored terrain: forest.</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">GM NOTES</span><span class="kw">:</span><span class="at"> The dagger is cursed, but player doesn&#39;t know it yet.</span></code></li>
 </ul>
-<h4 id="gp"><code>GP</code></h4>
+<h4
+id="gp"><code class="sourceCode yaml"><span class="fu">GP</span></code></h4>
 <p>Number of gold pieces in the character’s inventory. May also be left
 blank.</p>
 <ul>
-<li><code>GP: 10</code></li>
-<li><code>GP: ""</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">GP</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">GP</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
 </ul>
-<h4 id="hit-dice"><code>HIT DICE</code></h4>
+<h4
+id="hit-dice"><code class="sourceCode yaml"><span class="fu">HIT DICE</span></code></h4>
 <p>A string showing the type of the character’s hit dice.</p>
 <ul>
-<li><code>"HIT DICE": "d8"</code></li>
-<li><code>"HIT DICE": "d12"</code></li>
-<li><code>HIT DICE: d6</code></li>
-<li><code>HIT DICE: d10</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;HIT DICE&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;d8&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;HIT DICE&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;d12&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">HIT DICE</span><span class="kw">:</span><span class="at"> d6</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">HIT DICE</span><span class="kw">:</span><span class="at"> d10</span></code></li>
 </ul>
-<h4 id="initiative"><code>INITIATIVE</code></h4>
+<h4
+id="initiative"><code class="sourceCode yaml"><span class="fu">INITIATIVE</span></code></h4>
 <p>The character’s initiative modifier.</p>
 <ul>
-<li><code>"INITIATIVE": "+2"</code></li>
-<li><code>"INITIATIVE": "-1"</code></li>
-<li><code>INITIATIVE: '+3'</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;INITIATIVE&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;+2&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;INITIATIVE&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;-1&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">INITIATIVE</span><span class="kw">:</span><span class="at"> </span><span class="st">&#39;+3&#39;</span></code></li>
 </ul>
-<h4 id="int"><code>INT</code></h4>
-<p>The Intelligence ability score, a number, as in
-<code>INT: 15</code>.</p>
-<h4 id="int-saving-calculated-by-the-system"><code>INT SAVING</code>
+<h4
+id="int"><code class="sourceCode yaml"><span class="fu">INT</span></code></h4>
+<p>The Intelligence ability score, a number, as in <code
+class="sourceCode yaml"><span class="fu">INT</span><span class="kw">:</span><span class="at"> 15</span></code>.</p>
+<h4
+id="int-saving-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">INT SAVING</span></code>
 (calculated by the system)</h4>
-<p>If the character <code>CLASS</code> indicates saving-throw
-proficiency in Intelligence, the rendering engine defines
-<code>INT SAVING</code> to be <code>true</code>. Otherwise
-<code>INT SAVING</code> is left undefined.</p>
-<h4 id="layout"><code>LAYOUT</code></h4>
+<p>If the character
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>
+indicates saving-throw proficiency in Intelligence, the rendering engine
+defines
+<code class="sourceCode yaml"><span class="fu">INT SAVING</span></code>
+to be <code>true</code>. Otherwise
+<code class="sourceCode yaml"><span class="fu">INT SAVING</span></code>
+is left undefined.</p>
+<h4
+id="layout"><code class="sourceCode yaml"><span class="fu">LAYOUT</span></code></h4>
 <p>An optional key recommending a layout template. The system currently
 supports three templates:</p>
 <ul>
@@ -593,71 +733,93 @@ one wide)</li>
 <li><code>tropical</code>: A tropical theme with mostly three columns
 and no colors.</li>
 </ul>
-<h4 id="level"><code>LEVEL</code></h4>
+<h4
+id="level"><code class="sourceCode yaml"><span class="fu">LEVEL</span></code></h4>
 <p>A number giving the character’s level. The number is used to
 calculate the character’s proficiency bonus.</p>
-<h4 id="magic"><code>MAGIC</code></h4>
+<h4
+id="magic"><code class="sourceCode yaml"><span class="fu">MAGIC</span></code></h4>
 <p>A list of spells, separated by level markers. A level marker is a
-table with a <code>level</code> key and possibly a <code>slots</code>
-key. The <code>slots</code> key is forbidden for level 0 spells
-(cantrips) and mandatory for spells of level 1 and up. Another form of
-level marker has key <code>acquired at level</code> and a number
-indicating at what level the spell is acquired. This number provides a
-reminder in the YAML file, but at present it serves no other
+table with a
+<code class="sourceCode yaml"><span class="fu">level</span></code> key
+and possibly a
+<code class="sourceCode yaml"><span class="fu">slots</span></code> key.
+The <code class="sourceCode yaml"><span class="fu">slots</span></code>
+key is forbidden for level 0 spells (cantrips) and mandatory for spells
+of level 1 and up. Another form of level marker has key
+<code class="sourceCode yaml"><span class="fu">acquired at level</span></code>
+and a number indicating at what level the spell is acquired. This number
+provides a reminder in the YAML file, but at present it serves no other
 function.</p>
 <p>A spell is a structured key-value table, which <em>must</em> have at
 least two keys:</p>
 <ul>
-<li><code>name</code>: The name of the spell, formatted to take up very
-little space</li>
-<li><code>description</code>: A description that is modeled on the
-description in the rulebook but is typically condensed to take up less
-space on the character sheet. The <code>description</code> field should
-contain just enough information to cast the spell at the table.</li>
+<li><code class="sourceCode yaml"><span class="fu">name</span></code>:
+The name of the spell, formatted to take up very little space</li>
+<li><code class="sourceCode yaml"><span class="fu">description</span></code>:
+A description that is modeled on the description in the rulebook but is
+typically condensed to take up less space on the character sheet. The
+<code class="sourceCode yaml"><span class="fu">description</span></code>
+field should contain just enough information to cast the spell at the
+table.</li>
 </ul>
-<p>The <code>description</code> is the default description, but the
-spell may also include an <code>abbrev</code> description, which is as
-short as possible, or a <code>long</code> description, which may contain
-more verbiage.</p>
+<p>The
+<code class="sourceCode yaml"><span class="fu">description</span></code>
+is the default description, but the spell may also include an
+<code class="sourceCode yaml"><span class="fu">abbrev</span></code>
+description, which is as short as possible, or a
+<code class="sourceCode yaml"><span class="fu">long</span></code>
+description, which may contain more verbiage.</p>
 <p>In addition, each spell may be labeled with any or all of the
 following properties:</p>
 <ul>
-<li><code>ritual</code>: Made <code>true</code> if the spell can be cast
-as a ritual</li>
-<li><code>concentration</code>: Made <code>true</code> if the spell
-requires concentration</li>
-<li><code>components</code>: A string containing one or more of the
-letters VSM</li>
-<li><code>material</code>: A description of material components</li>
-<li><code>bonus</code>: Made <code>true</code> if the spell is cast as a
-bonus action</li>
-<li><code>reaction</code>: Made <code>true</code> if the spell may be
-cast as a reaction</li>
-<li><code>attack</code>: Made <code>true</code> if using the spell
-involves an attack roll</li>
-<li><code>save</code>: Made <code>true</code> if using the spell
-requires an enemy to make a saving throw</li>
-<li><code>enemy</code>: Made <code>true</code> if using the spell
-involves targeting an enemy</li>
-<li><code>duration</code>: A string describing how long the effect of
-the spell lasts</li>
-<li><code>GM note</code>: A Boolean or a string that governs what
-appears on the GM’s sheet</li>
-<li><code>markers</code>: If set to false, prevent system from marking
-<code>[C]</code> for concentration, and so on</li>
-<li><code>domain</code>: The spell is a domain spell</li>
-<li><code>freebie</code>: The spell doesn’t count against a limit
-(domain spell or circle spell)</li>
-<li><code>acquired at level</code>: A number indicating at what class
-level the spell will be acquired in the future</li>
+<li><code class="sourceCode yaml"><span class="fu">ritual</span></code>:
+Made <code>true</code> if the spell can be cast as a ritual</li>
+<li><code class="sourceCode yaml"><span class="fu">concentration</span></code>:
+Made <code>true</code> if the spell requires concentration</li>
+<li><code class="sourceCode yaml"><span class="fu">components</span></code>:
+A string containing one or more of the letters VSM</li>
+<li><code class="sourceCode yaml"><span class="fu">material</span></code>:
+A description of material components</li>
+<li><code class="sourceCode yaml"><span class="fu">bonus</span></code>:
+Made <code>true</code> if the spell is cast as a bonus action</li>
+<li><code class="sourceCode yaml"><span class="fu">reaction</span></code>:
+Made <code>true</code> if the spell may be cast as a reaction</li>
+<li><code class="sourceCode yaml"><span class="fu">attack</span></code>:
+Made <code>true</code> if using the spell involves an attack roll</li>
+<li><code class="sourceCode yaml"><span class="fu">save</span></code>:
+Made <code>true</code> if using the spell requires an enemy to make a
+saving throw</li>
+<li><code class="sourceCode yaml"><span class="fu">enemy</span></code>:
+Made <code>true</code> if using the spell involves targeting an
+enemy</li>
+<li><code class="sourceCode yaml"><span class="fu">duration</span></code>:
+A string describing how long the effect of the spell lasts</li>
+<li><code class="sourceCode yaml"><span class="fu">GM note</span></code>:
+A Boolean or a string that governs what appears on the GM’s sheet</li>
+<li><code class="sourceCode yaml"><span class="fu">markers</span></code>:
+If set to false, prevent system from marking <code>[C]</code> for
+concentration, and so on</li>
+<li><code class="sourceCode yaml"><span class="fu">domain</span></code>:
+The spell is a domain spell</li>
+<li><code class="sourceCode yaml"><span class="fu">freebie</span></code>:
+The spell doesn’t count against a limit (domain spell or circle
+spell)</li>
+<li><code class="sourceCode yaml"><span class="fu">acquired at level</span></code>:
+A number indicating at what class level the spell will be acquired in
+the future</li>
 </ul>
-<p>If a spell has the <code>attack</code>, <code>save</code>, or
-<code>enemy</code> property, that spell will be displayed using an
-“attack color.” (Provided the template supports colors.) The other
-properties are used by the <code>gmsheet</code> and
-<code>gmspells</code> scripts in this repository, which create summaries
-for the Game Master to refer to at the table.</p>
-<p>A very similar format is also used in the <code>FEATURES</code>
+<p>If a spell has the
+<code class="sourceCode yaml"><span class="fu">attack</span></code>,
+<code class="sourceCode yaml"><span class="fu">save</span></code>, or
+<code class="sourceCode yaml"><span class="fu">enemy</span></code>
+property, that spell will be displayed using an “attack color.”
+(Provided the template supports colors.) The other properties are used
+by the <code>gmsheet</code> and <code>gmspells</code> scripts in this
+repository, which create summaries for the Game Master to refer to at
+the table.</p>
+<p>A very similar format is also used in the
+<code class="sourceCode yaml"><span class="fu">FEATURES</span></code>
 list.</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">MAGIC</span><span class="kw">:</span></span>
@@ -692,71 +854,103 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="
 <span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>      No damage from \emph{magic missile}.</span>
 <span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">reaction</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
 <span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">duration</span><span class="kw">:</span><span class="at"> 1 round</span></span></code></pre></div>
-<h4 id="magic-space"><code>MAGIC SPACE</code></h4>
+<h4
+id="magic-space"><code class="sourceCode yaml"><span class="fu">MAGIC SPACE</span></code></h4>
 <p>A string, normally empty. If nonempty, it is an amount of space to
 put below the magic section. The amount of space must be a <a
 href="https://www.overleaf.com/learn/latex/Lengths_in_LaTeX">length
 intelligible to LaTeX</a>, e.g., <code>2cm</code>.</p>
-<h4 id="magic-separate"><code>MAGIC SEPARATE</code></h4>
+<h4
+id="magic-separate"><code class="sourceCode yaml"><span class="fu">MAGIC SEPARATE</span></code></h4>
 <p>If <code>true</code> or similar value, the rendering engine puts the
 magic section on its own page. Otherwise the magic section goes with the
 other sections.</p>
 <ul>
-<li><code>MAGIC SEPARATE: true</code> (magic on separate page)</li>
-<li><code>MAGIC SEPARATE: 1</code> (magic on separate page)</li>
-<li><code>MAGIC SEPARATE: false</code> (magic inline, default
-behavior)</li>
-<li><code>MAGIC SEPARATE: 0</code> (magic inline, default behavior)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></code>
+(magic on separate page)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></code>
+(magic on separate page)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></code>
+(magic inline, default behavior)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAGIC SEPARATE</span><span class="kw">:</span><span class="at"> </span><span class="dv">0</span></code>
+(magic inline, default behavior)</li>
 </ul>
-<h4 id="max-hp"><code>MAX HP</code></h4>
+<h4
+id="max-hp"><code class="sourceCode yaml"><span class="fu">MAX HP</span></code></h4>
 <p>The character’s maximum hit points, which is displayed prominently in
 a box.</p>
 <ul>
-<li><code>"MAX HP": 11</code></li>
-<li><code>"MAX HP": 32</code></li>
-<li><code>MAX HP: 28</code></li>
-<li><code>MAX HP: 15</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;MAX HP&quot;</span><span class="kw">:</span><span class="at"> </span><span class="dv">11</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;MAX HP&quot;</span><span class="kw">:</span><span class="at"> </span><span class="dv">32</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAX HP</span><span class="kw">:</span><span class="at"> </span><span class="dv">28</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">MAX HP</span><span class="kw">:</span><span class="at"> </span><span class="dv">15</span></code></li>
 </ul>
-<h4 id="motivation"><code>MOTIVATION</code></h4>
+<h4
+id="motivation"><code class="sourceCode yaml"><span class="fu">MOTIVATION</span></code></h4>
 <p>An optional, short string displayed in italic text near the
 character’s name.</p>
 <ul>
-<li><code>MOTIVATION: "Kylane wants to harness her newfound power"</code></li>
-<li><code>MOTIVATION: "Miriel is trying to prove herself"</code></li>
-<li><code>MOTIVATION: "Find family"</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">MOTIVATION</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Kylane wants to harness her newfound power&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">MOTIVATION</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Miriel is trying to prove herself&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">MOTIVATION</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Find family&quot;</span></code></li>
 </ul>
-<h4 id="other"><code>OTHER</code></h4>
+<h4
+id="other"><code class="sourceCode yaml"><span class="fu">OTHER</span></code></h4>
 <p>You can put anything you want here.</p>
-<h4 id="passive-perception"><code>PASSIVE PERCEPTION</code></h4>
+<h4
+id="passive-perception"><code class="sourceCode yaml"><span class="fu">PASSIVE PERCEPTION</span></code></h4>
 <p>May be displayed with the character’s other information, and is also
 used on the GM’s sheet. This key must be included whenever
-<code>WIS</code> (Wisdom) is present, because I’m not completely
-confident that the calculated value is correct.</p>
-<h4 id="player-name"><code>PLAYER NAME</code></h4>
+<code class="sourceCode yaml"><span class="fu">WIS</span></code>
+(Wisdom) is present, because I’m not completely confident that the
+calculated value is correct.</p>
+<h4
+id="player-name"><code class="sourceCode yaml"><span class="fu">PLAYER NAME</span></code></h4>
 <p>Name of the person playing the character.</p>
 <ul>
-<li><code>"PLAYER NAME": "Dave"</code></li>
-<li><code>PLAYER NAME: Gary</code></li>
-<li><code>"PLAYER NAME": ""</code> (for templates)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;PLAYER NAME&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Dave&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">PLAYER NAME</span><span class="kw">:</span><span class="at"> Gary</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;PLAYER NAME&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code>
+(for templates)</li>
 </ul>
-<h4 id="pp"><code>PP</code></h4>
+<h4
+id="pp"><code class="sourceCode yaml"><span class="fu">PP</span></code></h4>
 <p>Number of platinum pieces in the character’s inventory. May also be
 left blank.</p>
 <ul>
-<li><code>PP: 10</code></li>
-<li><code>PP: ""</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">PP</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">PP</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
 </ul>
-<h4 id="pregenerated"><code>PREGENERATED</code></h4>
+<h4
+id="pregenerated"><code class="sourceCode yaml"><span class="fu">PREGENERATED</span></code></h4>
 <p>A Boolean field that marks pregenerated characters. Some templates
 will label such characters.</p>
-<h4 id="proficiencies"><code>PROFICIENCIES</code></h4>
+<h4
+id="proficiencies"><code class="sourceCode yaml"><span class="fu">PROFICIENCIES</span></code></h4>
 <p>A list of the character’s skill, tool, language, and other
 proficiencies. A completely blank list element is interpreted as a
 separator between groups of related proficiencies. (Only the first two
 groups are shown on the GM’s summary sheet.) It is also permissible to
 nest proficiencies by including a table that maps a category to a list
 of proficiencies. Any category is permissible.</p>
-<p>See also <code>SECONDARY PROFICIENCIES</code>.</p>
+<p>See also
+<code class="sourceCode yaml"><span class="fu">SECONDARY PROFICIENCIES</span></code>.</p>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">PROFICIENCIES</span><span class="kw">:</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;Acrobatics&quot;</span></span>
@@ -772,151 +966,231 @@ class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="
 <span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">Tools</span><span class="kw">:</span></span>
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> Thieves&#39; Tools</span></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> Herbalism Kit</span></span></code></pre></div>
-<h4 id="proficiency-bonus"><code>PROFICIENCY BONUS</code></h4>
+<h4
+id="proficiency-bonus"><code class="sourceCode yaml"><span class="fu">PROFICIENCY BONUS</span></code></h4>
 <p>The character’s proficiency bonus, which is displayed near the
 proficiencies. This value can be calculated by the system.</p>
 <ul>
-<li><code>"PROFICIENCY BONUS": "+2"</code></li>
-<li><code>"PROFICIENCY BONUS": "+3"</code></li>
-<li><code>PROFICIENCY BONUS: +2</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;PROFICIENCY BONUS&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;+2&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;PROFICIENCY BONUS&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;+3&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">PROFICIENCY BONUS</span><span class="kw">:</span><span class="at"> </span><span class="dv">+2</span></code></li>
 </ul>
-<h4 id="race"><code>RACE</code></h4>
+<h4
+id="race"><code class="sourceCode yaml"><span class="fu">RACE</span></code></h4>
 <p>Character’s race and (optionally) subrace.</p>
 <ul>
-<li><code>"RACE": "Elf (High)"</code></li>
-<li><code>"RACE": "Human (Sunderland)"</code></li>
-<li><code>RACE: Human</code></li>
-<li><code>RACE: Wood Elf</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;RACE&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Elf (High)&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;RACE&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Human (Sunderland)&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">RACE</span><span class="kw">:</span><span class="at"> Human</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">RACE</span><span class="kw">:</span><span class="at"> Wood Elf</span></code></li>
 </ul>
 <h3
-id="secondary-proficiencies"><code>SECONDARY PROFICIENCIES</code></h3>
-<p>A list just like <code>PROFICIENCIES</code>, with two properties:</p>
+id="secondary-proficiencies"><code class="sourceCode yaml"><span class="fu">SECONDARY PROFICIENCIES</span></code></h3>
+<p>A list just like
+<code class="sourceCode yaml"><span class="fu">PROFICIENCIES</span></code>,
+with two properties:</p>
 <ul>
-<li>On a character sheet, the <code>SECONDARY PROFICIENCIES</code>
-follow the <code>PROFICIENCIES</code>.</li>
-<li>The <code>SECONDARY PROFICIENCIES</code> do not appear on the GM’s
-sheet.</li>
+<li>On a character sheet, the
+<code class="sourceCode yaml"><span class="fu">SECONDARY PROFICIENCIES</span></code>
+follow the
+<code class="sourceCode yaml"><span class="fu">PROFICIENCIES</span></code>.</li>
+<li>The
+<code class="sourceCode yaml"><span class="fu">SECONDARY PROFICIENCIES</span></code>
+do not appear on the GM’s sheet.</li>
 </ul>
-<h4 id="senses"><code>SENSES</code></h4>
+<h4
+id="senses"><code class="sourceCode yaml"><span class="fu">SENSES</span></code></h4>
 <p>Special senses that may be displayed on the character sheet.</p>
 <ul>
-<li><code>"SENSES": "Darkvision 60 ft."</code></li>
-<li><code>"SENSES": ""</code></li>
-<li><code>SENSES: Blindsight 25 ft.</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SENSES&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Darkvision 60 ft.&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SENSES&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SENSES</span><span class="kw">:</span><span class="at"> Blindsight 25 ft.</span></code></li>
 </ul>
-<h4 id="sheet-origin"><code>SHEET ORIGIN</code></h4>
+<h4
+id="sheet-origin"><code class="sourceCode yaml"><span class="fu">SHEET ORIGIN</span></code></h4>
 <p>Metadata indicating where the character sheet came from.</p>
 <ul>
-<li><code>"SHEET ORIGIN": "Wizard by NoxAeternus"</code></li>
-<li><code>"SHEET ORIGIN": "Character Builder Web Form"</code></li>
-<li><code>"SHEET ORIGIN": "Manual YAML Creation"</code></li>
-<li><code>"SHEET ORIGIN": "D&amp;D Beyond Import"</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SHEET ORIGIN&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Wizard by NoxAeternus&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SHEET ORIGIN&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Character Builder Web Form&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SHEET ORIGIN&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Manual YAML Creation&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SHEET ORIGIN&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;D&amp;D Beyond Import&quot;</span></code></li>
 </ul>
-<h4 id="sorcery-points"><code>SORCERY POINTS</code></h4>
+<h4
+id="sorcery-points"><code class="sourceCode yaml"><span class="fu">SORCERY POINTS</span></code></h4>
 <p>The total number of sorcery points available to the character. May be
 displayed using circles that can be marked.</p>
 <ul>
-<li><code>SORCERY POINTS: 3</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SORCERY POINTS</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></code></li>
 </ul>
-<h4 id="specialty"><code>SPECIALTY</code></h4>
+<h4
+id="specialty"><code class="sourceCode yaml"><span class="fu">SPECIALTY</span></code></h4>
 <p>The character’s class specialty (subclass, domain, archetype,
 etc.).</p>
 <ul>
-<li><code>SPECIALTY: "Life Domain"</code> (for clerics)</li>
-<li><code>SPECIALTY: "Champion"</code> (for fighters)</li>
-<li><code>SPECIALTY: "Draconic Bloodline"</code> (for sorcerers)</li>
-<li><code>SPECIALTY: ""</code> (empty/not specified)</li>
-<li><code>SPECIALTY: Champion</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPECIALTY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Life Domain&quot;</span></code>
+(for clerics)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPECIALTY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Champion&quot;</span></code>
+(for fighters)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPECIALTY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Draconic Bloodline&quot;</span></code>
+(for sorcerers)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPECIALTY</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code>
+(empty/not specified)</li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPECIALTY</span><span class="kw">:</span><span class="at"> Champion</span></code></li>
 </ul>
-<h4 id="sp"><code>SP</code></h4>
+<h4
+id="sp"><code class="sourceCode yaml"><span class="fu">SP</span></code></h4>
 <p>Number of silver pieces in the character’s inventory. May be left
 blank.</p>
 <ul>
-<li><code>SP: 10</code></li>
-<li><code>SP: ""</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SP</span><span class="kw">:</span><span class="at"> </span><span class="dv">10</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SP</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;&quot;</span></code></li>
 </ul>
-<h4 id="speed"><code>SPEED</code></h4>
+<h4
+id="speed"><code class="sourceCode yaml"><span class="fu">SPEED</span></code></h4>
 <p>Character’s normal movement speed. (The system does not yet track
 specialized speeds like climbing, swimming, and so on.)</p>
 <ul>
-<li><code>"SPEED": "30 ft."</code></li>
-<li><code>"SPEED": "25"</code></li>
-<li><code>SPEED: '35'</code></li>
-<li><code>SPEED: 30 ft</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SPEED&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;30 ft.&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">&quot;SPEED&quot;</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;25&quot;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPEED</span><span class="kw">:</span><span class="at"> </span><span class="st">&#39;35&#39;</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPEED</span><span class="kw">:</span><span class="at"> 30 ft</span></code></li>
 </ul>
 <h4
-id="spell-attack-modifier-calculated-by-the-system"><code>SPELL ATTACK MODIFIER</code>
+id="spell-attack-modifier-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">SPELL ATTACK MODIFIER</span></code>
 (calculated by the system)</h4>
 <p>This modifier is calculated using the character’s proficiency bonus
 and spellcasting ability modifier.</p>
-<h4 id="spell-dc"><code>SPELL DC</code></h4>
+<h4
+id="spell-dc"><code class="sourceCode yaml"><span class="fu">SPELL DC</span></code></h4>
 <p>A number that is normally calculated by the system, but can also be
 written explicitly. If it is written explicitly the system will
 validate it.</p>
 <ul>
-<li><code>SPELL DC: 13</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPELL DC</span><span class="kw">:</span><span class="at"> </span><span class="dv">13</span></code></li>
 </ul>
-<h4 id="spellcasting-ability"><code>SPELLCASTING ABILITY</code></h4>
-<p>The ability your character uses to cast spells, if any. The system
-knows the spellcasting abilities of the core classes (<code>CHA</code>
-for Bard, Sorcerer, or Warlock; <code>WIS</code> for Cleric, Druid, or
-Ranger; and<code>INT</code> for Wizard).</p>
 <h4
-id="spellcasting-ability-modifier-calculated-by-the-system"><code>SPELLCASTING ABILITY MODIFIER</code>
+id="spellcasting-ability"><code class="sourceCode yaml"><span class="fu">SPELLCASTING ABILITY</span></code></h4>
+<p>The ability your character uses to cast spells, if any. The system
+knows the spellcasting abilities of the core classes
+(<code class="sourceCode yaml"><span class="fu">CHA</span></code> for
+Bard, Sorcerer, or Warlock;
+<code class="sourceCode yaml"><span class="fu">WIS</span></code> for
+Cleric, Druid, or Ranger;
+and<code class="sourceCode yaml"><span class="fu">INT</span></code> for
+Wizard).</p>
+<h4
+id="spellcasting-ability-modifier-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">SPELLCASTING ABILITY MODIFIER</span></code>
 (calculated by the system)</h4>
 <p>The modifier for your spellcasting ability.</p>
-<h4 id="spells-known"><code>SPELLS KNOWN</code></h4>
+<h4
+id="spells-known"><code class="sourceCode yaml"><span class="fu">SPELLS KNOWN</span></code></h4>
 <p>A number that may be used for spell tracking. May appear only on the
 GM’s sheet. Instead of a plain number, you may give a formula: two
-ability names, or an ability name and <code>LEVEL</code>, joined by
-<code>+</code>, e.g. <code>INT + LEVEL</code>. Each name contributes its
-ability modifier, except <code>LEVEL</code>, which contributes the
-character’s <code>LEVEL</code> directly. <code>SPELLS PREPARED</code>
-and <code>CANTRIPS KNOWN</code> accept the same formula syntax.</p>
+ability names, or an ability name and
+<code class="sourceCode yaml"><span class="fu">LEVEL</span></code>,
+joined by <code>+</code>, e.g. <code>INT + LEVEL</code>. Each name
+contributes its ability modifier, except
+<code class="sourceCode yaml"><span class="fu">LEVEL</span></code>,
+which contributes the character’s
+<code class="sourceCode yaml"><span class="fu">LEVEL</span></code>
+directly.
+<code class="sourceCode yaml"><span class="fu">SPELLS PREPARED</span></code>
+and
+<code class="sourceCode yaml"><span class="fu">CANTRIPS KNOWN</span></code>
+accept the same formula syntax.</p>
 <ul>
-<li><code>SPELLS KNOWN: 5</code></li>
-<li><code>SPELLS KNOWN: INT + LEVEL</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPELLS KNOWN</span><span class="kw">:</span><span class="at"> </span><span class="dv">5</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPELLS KNOWN</span><span class="kw">:</span><span class="at"> INT + LEVEL</span></code></li>
 </ul>
-<h4 id="spells-prepared"><code>SPELLS PREPARED</code></h4>
+<h4
+id="spells-prepared"><code class="sourceCode yaml"><span class="fu">SPELLS PREPARED</span></code></h4>
 <p>A number that may be used for spell tracking, checked against the
-spells listed in <code>MAGIC</code>. May appear only on the GM’s sheet.
-Accepts the same formula syntax as <code>SPELLS KNOWN</code> (see
-above).</p>
+spells listed in
+<code class="sourceCode yaml"><span class="fu">MAGIC</span></code>. May
+appear only on the GM’s sheet. Accepts the same formula syntax as
+<code class="sourceCode yaml"><span class="fu">SPELLS KNOWN</span></code>
+(see above).</p>
 <ul>
-<li><code>SPELLS PREPARED: 5</code></li>
-<li><code>SPELLS PREPARED: WIS + LEVEL</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPELLS PREPARED</span><span class="kw">:</span><span class="at"> </span><span class="dv">5</span></code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SPELLS PREPARED</span><span class="kw">:</span><span class="at"> WIS + LEVEL</span></code></li>
 </ul>
-<h4 id="stones"><code>STONES</code></h4>
+<h4
+id="stones"><code class="sourceCode yaml"><span class="fu">STONES</span></code></h4>
 <p>A Boolean. In some layouts, causes an extra page to be added that can
 be used to track encumbrance using the <a
 href="https://thealexandrian.net/wordpress/46824/roleplaying-games/5e-encumbrance-by-stone">Alexandrian
 stone system</a>.</p>
-<h4 id="str"><code>STR</code></h4>
-<p>The Strength ability score, a number, as in <code>STR: 15</code>.</p>
-<h4 id="str-saving-calculated-by-the-system"><code>STR SAVING</code>
+<h4
+id="str"><code class="sourceCode yaml"><span class="fu">STR</span></code></h4>
+<p>The Strength ability score, a number, as in <code
+class="sourceCode yaml"><span class="fu">STR</span><span class="kw">:</span><span class="at"> 15</span></code>.</p>
+<h4
+id="str-saving-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">STR SAVING</span></code>
 (calculated by the system)</h4>
-<p>If the character <code>CLASS</code> indicates saving-throw
-proficiency in Strength, the rendering engine defines
-<code>STR SAVING</code> to be <code>true</code>. Otherwise
-<code>STR SAVING</code> is left undefined.</p>
-<h4 id="suggested-motivations"><code>SUGGESTED MOTIVATIONS</code></h4>
+<p>If the character
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>
+indicates saving-throw proficiency in Strength, the rendering engine
+defines
+<code class="sourceCode yaml"><span class="fu">STR SAVING</span></code>
+to be <code>true</code>. Otherwise
+<code class="sourceCode yaml"><span class="fu">STR SAVING</span></code>
+is left undefined.</p>
+<h4
+id="suggested-motivations"><code class="sourceCode yaml"><span class="fu">SUGGESTED MOTIVATIONS</span></code></h4>
 <p>A list of strings. On the 3-column layout only, rendered as a
-bulleted list next to <code>MOTIVATION</code>, to help a player
-personalize a pregenerated character.</p>
+bulleted list next to
+<code class="sourceCode yaml"><span class="fu">MOTIVATION</span></code>,
+to help a player personalize a pregenerated character.</p>
 <ul>
-<li><code>SUGGESTED MOTIVATIONS: ["Avenge my family", "Prove myself worthy"]</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SUGGESTED MOTIVATIONS</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;Avenge my family&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;Prove myself worthy&quot;</span><span class="kw">]</span></code></li>
 </ul>
-<h4 id="suggested-names"><code>SUGGESTED NAMES</code></h4>
+<h4
+id="suggested-names"><code class="sourceCode yaml"><span class="fu">SUGGESTED NAMES</span></code></h4>
 <p>A list of strings. On the 3-column layout only, rendered as a
 bulleted list to help a player personalize a pregenerated character.</p>
 <ul>
-<li><code>SUGGESTED NAMES: ["Alric", "Bryn", "Cassia"]</code></li>
+<li><code
+class="sourceCode yaml"><span class="fu">SUGGESTED NAMES</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;Alric&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;Bryn&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;Cassia&quot;</span><span class="kw">]</span></code></li>
 </ul>
-<h4 id="traits"><code>TRAITS</code></h4>
-<p>A list of tables each containing a <code>name</code> and
-<code>description</code> key. May be used for the character’s
-personality traits, ideals, bonds, and flaws. Not used by any of the
-current templates.</p>
+<h4
+id="traits"><code class="sourceCode yaml"><span class="fu">TRAITS</span></code></h4>
+<p>A list of tables each containing a
+<code class="sourceCode yaml"><span class="fu">name</span></code> and
+<code class="sourceCode yaml"><span class="fu">description</span></code>
+key. May be used for the character’s personality traits, ideals, bonds,
+and flaws. Not used by any of the current templates.</p>
 <h4
 id="validation-errors-generated-by-the-rendering-engine"><code>VALIDATION ERRORS</code>
 (generated by the rendering engine)</h4>
@@ -925,14 +1199,21 @@ id="validation-errors-generated-by-the-rendering-engine"><code>VALIDATION ERRORS
 that is inconsistent with a calculated value, it adds an error message
 to the list. Some templates render this list as an additional error
 page.</p>
-<h4 id="wis"><code>WIS</code></h4>
-<p>The Wisdom ability score, a number, as in <code>WIS: 15</code>.</p>
-<h4 id="wis-saving-calculated-by-the-system"><code>WIS SAVING</code>
+<h4
+id="wis"><code class="sourceCode yaml"><span class="fu">WIS</span></code></h4>
+<p>The Wisdom ability score, a number, as in <code
+class="sourceCode yaml"><span class="fu">WIS</span><span class="kw">:</span><span class="at"> 15</span></code>.</p>
+<h4
+id="wis-saving-calculated-by-the-system"><code class="sourceCode yaml"><span class="fu">WIS SAVING</span></code>
 (calculated by the system)</h4>
-<p>If the character <code>CLASS</code> indicates saving-throw
-proficiency in Wisdom, the rendering engine defines
-<code>WIS SAVING</code> to be <code>true</code>. Otherwise
-<code>WIS SAVING</code> is left undefined.</p>
+<p>If the character
+<code class="sourceCode yaml"><span class="fu">CLASS</span></code>
+indicates saving-throw proficiency in Wisdom, the rendering engine
+defines
+<code class="sourceCode yaml"><span class="fu">WIS SAVING</span></code>
+to be <code>true</code>. Otherwise
+<code class="sourceCode yaml"><span class="fu">WIS SAVING</span></code>
+is left undefined.</p>
 <section id="footnotes" class="footnotes footnotes-end-of-document"
 role="doc-endnotes">
 <hr />

@@ -105,8 +105,14 @@ MARKDOWN = markdown
 # Markdown takes for text
 docs/QUICKSTART.html: MARKDOWN = gfm+smart
 
+PANDOC_FILTERS =
+# In the YAML reference, inline keys and KEY: value pairs are highlighted
+# as YAML; the keys come from bin/charsheet
+docs/YAML.html: PANDOC_FILTERS = --lua-filter=lib/inline-yaml.lua
+docs/YAML.html: lib/inline-yaml.lua bin/charsheet
+
 docs/%.html: %.md
-	pandoc -s -f $(MARKDOWN) -t html -c charsheet.css $< | sed -E 's/(QUICKSTART|README|YAML|INSTALL|DEVELOPERS)\.md/\1.html/g' > $@
+	pandoc -s -f $(MARKDOWN) -t html $(PANDOC_FILTERS) -c charsheet.css $< | sed -E 's/(QUICKSTART|README|YAML|INSTALL|DEVELOPERS)\.md/\1.html/g' > $@
 
 docs/%.pdf: %.pdf
 	cp $< $@
