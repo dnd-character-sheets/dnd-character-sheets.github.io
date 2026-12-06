@@ -119,15 +119,20 @@ docs/vendor/%: www/vendor/%
 	mkdir -p $(@D)
 	cp $< $@
 
-# the sheets that the README and the Quick-Start Guide show
+# The sheets that the README and the Quick-Start Guide show.  Each is dated
+# by the last commit to its YAML (or now, outside git), and its /ID, which
+# TeX derives from charsheet's temporary directory, is zeroed, so that a
+# rebuild changes its bytes only when what it shows changes.
 SHEETS = mario.pdf zanogh.pdf miriel.pdf
 $(SHEETS): %.pdf: yaml/%.yaml bin/charsheet $(LAYOUT_FILES) $(STYS)
-	bin/charsheet -q -o $@ $<
+	committed=$$(git log -1 --format=%ct -- $< 2>/dev/null || true)
+	SOURCE_DATE_EPOCH=$${committed:-$$(date +%s)} FORCE_SOURCE_DATE=1 bin/charsheet -q -o $@ $<
+	perl -0777 -pi -e 's{(/ID\s*\[\s*<)[0-9A-Fa-f]+(>\s*<)[0-9A-Fa-f]+>}{$$1 . "0" x 32 . $$2 . "0" x 32 . ">"}ge' $@
 
 # the README's images of sheets
 PREVIEWS = mario-preview.png gmsheet-preview.png
 $(PREVIEWS): %-preview.png: %.pdf
-	convert -density 50 $< $@
+	convert -density 50 $< -define png:exclude-chunks=date,time $@
 
 yaml/silver-king-%.yaml: yaml/king-%.yaml lib/un3ify
 	lib/un3ify $< > $@
