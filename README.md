@@ -57,7 +57,7 @@ web.
 
 A YAML character sheet might start something like this:
 
-```
+```yaml
 CHARACTER NAME: Mario Greymist
 CLASS: Rogue
 LEVEL: 20
