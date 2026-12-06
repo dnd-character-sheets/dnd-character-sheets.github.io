@@ -2,35 +2,12 @@
 
 -- Read character-sheet YAML and emit various visualization aids
 
-
--- Note: Normally this code would be split among multiple modules:
---       validation infrastructure, sheet validation, rendering,
---       and so on.  But web deployment is so gnarly that I have
---       chosen to keep it all in one giant file.
-
------------------- classic print functions ---------------------
-
+local tablex = require 'tablex'
+_NOPOSIX = true -- suppress posix load from osx
+local osx = require 'osx'
 
 local stringf = string.format
 
-local quote_me = '[^%w%+%-%=%@%_%/%.%:]' -- easier to complement what isn't quoted
-local function shell_quote(s)
-  if s:find(quote_me) or s == '' then
-    return "'" .. string.gsub(s, "'", [['"'"']]) .. "'"
-  else
-    return s
-  end
-end
-
-local function capture(cmd)
-  local f = assert(io.popen(cmd, 'r'))
-  local s = assert(f:read('*a'))
-  f:close()
-  s = s:gsub('^%s+', '')
-  s = s:gsub('%s+$', '')
-  s = s:gsub('[\n\r]+', ' ')
-  return s
-end
 
 -- basename picks behavior (charsheet/gmsheet/gmspells/charsheet-*-keys) and has to come
 -- from how we were invoked -- e.g. a symlink's own name -- so it is
@@ -53,7 +30,7 @@ end
 -- realpath, arg[0] is used as given.  A relative arg[0] gets a leading ./
 -- so that `bin/charsheet` finds ./templates, not bin/templates.
 local function rootname()
-  local ok, real = pcall(capture, stringf('realpath -- %s 2>/dev/null', shell_quote(arg[0])))
+  local ok, real = pcall(osx.capture, stringf('realpath -- %s 2>/dev/null', osx.quote(arg[0])))
   local path = (ok and real ~= '' and real or arg[0]):gsub('^([^/.])', './%1')
   local binname = assert(path:match '^(.*)/[^/]*$',
                          arg[0] .. ': not invoked through a bin/ directory')
@@ -99,7 +76,7 @@ options.gmspells = options.gmsheet
 options['charsheet-fontable-keys'] = options['charsheet-validation-keys']
 options['charsheet-keys-with-props'] = options['charsheet-validation-keys']
 
-local scripts = { } -- eventual functions to be called
+local scripts = { } -- eventual functions to be called, indexed by basename
 
 
 
@@ -182,13 +159,6 @@ end
 
 ----------------- table utilities -----------------------------------------------
 
-local function sorted_keys(t, lt)
-  local u = { }
-  for k in pairs(t) do table.insert(u, k) end
-  table.sort(u, lt)
-  return u
-end
-
 local function rmdups(xs, eq) -- remove duplicates from xs, return xs
   eq = eq or function(a, b) return a == b end
   local i = 1
@@ -247,7 +217,7 @@ do
     package.loaded.lyaml = nil   -- Lua 5.1 marks a module that failed to load
     for _, path in ipairs { 'path', 'cpath' } do
       local ok, rocks =
-        pcall(capture, stringf('luarocks --lua-version=%s path --lr-%s 2>/dev/null',
+        pcall(osx.capture, stringf('luarocks --lua-version=%s path --lr-%s 2>/dev/null',
                                _VERSION:match '%d+%.%d+', path))
       if ok and rocks ~= '' then package[path] = stringf('%s;%s', package[path], rocks) end
     end
@@ -1468,7 +1438,7 @@ end
 local function render_sheet (map)
   local lines = {}
 
-  for _, k in ipairs(sorted_keys(map)) do -- emit in predictable order
+  for _, k in ipairs(tablex.sorted_keys(map)) do -- emit in predictable order
     local v = map[k]
     local t = type(v)
     local renderer = render[k] or render[t] or
@@ -1529,30 +1499,18 @@ local function split_overlong_words_except(t, skip)
 end
 
 
--- the top-level fields of sheet_validation, as { name = key, props = p,
--- validator = v }, where p holds the key's properties, such as fontable,
--- and v is 'number' for a number
 local sheet_fields
-   -- : { name : string, props : prop set, validator : 'number' | function } list
-   -- where type prop = ('optional' | 'insensitive' | 'fontable')
+-- the top-level fields of sheet_validation, as
+--    { name : string, props : prop set, number : bool } list,
+-- and prop is from validate.dsl
 do
-  local methods = setmetatable({}, default_validator_meta(function(v) return v end))
-  function methods:key(name, props, validator)
-    return { name = name, props = props, validator = validator }
-  end
-  function methods:table(keys)
-    return keys
-  end
-  function methods:validate(_, v)
-    return v
-  end
-  function methods:number(_)
-    return 'number'
-  end
+  local methods = setmetatable({}, default_validator_meta(function() return false end))
+  function methods:key(name, props, number) return { name = name, props = props, number = number } end
+  function methods:table(keys) return keys end
+  function methods:validate(_, v) return v end
+  function methods:number(_) return true end
   sheet_fields = validate.parse(methods, sheet_validation)
 end
-
-
 
 local function preprocess(sheet)
   for _, f in ipairs { 'EQUIPMENT', 'PROFICIENCIES', 'SECONDARY PROFICIENCIES',
@@ -1774,14 +1732,14 @@ function write_output(output)
   elseif fields.output:find '%.tex$' then
     set_contents(fields.output, output)
   elseif fields.output:find '%.pdf$' then
-    local command = runlatex:gsub('%$PDFLATEX', shell_quote(pdflatex))
-                            :gsub('%$OUTPUT', shell_quote(fields.output))
+    local command = runlatex:gsub('%$PDFLATEX', osx.quote(pdflatex))
+                            :gsub('%$OUTPUT', osx.quote(fields.output))
                             :gsub('%$QUIET', tostring(fields.quiet))
-                            :gsub('%$TEMPLATES', shell_quote(fields.templates))
+                            :gsub('%$TEMPLATES', osx.quote(fields.templates))
     if output:find("[\128-\255]") then
       command = command:gsub('pdflatex', 'xelatex') -- unicode inside
     end
-    local fd = assert(io.popen(stringf('bash -c %s', shell_quote(command)), 'w'))
+    local fd = assert(io.popen(stringf('bash -c %s', osx.quote(command)), 'w'))
     fd:write(output)
     local ok, termination, code = fd:close()
     if not ok then -- script's exit code preserved only in Lua 5.2
@@ -1801,7 +1759,7 @@ end
 
 
 function scripts.charsheet(arg)
-  -- character sheet
+  -- write character sheet to output
   local sheet, font = sheet_of_file(arg[1])
   local layout = fields.layout or sheet.LAYOUT or default_layout
   local latex = sanitize_control_sequences(escape_tex(render_sheet(sheet)))
@@ -1810,23 +1768,24 @@ end
 
 -------------------- various key enumeration ----------------------------
 
--- Tree of *table* keys found in `sheet_validation`, where
+-- Tree of keys found in `sheet_validation`, where
 --    type tree = { name : string, nested : tree } list
 -- If `name` designates a scalar, then `nested` is empty.
--- But if it designates a table, then `nested` contains information
--- about each of its keys.
+-- But if it designates a table or list of tables, then `nested`
+-- contains the tree for each of its (inner) keys.
 
-local function nested_yaml_keys()
-  -- semantics type A = tree, type K = { name : string, nested : tree }
-  local no_keys = { }
+local function validation_key_tree()
+  -- semantics type A = tree, type K = { name : string, nested : tree } boption
+  local no_keys = { } -- immutable
   local methods = setmetatable({}, default_validator_meta(function() return no_keys end))
   function methods:key(name, _, keys)
     return { name = name, nested = keys or no_keys }
   end
+  function methods:any_key() return false end
   function methods:table(keys)
     local named = { }
     for _, key in ipairs(keys) do
-      if key.name then table.insert(named, key) end  -- not a wildcard key (*)
+      if key and key.name then table.insert(named, key) end  -- not a wildcard key (*)
     end
     return named
   end
@@ -1834,11 +1793,7 @@ local function nested_yaml_keys()
   function methods:named(_, keys) return keys end
   function methods:validate(_, keys) return keys end
   function methods:alts(alts)
-    local keys = { }
-    for _, alt in ipairs(alts) do
-      for _, key in ipairs(alt) do table.insert(keys, key) end
-    end
-    return keys
+    return tablex.tconcat(unpack(alts))
   end
   return validate.parse(methods, sheet_validation)
 end
@@ -1861,12 +1816,12 @@ end
 
 scripts['charsheet-keys-with-props'] = function()
   -- (top-level, nested) key pairs, e.g. MAGIC<tab>description
-  for _, field in ipairs(nested_yaml_keys()) do
+  for _, field in ipairs(validation_key_tree()) do
     local names = { }
     for _, key in ipairs(field.nested) do
       names[key.name] = true
     end
-    for _, name in ipairs(sorted_keys(names)) do
+    for _, name in ipairs(tablex.sorted_keys(names)) do
       io.stdout:write(field.name, '\t', name, '\n')
     end
   end
@@ -2049,7 +2004,7 @@ function scripts.gmsheet(arg)
         end
       end
     end
-    for i, spellname in ipairs(sorted_keys(savedocs)) do
+    for i, spellname in ipairs(tablex.sorted_keys(savedocs)) do
       local dcs = { }
       for _, sheet in ipairs(savedocs[spellname]) do
         local dc = tonumber(sheet['SPELL DC'])
@@ -2085,7 +2040,7 @@ function scripts.gmsheet(arg)
         table.insert(players[passive_skill], firstname(sheet))
       end
       local rows = { }
-      for _, passive in ipairs(sorted_keys(players, gt)) do
+      for _, passive in ipairs(tablex.sorted_keys(players, gt)) do
         local ps = players[passive]
         table.sort(ps)
         local cmd = stringf([[\skillrow{%d}{%s}]], passive, table.concat(ps, ', '))
