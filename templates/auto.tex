@@ -19,6 +19,18 @@
 \newdimen\mynodedistance
 \mynodedistance=7pt
 
+\newlength\widecolumntextwidth
+\setlength\widecolumntextwidth{\dimexpr 134mm-2\textmargin\relax}
+
+\tikzset{
+  widecolumn/.style={
+    labeled decorated stub rectangle,
+    text width=\widecolumntextwidth,
+    inner xsep=8pt,
+    ...
+  },
+}
+
 \tikzset{%
   minimum label sep=6pt,
   every label node part/.style={
@@ -31,7 +43,7 @@
   },
   widecolumn/.style={
     labeled decorated stub rectangle,
-    text width=134mm-2\textmargin,
+    text width=\widecolumntextwidth,
     inner xsep=8pt,
     align=justify,
     font={\rightskip=0pt plus 2em},
@@ -112,6 +124,36 @@
     {}
 
 }
+
+% \newbox\foo
+% \setbox\foo=\vbox{...}
+% \copy\foo
+
+\newcommand\newregion[1]{%
+  \expandafter\newbox\csname #1box\endcsname
+  \expandafter\newbox\csname #1nodebox\endcsname
+}
+
+\newcommand\setregion[2]{%
+  \expandafter\setbox\csname #1box\endcsname=\vbox{\parindent=0pt #2}%
+}
+
+\newcommand\setrnode[2]{%
+  \expandafter\setbox\csname #1nodebox\endcsname=%
+    \hbox{\begin{tikzpicture}#2\end{tikzpicture}}%
+}
+
+\newcommand\region[1]{%
+  \expandafter\copy\csname #1box\endcsname
+}
+\newcommand\rnode[1]{%
+  \expandafter\copy\csname #1nodebox\endcsname
+}
+
+\foreach \i in {splash, stats, proficiencies, hit, attacks, magic, features, equipment }
+  { \newregion{\i} }
+
+
 \begin{document}
 
 
@@ -123,6 +165,42 @@
 
 \ifDNDfalse{COLOR}{\newcommand\splashfile{splash-nocolor.png}\dndnocolor}
                   {\newcommand\splashfile{splash.png}}
+
+
+\setregion{proficiencies}{%
+     \useDNDfont*{PROFICIENCIES}
+     \newif\ifprofs
+     \profsfalse
+     \whenDNDnonempty{PROFICIENCIES}\profstrue
+     \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
+     \begin{proflist}
+     \getDND*{PROFICIENCIES}
+     \whenDNDnonempty{PROFICIENCIES}{%
+         \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
+     \getDND*{SECONDARY PROFICIENCIES}
+     \relax
+     \ifprofs\else \item (No proficiencies listed.)\fi
+     \end{proflist}
+}
+
+\whenDNDdefined{FEATURES}{%
+  \setregion{features}{
+     \hsize=\widecolumntextwidth
+      \let\described=\feature
+      \let\describedColored=\featureColored
+      \useDNDfont*{FEATURES}%
+      \begin{featurestab}
+      \getDND{FEATURES}
+      \end{featurestab}
+   }%
+  \setrnode{features}{%
+     \node [widecolumn,fill=yellow] 
+     {\nodepart{label}FEATURES\nodepart{text}
+      {\region{features}}
+     };
+  }%
+}
+
 
 \noindent
 \begin{charsheet}
@@ -241,6 +319,12 @@
 }
 {\path (attacks.south east) coordinate (magic);} % anchor is to east
 
+  \newdimen\fh
+  \fh=\ht\featuresbox
+  \advance\fh by \dp\featuresbox
+  
+
+
 \ifDNDdefined{FEATURES}{
   \ifDNDdefined{MAGIC}
      {\def\where{anchor=south east,at=(current bounding box.south -| magic.east)}
@@ -257,12 +341,7 @@
    \expandafter\node\expandafter[\where,widecolumn,fill=features] 
      (features)
      {\nodepart{label}FEATURES\nodepart{text}
-      \let\described=\feature
-      \let\describedColored=\featureColored
-      \useDNDfont*{FEATURES}
-      \begin{featurestab}
-      \getDND{FEATURES}
-      \end{featurestab}
+      {\region{features}}
      };
 }{\path (magic.south east) coordinate (features);} % anchor is to south east
 
@@ -275,6 +354,27 @@
       ] { };
 
 \newcommand\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}
+
+%\whenDNDdefined{FEATURES}{
+%  \node (frogs) [inner sep=0pt, outer sep=0pt, below right corner=of attacks]
+%    {\rnode{features}};
+%}
+%\draw [fill=blue] (frogs.north) circle [radius=3mm];
+%\draw [fill=red] (frogs.north west) circle [radius=2mm];
+%\draw [fill=purple] (frogs.north east) circle [radius=2mm];
+
+\whenDNDdefined{FEATURES}{
+  \node (frogs too) [inner sep=0pt, outer sep=0pt, anchor=south west]
+    at (current page.west |- features.south)
+    {\rnode{features}};
+}
+
+\whenDNDdefined{FEATURES}{
+  \node (frogs three) [inner sep=0pt, outer sep=0pt, anchor=north east]
+    at (features.east)
+    {\rnode{features}};
+}
+
 
 \dndstat{STRENGTH}{STR}
 \dndstat{DEXTERITY}{DEX}
@@ -394,6 +494,8 @@
   \fi
 
 
+  \edef\ph{\the\ht\proficienciesbox}
+
   \node (proficiencies)
       [widecolumn,fill=proficiencies,
        text width=\sectionwidth-2\mynodedistance-2\textmargin,
@@ -401,23 +503,30 @@
        below right corner=of proficiency bonus,
       ]
    {\nodepart{label}PROFICIENCIES\nodepart{text}
+
      \vspace*{-2pt} % too much inner ysep at the top
-     \useDNDfont*{PROFICIENCIES}
-     \newif\ifprofs
-     \profsfalse
-     \whenDNDnonempty{PROFICIENCIES}\profstrue
-     \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
-     \begin{proflist}
-     \getDND*{PROFICIENCIES}
-     \whenDNDnonempty{PROFICIENCIES}{%
-         \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
-     \getDND*{SECONDARY PROFICIENCIES}
-     \relax
-     \ifprofs\else \item (No proficiencies listed.)\fi
-     \end{proflist}
+     \region{proficiencies}%
    }
  ;
 
+
+
+ \draw node (heights)
+   [below=of equipment]
+   { 
+     \setnodeheight\tmpheight{features}%
+     \begin{tabular}{l}
+     Features box height: \the\fh\\
+     Features box height plus y sep: \the\dimexpr\fh+12pt\relax\\
+     Features node height: \the\tmpheight\\
+     Features rnode height: \the\dimexpr\ht\featuresnodebox+\dp\featuresnodebox\relax\\
+     Frogs too node height: 
+     \setnodeheight\tmpheight{frogs too}\the\tmpheight\\
+     \end{tabular}
+   };
+
+
+ 
 
 
 
@@ -478,6 +587,21 @@
 
 
 \end{charsheet}
+
+\clearpage
+\noindent
+\rnode{features}
+
+\par
+
+\bigskip
+
+\begin{tikzpicture}
+\node[widecolumn,fill=features] {\region{features}};
+\end{tikzpicture}
+
+\clearpage
+
 
 
 \whenDNDtrue{MAGIC SEPARATE}{
