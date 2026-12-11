@@ -359,25 +359,25 @@
 
 \newcommand\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}
 
-%\whenDNDdefined{FEATURES}{
-%  \node (frogs) [inner sep=0pt, outer sep=0pt, below right corner=of attacks]
-%    {\rnode{features}};
-%}
-%\draw [fill=blue] (frogs.north) circle [radius=3mm];
-%\draw [fill=red] (frogs.north west) circle [radius=2mm];
-%\draw [fill=purple] (frogs.north east) circle [radius=2mm];
-
-\whenDNDdefined{FEATURES}{
-  \node (frogs too) [inner sep=0pt, outer sep=0pt, anchor=north west]
-    at (current page.west |- features.north)
-    {\rnode{features}};
-}
-
-\whenDNDdefined{FEATURES}{
-  \node (frogs three) [inner sep=0pt, outer sep=0pt, anchor=north east]
-    at (features.east)
-    {\rnode{features}};
-}
+%%%%%\whenDNDdefined{FEATURES}{
+%%%%%  \node (frogs) [inner sep=0pt, outer sep=0pt, below right corner=of attacks]
+%%%%%    {\rnode{features}};
+%%%%%}
+%%%%%\draw [fill=blue] (frogs.north) circle [radius=3mm];
+%%%%%\draw [fill=red] (frogs.north west) circle [radius=2mm];
+%%%%%\draw [fill=purple] (frogs.north east) circle [radius=2mm];
+%%%%
+%%%%\whenDNDdefined{FEATURES}{
+%%%%  \node (frogs too) [inner sep=0pt, outer sep=0pt, anchor=north west]
+%%%%    at (current page.west |- features.north)
+%%%%    {\rnode{features}};
+%%%%}
+%%%%
+%%%%\whenDNDdefined{FEATURES}{
+%%%%  \node (frogs three) [inner sep=0pt, outer sep=0pt, anchor=north east]
+%%%%    at (features.east)
+%%%%    {\rnode{features}};
+%%%%}
 
 
 \dndstat{STRENGTH}{STR}
@@ -526,19 +526,19 @@
 
 
 
- \draw node (heights)
-   [below=of equipment]
-   { 
-     \setnodeheight\tmpheight{features}%
-     \begin{tabular}{l}
-     Features box height: \the\fh\\
-     Features box height plus y sep: \the\dimexpr\fh+12pt\relax\\
-     Features node height: \the\tmpheight\\
-     Features rnode height: \the\dimexpr\ht\featuresnodebox+\dp\featuresnodebox\relax\\
-     Frogs too node height: 
-     \setnodeheight\tmpheight{frogs too}\the\tmpheight\\
-     \end{tabular}
-   };
+%%%% \draw node (heights)
+%%%%   [below=of equipment]
+%%%%   { 
+%%%%     \setnodeheight\tmpheight{features}%
+%%%%     \begin{tabular}{l}
+%%%%     Features box height: \the\fh\\
+%%%%     Features box height plus y sep: \the\dimexpr\fh+12pt\relax\\
+%%%%     Features node height: \the\tmpheight\\
+%%%%     Features rnode height: \the\dimexpr\ht\featuresnodebox+\dp\featuresnodebox\relax\\
+%%%%     Frogs too node height: 
+%%%%     \setnodeheight\tmpheight{frogs too}\the\tmpheight\\
+%%%%     \end{tabular}
+%%%%   };
 
 
  
