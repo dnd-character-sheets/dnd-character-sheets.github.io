@@ -1627,8 +1627,9 @@
     \advance\pgf@y by\ht\pgfnodeparttextbox%
     \pgfmathsetlength\pgf@ya{\pgfkeysvalueof{/pgf/inner ysep}}%
     \advance\pgf@y by \pgf@ya%
+    % outer ysep puts the southwest anchor below the drawn border
     \pgfmathsetlength\pgf@ya{\pgfkeysvalueof{/pgf/outer ysep}}%
-    \advance\pgf@y by \pgf@ya%
+    \advance\pgf@y by -\pgf@ya%
   }%
   %
   % Anchors
