@@ -138,14 +138,14 @@
   \expandafter\setbox\csname #1box\endcsname=\vbox{\parindent=0pt #2}%
 }
 
-% \setrnode[node options]{name}{node text} boxes a node.  The box spans
+% \setrnode{name}[node options]{node text} boxes a node.  The box spans
 % the node's anchors, not its ink, and the node takes the charsheet
 % picture's outer sep, so placing the box with an anchor draws the node
 % exactly where \node[that anchor] would in a charsheet.
-\newcommand\setrnode[3][]{%
-  \expandafter\setbox\csname #2nodebox\endcsname=%
+\NewDocumentCommand\setrnode{m O{} m}{%
+  \expandafter\setbox\csname #1nodebox\endcsname=%
     \hbox{\begin{tikzpicture}[outer sep=0pt]
-            \node (rnode) [#1] {#3};
+            \node (rnode) [#2] {#3};
             \pgfresetboundingbox
             \useasboundingbox (rnode.south west) rectangle (rnode.north east);
           \end{tikzpicture}}%
@@ -201,7 +201,7 @@
       \getDND{FEATURES}
       \end{featurestab}
    }%
-  \setrnode[widecolumn,fill=yellow]{features}
+  \setrnode{features}[widecolumn,fill=yellow]
      {\nodepart{label}FEATURES\nodepart{text}{\region{features}}}%
 }
 
