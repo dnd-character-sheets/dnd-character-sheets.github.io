@@ -134,8 +134,12 @@
   \expandafter\newbox\csname #1nodebox\endcsname
 }
 
+% \setregion and \setrnode interrupt any enclosing picture, so they
+% may be used inside a charsheet.
+
 \newcommand\setregion[2]{%
-  \expandafter\setbox\csname #1box\endcsname=\vbox{\parindent=0pt #2}%
+  \expandafter\setbox\csname #1box\endcsname=%
+    \vbox{\pgfinterruptpicture\parindent=0pt #2\endpgfinterruptpicture}%
 }
 
 % \setrnode{name}[node options]{node text} boxes a node.  The box spans
@@ -144,11 +148,13 @@
 % exactly where \node[that anchor] would in a charsheet.
 \NewDocumentCommand\setrnode{m O{} m}{%
   \expandafter\setbox\csname #1nodebox\endcsname=%
-    \hbox{\begin{tikzpicture}[outer sep=0pt]
+    \hbox{\pgfinterruptpicture
+          \begin{tikzpicture}[outer sep=0pt]
             \node (rnode) [#2] {#3};
             \pgfresetboundingbox
             \useasboundingbox (rnode.south west) rectangle (rnode.north east);
-          \end{tikzpicture}}%
+          \end{tikzpicture}%
+          \endpgfinterruptpicture}%
 }
 
 \newcommand\region[1]{%
