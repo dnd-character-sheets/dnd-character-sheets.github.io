@@ -407,6 +407,7 @@
         {\def\where{left of lower corner=of features}
          \setdeltax\sectionwidth{features.west}{stats background.west}
          \advance\sectionwidth by -\mynodedistance
+         \setDND{EQUIPMENT LEFT}{true}%
         }
         {\orpp\ifDNDtrue{EQUIPMENT LEFT}\ifDNDtrue{FEATURES BOTTOM}%
             {\def\where{left of lower corner=of features}
@@ -451,11 +452,21 @@
 }
 
 \path (equipment.north west) +(3mm,-\mynodedistance) coordinate (coin top left);
+\path (equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
 
-\coin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
-\coin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
-\coin{gp}{Au}{\color{grayed out}\getDND*{GP}}
-\coin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+\ifDNDtrue{EQUIPMENT LEFT}
+  {
+   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+  }
+  {  
+    \coin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+    \coin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+    \coin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+    \coin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+  }
   
 \setdeltax\sectionwidth{attacks.west}{stats background.east}
 \node (proficiency bonus)

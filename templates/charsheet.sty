@@ -2129,22 +2129,42 @@
     \gdef\nextstatloc{below=7mm of #1}%
 }
 
-\newcommand\fullcoinbox[4][]{% location-setter nodename label number
-  \node (preliminary #2) [coin,#1,fill=equipment] {#4};
+\newcommand\leftcoinbox[4][]{% location-setter nodename label number
+  \node (preliminary left #2) [coin,#1,fill=equipment] {#4};
   \node [dndbox,long octagon,long octagon end height=1.5mm,long
          octagon angle=45,fill=equipment, height=5mm, width=13mm,anchor=center]
-     at ($(preliminary #2.west)+(0pt,0pt)$)
-     {\hbox to 10mm{\hspace*{0mm}\small#3\hss}}
+     at ($(preliminary left #2.west)+(0pt,0pt)$)
+%     {{\hbox to 10mm{\hspace*{0mm}\small\smash[b]{#3}\hss}}}
+     {\raisebox{0.0pt}{\hbox to 10mm{\hss\small\smash[b]{#3}\hss\hspace*{5.7mm}}}}
      ;
-  \node (#2) [coin,#1,fill=equipment] {#4};
+  \node (left #2) [coin,#1,fill=equipment] {#4};
 }
 
-\newcommand\nextcoinloc{anchor=north west,at=(coin top left)}
-
-\newcommand\coin[3]{% name label number
-   \expandafter\fullcoinbox\expandafter[\nextcoinloc]{#1}{#2}{#3}%
-   \gdef\nextcoinloc{below=of #1}%
+\newcommand\rightcoinbox[4][]{% location-setter nodename label number
+  \node (preliminary right #2) [coin,#1,fill=equipment] {#4};
+  \node [dndbox,long octagon,long octagon end height=1.5mm,long
+         octagon angle=45,fill=equipment, height=5mm, width=13mm,anchor=center]
+     at ($(preliminary right #2.east)+(0pt,0pt)$)
+     {\hbox to 10mm{\hspace*{5.5mm}\hss\small\smash[b]{#3}\hss}}
+%     {\hbox to 10mm{\hss\small#3\hspace*{0mm}}}
+     ;
+  \node (right #2) [coin,#1,fill=equipment] {#4};
 }
+
+\newcommand\nextleftcoinloc{anchor=north west,at=(coin top left)}
+\newcommand\nextrightcoinloc{anchor=north east,at=(coin top right)}
+
+\newcommand\leftcoin[3]{% name label number
+   \expandafter\leftcoinbox\expandafter[\nextleftcoinloc]{#1}{#2}{#3}%
+   \gdef\nextleftcoinloc{below=of left #1}%
+}
+
+\newcommand\rightcoin[3]{% name label number
+   \expandafter\rightcoinbox\expandafter[\nextrightcoinloc]{#1}{#2}{#3}%
+   \gdef\nextrightcoinloc{below=of right #1}%
+}
+
+\let\coin=\leftcoin
 
 \newDND{AGE}
 \newDND{ALIGNMENT}
