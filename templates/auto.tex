@@ -22,6 +22,9 @@
 \newlength\widecolumntextwidth
 \setlength\widecolumntextwidth{\dimexpr 134mm-2\textmargin\relax}
 
+\newlength\narrowcolumntextwidth
+\setlength\narrowcolumntextwidth{\dimexpr 36mm-2\textmargin\relax}
+
 \tikzset{
   widecolumn/.style={
     labeled decorated stub rectangle,
@@ -58,7 +61,7 @@
   },
   narrowcolumn/.style={
     widecolumn,
-    text width=36mm-2\textmargin,
+    text width=\narrowcolumntextwidth,
   },
   initiative/.style={
     labeled decorated clipped rectangle,
