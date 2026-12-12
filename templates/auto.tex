@@ -173,10 +173,9 @@
   \expandafter\copy\csname #1nodebox\endcsname
 }
 
-\foreach \i in {splash, stats, proficiencies, hit, attacks, magic, features,
-                equipment left, equipment right
-              }
-  { \newregion{\i} }
+\foreach \i in {splash, stats, proficiencies, hit, attacks, magic,
+  features, equipment left, equipment right} {
+  \newregion{\i} }
 
 
 \begin{document}
