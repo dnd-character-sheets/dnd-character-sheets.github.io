@@ -173,7 +173,9 @@
   \expandafter\copy\csname #1nodebox\endcsname
 }
 
-\foreach \i in {splash, stats, proficiencies, hit, attacks, magic, features, equipment }
+\foreach \i in {splash, stats, proficiencies, hit, attacks, magic, features,
+                equipment left, equipment right
+              }
   { \newregion{\i} }
 
 
@@ -240,6 +242,46 @@
      {\nodepart{label}FEATURES\nodepart{text}{\region{features}}}%
 }
 
+
+\newdimen\coinspace
+\setlength\coinspace{21mm-5pt}
+
+\newcommand\equipmentContents[2]{% left and right space
+    \hspace*{#1}%  leave room for coins?
+       \begin{minipage}{\hsize-\coinspace}
+       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \else
+          \begin{multicols}{\rawgetDND{EQUIPMENT COLS}}
+       \fi
+       \small
+       \useDNDfont{EQUIPMENT}%
+        \begin{eqlist}%
+       \ifDNDnonempty{EQUIPMENT}
+          {\getDND{EQUIPMENT}}
+          {\item (Placeholder: Equipment will go here.)}%
+       \end{eqlist}
+       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \else
+         \end{multicols}
+       \fi
+       \end{minipage}\hspace*{#2}%
+}
+
+
+\whenDNDdefined{EQUIPMENT}{%
+  \setregion{equipment right}{%
+    \hsize=\widecolumntextwidth
+    \equipmentContents{\coinspace}{0pt}%
+  }
+  \setregion{equipment left}{%
+    \hsize=\narrowcolumntextwidth
+    \equipmentContents{0pt}{\coinspace}%
+  }
+  \setrnode{equipment right}[widecolumn,fill=equipment]
+      {\nodepart{label}EQUIPMENT\nodepart{text}{\region{equipment right}}}%
+  \setrnode{equipment left}[narrowcolumn,fill=equipment]
+      {\nodepart{label}EQUIPMENT\nodepart{text}{\region{equipment left}}}%
+}
 
 \noindent
 \begin{charsheet}[my charsheet]
