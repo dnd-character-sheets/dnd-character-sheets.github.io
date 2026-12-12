@@ -515,15 +515,37 @@
   \node (equipment) [draw=none,fill=none,left of lower corner=of features] {};
 }
 
+\setdeltax\sectionwidth{features.west}{stats background.west}
+\node (also equipment) [widecolumn,width=\sectionwidth-\mynodedistance,
+                        fill=equipment,
+                        decorated labeled clipped rectangle,
+                        minimum height=\sectionheight,
+                        text width=\sectionwidth-\mynodedistance-2\textmargin,
+                        below left corner=of stats background]
+       {\nodepart{label}EQUIPMENT%
+        \nodepart{text}\equipmentContents{4pt}{\coinspace}%
+       }
+      ;
+
+\path (also equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
+
+   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+
+
+
+
 \path (equipment.north west) +(3mm,-\mynodedistance) coordinate (coin top left);
 \path (equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
 
 \ifDNDtrue{EQUIPMENT LEFT}
   {
-   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
-   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
-   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
-   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+%   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+%   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+%   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+%   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
   }
   {  
     \coin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
