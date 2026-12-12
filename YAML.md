@@ -927,6 +927,12 @@ Accepts the same formula syntax as `SPELLS KNOWN` (see above).
 
 
 
+#### `STATS COMPRESSION`
+
+A string that is either `none`, `semi`, or `full`.
+It affects the height of the statistics section.  Default `none`.
+
+
 #### `STONES`
 
 A Boolean.  In some layouts, causes an extra page to be added that can be used 

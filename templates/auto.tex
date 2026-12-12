@@ -221,10 +221,13 @@
 \setregion*{stats}{%
   \def\nextstatloc{at={(0,0)}}%
   \begin{tikzpicture}[my charsheet]
-  \iftrue
-    \let\fullstatbox=\fullycompressedstatbox
-    \statseparation=6mm
-  \fi
+  \whenDNDeq{STATS COMPRESSION}{full}
+    {\let\fullstatbox=\fullycompressedstatbox
+     \statseparation=6mm
+    }
+  \whenDNDeq{STATS COMPRESSION}{semi}
+    {\let\fullstatbox=\semicompressedstatbox
+    }
   \dndstat{STRENGTH}{STR}
   \dndstat{DEXTERITY}{DEX}
   \dndstat{CONSTITUTION}{CON}

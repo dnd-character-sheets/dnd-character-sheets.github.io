@@ -1238,6 +1238,21 @@
 \@ifshortcuts{DNDfalse}
 \@ifshortcuts{DNDtrue}
 
+%-----------------------------------------------------------------
+% \ifDNDeq{<name>}{<string>}{<true>}{<false>}
+%    Returns true code if variable is defined and its value is <string>
+%-----------------------------------------------------------------
+\newcommand\ifDNDeq[4]{%
+  \def\@dnd@string{#2}%
+  \expandafter\ifx\csname dnd@val@#1\endcsname\@dnd@string
+    #3%
+  \else
+    #4%
+  \fi
+}
+\newcommand\whenDNDeq[3]{\ifDNDeq{#1}{#2}{#3}{}}
+\newcommand\unlessDNDeq[3]{\ifDNDeq{#1}{#2}{}{#3}}
+
 
 \newcommand\setDNDplayer[2]{%
   \expandafter\def\csname dnd@player@#1\endcsname{#2}%
@@ -2276,6 +2291,7 @@
 \newDND{SPELLCASTING ABILITY MODIFIER}
 \newDND{SPELLS KNOWN}
 \newDND{SPELLS PREPARED}
+\newDND{STATS COMPRESSION}
 \newDND{STONES} % include page of stuff by stones 
 \newDND{SUGGESTED MOTIVATIONS}
 \newDND{SUGGESTED NAMES}
@@ -2291,6 +2307,7 @@
 \setDNDfont{SORCERY POINTS}{\tiny}
 \setDNDfont{DEFAULT LABEL}{\footnotesize} % XXX not used
 \setDND{COLOR}{true}
+\setDND{STATS COMPRESSION}{none}
 
 \setDND{MAGIC SPACE}{}
 

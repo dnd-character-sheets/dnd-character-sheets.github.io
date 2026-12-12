@@ -649,6 +649,7 @@ local sheet_validation = ([[
     ?FEATURES SPACE,
     ?EQUIPMENT COLS:n[1..3],
     ?EQUIPMENT LEFT:b,
+    ?STATS COMPRESSION:'none'|'semi'|'full',
 
     ?STONES:b, -- use Alexandrian stones
 
