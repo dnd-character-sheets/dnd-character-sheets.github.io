@@ -37,6 +37,10 @@
      text width=,
      font=\sffamily\footnotesize,
   },
+  my charsheet/.style={
+    charsheet,
+    node distance=\mynodedistance,
+  },
   fullcolumn/.style={
     widecolumn,
     text width=\textwidth-\textmargin,
@@ -137,9 +141,11 @@
 % \setregion and \setrnode interrupt any enclosing picture, so they
 % may be used inside a charsheet.
 
-\newcommand\setregion[2]{%
-  \expandafter\setbox\csname #1box\endcsname=%
-    \vbox{\pgfinterruptpicture\parindent=0pt #2\endpgfinterruptpicture}%
+\NewDocumentCommand\setregion{smm}{% *{name}{contents}
+  \IfBooleanTF#1{\let\theregionbox\hbox}%
+                {\let\theregionbox\vbox}%
+  \expandafter\setbox\csname #2box\endcsname=%
+     \theregionbox{\pgfinterruptpicture\parindent=0pt #3\endpgfinterruptpicture}%
 }
 
 % \setrnode{name}[node options]{node text} boxes a node.  The box spans
@@ -212,9 +218,26 @@
 }
 
 
+\setregion*{stats}{%
+  \def\nextstatloc{at={(0,0)}}%
+  \begin{tikzpicture}[my charsheet]
+  \iftrue
+    \let\fullstatbox=\fullycompressedstatbox
+    \statseparation=6mm
+  \fi
+  \dndstat{STRENGTH}{STR}
+  \dndstat{DEXTERITY}{DEX}
+  \dndstat{CONSTITUTION}{CON}
+  \dndstat{INTELLIGENCE}{INT}
+  \dndstat{WISDOM}{WIS}
+  \dndstat{CHARISMA}{CHA}
+  \end{tikzpicture}%
+}
+
+
 \noindent
-\begin{charsheet}
-  \tikzset{node distance=\mynodedistance}
+\begin{charsheet}[my charsheet]
+%  \tikzset{node distance=\mynodedistance}
 
   \splashheader
 
@@ -355,43 +378,29 @@
      };
 }{\path (magic.south east) coordinate (features);} % anchor is to south east
 
-\setnodewidth\sectionwidth[statbox]
-\setnodeheight\sectionheight[statbox]
 \node (stats background) 
-      [stub rectangle,stub radius=6pt,fill=stats,width=\sectionwidth+2\mynodedistance+0.5\savingshieldwidth,
-       height=6\sectionheight+7\mynodedistance+24mm+5mm, % % * 4mm, ellipses
+      [stub rectangle,stub radius=6pt,
+       fill=stats,
        below left corner=of splash
-      ] { };
+      ] {\hbox{\fboxsep=1.5pt\fboxrule=0pt\hss\fbox{\hskip2pt\region{stats}}\hss}};
 
-\newcommand\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}
-
-%%%%%\whenDNDdefined{FEATURES}{
-%%%%%  \node (frogs) [inner sep=0pt, outer sep=0pt, below right corner=of attacks]
-%%%%%    {\rnode{features}};
-%%%%%}
-%%%%%\draw [fill=blue] (frogs.north) circle [radius=3mm];
-%%%%%\draw [fill=red] (frogs.north west) circle [radius=2mm];
-%%%%%\draw [fill=purple] (frogs.north east) circle [radius=2mm];
-%%%%
-%%%%\whenDNDdefined{FEATURES}{
-%%%%  \node (frogs too) [inner sep=0pt, outer sep=0pt, anchor=north west]
-%%%%    at (current page.west |- features.north)
-%%%%    {\rnode{features}};
-%%%%}
-%%%%
-%%%%\whenDNDdefined{FEATURES}{
-%%%%  \node (frogs three) [inner sep=0pt, outer sep=0pt, anchor=north east]
-%%%%    at (features.east)
-%%%%    {\rnode{features}};
-%%%%}
+\def\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}
 
 
-\dndstat{STRENGTH}{STR}
-\dndstat{DEXTERITY}{DEX}
-\dndstat{CONSTITUTION}{CON}
-\dndstat{INTELLIGENCE}{INT}
-\dndstat{WISDOM}{WIS}
-\dndstat{CHARISMA}{CHA}
+%\dndstat{STRENGTH}{STR}
+%\dndstat{DEXTERITY}{DEX}
+%\dndstat{CONSTITUTION}{CON}
+%\dndstat{INTELLIGENCE}{INT}
+%\dndstat{WISDOM}{WIS}
+%\dndstat{CHARISMA}{CHA}
+
+
+
+%\node (superstats) [anchor=north] at (stats background.south)
+%  {\fboxzero{\region{stats}}}
+%  ;
+
+
 
 \path (stats background.north -| attacks.west) ++(-\mynodedistance,0)
    coordinate (prof ne);
