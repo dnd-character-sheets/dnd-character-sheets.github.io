@@ -191,23 +191,28 @@
                   {\newcommand\splashfile{splash.png}}
 
 
-\setregion{proficiencies}{%
-     \setlength\hsize\narrowcolumntextwidth%
-     \linewidth=\hsize
-     \useDNDfont*{PROFICIENCIES}
-     \newif\ifprofs
-     \profsfalse
-     \whenDNDnonempty{PROFICIENCIES}\profstrue
-     \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
-     \begin{proflist}
-     \getDND*{PROFICIENCIES}
-     \whenDNDnonempty{PROFICIENCIES}{%
-         \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
-     \getDND*{SECONDARY PROFICIENCIES}
-     \relax
-     \ifprofs\else \item (No proficiencies listed.)\fi
-     \end{proflist}
+\newcommand\setProficiencies[1][]{%
+  \setregion{proficiencies}{%
+       \setlength\hsize\narrowcolumntextwidth%
+       \linewidth=\hsize
+       \useDNDfont*{PROFICIENCIES}
+       #1%   % ability to adjust fonts and so on
+       \newif\ifprofs
+       \profsfalse
+       \whenDNDnonempty{PROFICIENCIES}\profstrue
+       \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
+       \begin{proflist}
+       \getDND*{PROFICIENCIES}
+       \whenDNDnonempty{PROFICIENCIES}{%
+           \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
+       \getDND*{SECONDARY PROFICIENCIES}
+       \relax
+       \ifprofs\else \item (No proficiencies listed.)\fi
+       \end{proflist}
+  }%
 }
+
+\setProficiencies
 
 
 \setregion*{stats}{%
