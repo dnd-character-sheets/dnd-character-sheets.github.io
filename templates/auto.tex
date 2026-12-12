@@ -206,20 +206,6 @@
      \end{proflist}
 }
 
-\whenDNDdefined{FEATURES}{%
-  \setregion{features}{
-     \hsize=\widecolumntextwidth
-      \let\described=\feature
-      \let\describedColored=\featureColored
-      \useDNDfont*{FEATURES}%
-      \begin{featurestab}
-      \getDND{FEATURES}
-      \end{featurestab}
-   }%
-  \setrnode{features}[widecolumn,fill=yellow]
-     {\nodepart{label}FEATURES\nodepart{text}{\region{features}}}%
-}
-
 
 \setregion*{stats}{%
   \def\nextstatloc{at={(0,0)}}%
@@ -238,6 +224,20 @@
   \dndstat{WISDOM}{WIS}
   \dndstat{CHARISMA}{CHA}
   \end{tikzpicture}%
+}
+
+\whenDNDdefined{FEATURES}{%
+  \setregion{features}{
+     \hsize=\widecolumntextwidth
+      \let\described=\feature
+      \let\describedColored=\featureColored
+      \useDNDfont*{FEATURES}%
+      \begin{featurestab}
+      \getDND{FEATURES}
+      \end{featurestab}
+   }%
+  \setrnode{features}[widecolumn,fill=yellow]
+     {\nodepart{label}FEATURES\nodepart{text}{\region{features}}}%
 }
 
 
