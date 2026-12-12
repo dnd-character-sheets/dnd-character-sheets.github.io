@@ -2071,7 +2071,7 @@
 \newcommand\semicompressedstatbox[5][]{% location name number modifier saving-throw
   \node [semicompressed statbox,#1] (#2) {\Large \textsf{\signed{#4}}} ;
   \dndtoplabel{#2}{\tiny#2}
-  \node[draw,ellipse,ultra thick,width=10mm, height=7mm, fill=stats] at (#2.south) {\textsf{#3}};
+  \node[draw,ellipse,ultra thick,width=10mm, height=7mm, fill=stats] at (#2.south) {\small\textsf{#3}};
   \ifdndstatshield
     \node[draw,shield,shield text fraction=0.55,
           anchor=north,ultra thick,width=\savingshieldwidth, height=10mm, fill=stats,
@@ -2088,7 +2088,7 @@
   \node [fully compressed statbox,#1] (#2) {\Large \textsf{\signed{#4}}} ;
   \dndtoplabel{#2}{\tiny#2}
   \node[draw,ellipse,ultra thick,width=9mm, height=5.5mm, fill=stats] at (#2.south) 
-     {\smash{\vcenterbox{\textsf{#3}}}};
+     {\smash{\vcenterbox{\small\textsf{#3}}}};
   \ifdndstatshield
     \node[draw,shield,shield text fraction=0.55,
           anchor=north,ultra thick,width=\savingshieldwidth, height=10mm, fill=stats,
