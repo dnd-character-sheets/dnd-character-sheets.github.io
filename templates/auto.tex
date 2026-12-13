@@ -1,3 +1,331 @@
+% AUTOMATIC LAYOUT: SECOND DRAFT
+% ==============================
+%
+% Lay sections out on the sheet, ideally in one page, at least as good
+% as hand tuning and ideally better.
+%
+%
+% Page-level constraints
+% ----------------------
+%
+% Page 1 holds these regions:
+%
+%   fixed   splash, across the top
+%           hit points (max HP through hit dice), the right column under the splash
+%           proficiency bonus banner, the left area under the splash
+%   right   the right column under hit points, top to bottom:
+%             attacks, magic (if on page 1), features, equipment (if right)
+%   left    the left area under the splash:
+%             stats, at the far left
+%             proficiencies, between stats and the right column
+%             equipment (if left), across the whole left area, below both
+%
+% Equipment appears on exactly one side.  Magic appears on page 1 or, as
+% a last resort, alone on page 2 in two full-width columns.  Prefer two
+% pages only when a single page would leave a section too small to read.
+%
+% The regions above are laid out in one of three conventional shapes:
+%
+%   shape          magic             equipment
+%   caster         page 1            left
+%   martial        none or page 2    right
+%   martial-left   none or page 2    left, moved there to fit
+%
+% (Magic on page 1 with equipment right is technically possible but undesirable.)
+%
+% Widths are fixed.  Stats, proficiencies, and the right column never
+% change width; equipment left spans from the left edge of stats to the
+% right column.
+%
+% The relative heights of proficiencies and stats are unconstrained.
+% Proficiencies is normally shorter than stats, even when stats are 
+% compressed.  But a long proficiency list can be taller than even
+% a full-size stats block.
+%
+% There is never extra white space above magic.
+
+% Equipment constraints
+% ---------------------
+% 
+% When equipment is left, features and equipment sit on a
+% shared "shelf": their bottoms align, and they move as one.  The shelf
+% rises as high as both sides allow, so at least one side is tight
+% to the section above it, with a gap on the other side:
+%   left side tight   features are a gap below magic (or attacks)
+%   right side tight  equipment is a gap below stats or proficiencies,
+%                     whichever ends lower
+% Whatever room remains lies under the shelf, at the page bottom.
+%
+% Equipment is always tall enough for four coins.
+
+% Acceptable layout
+% -----------------
+%
+% A layout *fits* when
+%   - every region lies inside the text area,
+%   - neighboring regions are \mynodedistance apart ("gap" below),
+%   - the right column's stack fits between hit points and the page bottom,
+%   - equipment, when left, does not overlap with stats or proficiencies
+%
+% Fit can be achieved by these adjustments:
+%
+%   adjustment          values, preferred first        what it shortens
+%   ---------------------------------------------------------------------------
+%   magic placement     page 1, page 2                 right column
+%   section fonts       steps below each default       that section
+%   equipment side      starting side, other side      the side it leaves
+%   equipment columns   2, then more if readable       equipment
+%   feature rows        default spacing, then tighter  features
+%   stats compression   none ... full, quantized       stats
+%
+% Fonts.  The shrinkable sections are equipment, features, attacks, and
+% magic.  Each has a default (equipment \small, the others \normalsize)
+% and may drop one or two steps, never below \footnotesize.  Steps count
+% from each default.  No two shrinkable sections on page 1 are more than
+% one step apart, and shrinking spreads before it deepens: one step in
+% two sections beats two steps in one.
+%
+% Columns.  Equipment gets another column only while every column stays
+% long enough to read (at least COLUMN MINIMUM lines) and wide enough for
+% its font.  A smaller font can make acceptable a column count that is
+% not acceptable at the default font.
+%
+% Feature rows.  The space between feature rows may tighten from its
+% default toward a floor, in small steps.  It may also loosen to absorb
+% slack (below).
+%
+% Preferences, most important first:
+%   1. Magic on page 1.
+%   2. No font shrinking; every other adjustment comes first.
+%   3. The smallest largest step (spread before deepening).
+%   4. Shrink fewer sections.
+%   5. Shrink by fewer total steps.
+%   6. Shrink in this order: equipment, features, attacks, magic.
+%   7. Equipment on its starting side: left when magic is on page 1,
+%      right otherwise.
+%   8. Two equipment columns.
+%   9. Default spacing between feature rows.
+%  10. Less stats compression.
+%
+% Slack.  Once the shelf has risen, the looser side's slack needs a home.
+% Candidates, shown in the A/B PDFs:
+%   right side
+%     gap       between magic and features
+%     stretch   a frame grown to fill it: magic down, or features up
+%     loosen    feature rows spaced out, up to a cap; the rest as gap
+%   left side
+%     gap       between stats or proficiencies and equipment
+%     grow      equipment's frame grown upward
+%     fill      proficiencies grown down to a gap above equipment
+% When nothing forces otherwise, proficiencies end level with stats.
+%
+%
+% 2. ALGORITHM
+% ------------
+%
+%   draw the fixed regions: splash, hit points, banner
+%
+%   measure, lazily and once each:
+%     height[r, step]               each section r at each font step, framed
+%     height[equipment, step, side, columns]
+%     height[features, step, row spacing]
+%     height[proficiencies]         natural height
+%     height[stats, compression]
+%
+% NR: record of choices that determine a layout, fields ordered in a way
+%     that clarifies search order below
+%
+%   layout := the first layout in SEARCH ORDER that FITS
+%   if no layout fits:
+%     layout := the last one tried, and say so in the log
+%
+%   draw page 1 from the plan for the layout's shape (section 5),
+%     raising the shelf and giving slack its home
+%   if magic is on page 2, draw page 2
+%
+% SEARCH ORDER is lexicographic over the adjustments, outermost first:
+%
+%   magic placement    in  page 1, page 2
+%   fonts              in  FONT LADDER
+%   equipment side     in  starting side, other side
+%   equipment columns  in  2, 3, ...  (only counts that are readable)
+%   feature rows       in  default, tighter, ..., tightest
+%   stats compression  in  none, ..., full
+%
+% NR: describe in terms of record
+%
+% [NR: I'm lost here --->] The innermost adjustment is exhausted before the next one out changes, so a
+% adjustment's line is its rank: reordering the lines reorders the preferences.
+%
+% FONT LADDER lists step assignments to the shrinkable sections on page 1,
+% each within the one-step rule, ordered by preferences 3 to 6:
+%
+%   nothing shrunk
+%   equipment 1 | features 1 | attacks 1 | magic 1
+%   equipment+features 1 | equipment+attacks 1 | ... | attacks+magic 1
+%   ... three sections at 1 ...
+%   all at 1
+%   all at 1 except equipment 2 | ... except magic 2
+%   ... two sections at 2, the rest at 1 ...
+%   all at 2
+%
+% FITS(layout):
+%   right room := hit points.south - gap - page bottom
+%   left room  := min(stats.south,
+%                     banner.south - gap - height[proficiencies])
+%                 - gap - page bottom
+%   martial:
+%     height[attacks] + gap + height[features] + gap + height[equipment]
+%       <= right room
+%   caster and martial-left:
+%     above := height[attacks] + gap  (+ height[magic] + gap, if caster)
+%     shelf := min(right room - above - height[features],
+%                  left room - max(height[equipment], coin minimum))
+%     shelf >= 0
+%   (shelf is how far the shelf rises above the page bottom)
+%
+%
+% 3. TEX ABSTRACTIONS
+% -------------------
+%
+% Proposed names come first; alternatives are in brackets.
+%
+% Regions
+%   \setregion{features}{frame style}{contents} % NR: why no step parameter?
+%       Contents is typeset afresh for each font step and width, so it
+%       can be measured more than once.  The frame style is a TikZ style
+%       such as widecolumn.
+%   \regionheight{features}{step} % NR: I'm not seeing how this works
+%       Height of the framed region at that font step; measured once,
+%       then remembered.
+%   \placeregion{features}[TikZ placement]        [\drawregion, \putregion]
+%       Draws the region, framed, at the layout's font step, where told.
+%
+% Layout decisions, as keys under /layout
+%   /layout/shape              = caster | martial | martial-left
+%   /layout/magic              = page 1 | page 2
+%   /layout/equipment side     = left | right
+%   /layout/equipment columns  = 2 | 3 | 4
+%   /layout/feature row space  = a length
+%   /layout/stats compression  = a level
+%   /layout/<section> step     = 0 | 1 | 2
+%   \layout{equipment side} expands to the decision.
+%
+% Search
+%   \firstfit{adjustment = {values}, ...}{test}       [\searchlayouts, \chooselayout]
+%       Tries every assignment of values to adjustments, first adjustment outermost,
+%       and keeps the first for which test succeeds.  The order of the
+%       adjustments is the order of preference.
+%   \iflayoutfits{yes}{no}
+%       Built from \ifrightcolumnfits, \ifshelffits, \ifcolumnsreadable.
+%   \stackheight\dimen{attacks, magic, features}
+%       Sum of the regions' heights, plus a gap between neighbors.
+%
+% Shelf
+%   \raiseshelf{features}{magic}{equipment}{stats, proficiencies}
+%                                                 [\setshelf, \floatshelf]
+%       Defines coordinate (shelf): the page bottom, raised as far as both
+%       sides allow features (under magic) and equipment (under stats and
+%       proficiencies) to rise together.  It reads the measured heights,
+%       so it can come before proficiencies are placed.
+%
+% Placement, as TikZ keys
+%   in right column           x aligned with hit points
+%   in left area              x from the left margin to the right column
+%   stacked below=<node>      below=of <node>, the usual way to fill a column
+%   on shelf                  south on (shelf)
+%   span to=<node>            width that puts east a gap left of <node>.west
+%   fill down to=<node>       height that puts south a gap above <node>.north
+%   fill up to=<node>         height that puts north a gap below <node>.south
+%                             (for a region whose south is fixed)
+%   bottom level with=<node>  height that puts south level with <node>.south
+%   centered between=<a> and <b>
+%                             center halfway between <a>.south and <b>.north
+%
+%
+% 4. OPEN QUESTIONS AND TABLED ITEMS
+% ----------------------------------
+%
+%   - TABLED: manual controls (FONT keys, EQUIPMENT LEFT, EQUIPMENT COLS,
+%     STATS COMPRESSION, MAGIC SEPARATE, FEATURES BOTTOM, FEATURES SPACE,
+%     MAGIC SPACE) are ignored.  Once auto works, decide whether each is
+%     a fixed decision, a starting point, or obsolete.
+%   - COLUMN MINIMUM is 1.
+%   - Feature rows: how tight may they get, and how loose?  A row drawn
+%     by \describedColored does not grow a features frame when the row
+%     spacing grows, though the table inside does; find out why before
+%     counting on this adjustment.
+%     NR: I'm not following.
+%   - Font floor: put in PGF keys, e.g., font floor/equipment=\footnote,
+%     and so on for each section.  Then we can change it easily if necessary.
+%   - Does the one-step rule include a section in the other column, where
+%     shrinking it cannot help the column that overflows?
+%     NR: Unclear.  Not obvious what you mean by the one-step rule.
+%     But treating columns "mostly independently" sounds right.
+%   - Can attacks shrink?  Can proficiencies, which can bind the left side?
+%     I don't know about attacks.  Proficiencies can shrink, but with a
+%     floor of \small.
+%   - Bottom margin: once nothing is pushed to the
+%     page bottom, we can try a bottom margin of 4mm.
+%   - Where slack goes, and whether the shelf should rise: A/B tests.
+%   - What is unreadable: settle by asking.
+%
+%
+% 5. SAMPLE LAYOUTS
+% -----------------
+%
+% How page 1 would read with these abstractions.  Each shape is a short
+% plan; the search picks the shape and every decision the plan reads.
+% The fixed regions (splash, hit points, banner) come first in each.
+%
+% caster: magic on page 1, equipment left
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=hit points]
+%   \placeregion{magic}[in right column, stacked below=attacks]
+%   \raiseshelf{features}{magic}{equipment}{stats, proficiencies}
+%   \placeregion{features}[in right column, on shelf]
+%   \placeregion{equipment}[in left area, on shelf, span to=features]
+%   \placeregion{proficiencies}[stacked below=proficiency bonus,
+%                               bottom level with=stats]
+%
+% martial: no magic on page 1, equipment right
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=hit points]
+%   \placeregion{features}[in right column, stacked below=attacks]
+%   \placeregion{equipment}[in right column, stacked below=features]
+%   \placeregion{proficiencies}[stacked below=proficiency bonus,
+%                               bottom level with=stats]
+%
+% martial-left: no magic on page 1, equipment moved left
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=hit points]
+%   \raiseshelf{features}{attacks}{equipment}{stats, proficiencies}
+%   \placeregion{features}[in right column, on shelf]
+%   \placeregion{equipment}[in left area, on shelf, span to=features]
+%   \placeregion{proficiencies}[stacked below=proficiency bonus,
+%                               bottom level with=stats]
+%
+% page 2: magic moved off page 1
+%
+%   \placeregion{magic}[full width, stacked below=splash, two columns]
+%
+% A home for slack is a change to one line of a plan:
+%
+%   spread         \placeregion{magic}[in right column,
+%                                      centered between=attacks and features]
+%                  (placed after features)
+%   stretch magic  \placeregion{magic}[in right column, stacked below=attacks,
+%                                      fill down to=features]
+%   stretch feat.  \placeregion{features}[in right column, on shelf,
+%                                         fill up to=magic]
+%   grow equip.    \placeregion{equipment}[in left area, on shelf, span to=features,
+%                                          fill up to=stats]
+%   fill prof.     \placeregion{proficiencies}[stacked below=proficiency bonus,
+%                                              fill down to=equipment]
+
 \documentclass{article}
 \usepackage{charsheet-packages}
 \csname endofdump\endcsname
