@@ -1,0 +1,1444 @@
+% AUTOMATIC LAYOUT: THIRD DRAFT
+% =============================
+%
+% Lay sections out on the sheet, ideally in one page, at least as good
+% as hand tuning and ideally better.
+%
+%
+% 1. WHAT THE LAYOUT ACHIEVES
+% ---------------------------
+%
+% Page-level constraints
+%
+% Page 1 holds these regions:
+%
+%   fixed   splash, across the top
+%           hit points (max HP through hit dice), the right column under the splash
+%           proficiency bonus banner, the left area under the splash
+%   right   the right column under hit points, top to bottom:
+%             attacks, magic (if on page 1), features, equipment (if right)
+%   left    the left area under the splash:
+%             stats, at the far left
+%             proficiencies, between stats and the right column
+%             equipment (if left), across the whole left area, below both
+%
+% Equipment appears on exactly one side.  Magic appears on page 1 or, as
+% a last resort, alone on page 2 in two full-width columns, where it too
+% must fit.  Prefer two pages only when a single page would leave a
+% section too small to read.
+%
+% Widths are fixed.  Stats, proficiencies, and the right column never
+% change width; equipment left spans from the left edge of stats to the
+% right column.
+%
+% The relative heights of proficiencies and stats are unconstrained.
+% Proficiencies are normally shorter than stats, even compressed stats,
+% but a long proficiency list can be taller than full-size stats.
+%
+% There is never extra white space above magic.
+%
+% Equipment and the shelf
+%
+% When equipment is left, features (right) and equipment (left) may sit
+% on a shared shelf: their bottoms align, and they move as one.  The
+% shelf has a right height (features) and a left height (equipment), and
+% it rises as high as both sides allow, so at least one side is tight:
+% only the required gap separates it from the region above.  The other
+% side may have slack, space beyond the gap:
+%   left side tight    slack, if any, between magic (or attacks) and features
+%   right side tight   slack, if any, between equipment and stats or
+%                      proficiencies, whichever ends lower
+% Whatever room remains lies under the shelf, at the page bottom.  The
+% shelf is optional: features and equipment may instead each hang a gap
+% below whatever is above them.
+%
+% Equipment is always tall enough for four coins.
+%
+% Proficiencies end level with stats or, when it is higher, level with
+% the bottom of the right column (the last region in it).
+%
+% Acceptable layout
+%
+% A layout *fits* when
+%   - every region lies inside the text area,
+%   - neighboring regions are \mynodedistance apart ("gap" below),
+%   - the right column's stack fits between hit points and the page bottom,
+%   - equipment, when left, does not overlap stats or proficiencies, and
+%   - magic, when on page 2, fits on page 2.
+%
+% Adjustments
+%
+%   adjustment          values                          what it shortens
+%   ---------------------------------------------------------------------
+%   magic placement     page 1, page 2                  right column
+%   section fonts       steps below each default        that section
+%   equipment side      starting side, other side       the side it leaves
+%   equipment columns   2, 3, 4                         equipment
+%   row spacing         default, then tighter           features, magic
+%   stats compression   none ... full, continuous       stats
+%
+% Fonts.  Each shrinkable section has a default font and a floor, kept
+% as PGF keys so they are easy to change:
+%
+%   section         default         floor
+%   equipment       \small          \footnotesize
+%   features        \normalsize     \footnotesize
+%   attacks         \normalsize     \footnotesize
+%   magic           \normalsize     \footnotesize
+%   proficiencies   \normalsize     \small
+%
+% A section's step is how many sizes it sits below its default.  Columns
+% are treated mostly independently: within one column, no two sections'
+% steps differ by more than one (so magic may drop two steps only if the
+% other sections in its column have dropped at least one).
+%
+% Columns.  COLUMN MINIMUM is 1.
+%
+% Row spacing.  The space between feature rows, and between magic rows,
+% may tighten from its default toward a floor, in small steps, to fit;
+% it may also loosen to absorb slack (below).
+%
+% Stats compression is continuous, between full size and fully
+% compressed; it is set to the least compression that lets equipment
+% fit, then quantized.
+%
+% Cost.  Every adjustment adds to a layout's cost; among the layouts that
+% fit, the cheapest wins.  The weights are PGF keys:
+%
+%   /layout cost/magic on page 2    = 1000
+%   /layout cost/font step          = 10   per section, times step squared
+%   /layout cost/font order         = equipment 1, features 2, attacks 3,
+%                                     magic 4, proficiencies 5  (per step)
+%   /layout cost/equipment moved    = 3
+%   /layout cost/equipment column   = 2    per column beyond 2
+%   /layout cost/row tightening     = 1    per step
+%   /layout cost/stats compression  = 3    at full compression, prorated
+%
+% Squaring the steps makes shrinking spread before it deepens: one step
+% in each of two sections costs about 25, two steps in one section about
+% 45.  The font order only breaks ties between equal shrinks.  The
+% cheapest font shrink (11) costs more than moving equipment, two extra
+% columns, and full compression together (10).  Row tightening is
+% weighed against fonts only by its per-step cost: an open question.
+%
+% White space.  Once a layout fits, its slack needs a home.  Homes so far:
+%   right side
+%     space       between two regions
+%     above       between hit dice and attacks
+%     stretch     a frame grown to fill it: magic down, or features up
+%     loosen      feature and magic rows spaced out, up to a cap
+%   left side
+%     space       between stats or proficiencies and equipment
+%     grow        equipment's frame grown upward
+%     fill        proficiencies grown down to a gap above equipment
+%     fit stats   stats compressed only as much as equipment needs
+% White space enclosed on three sides is the most distracting; white
+% space at the page bottom, the least.  (See section 6.)
+%
+%
+% 2. ALGORITHM
+% ------------
+%
+%   draw the fixed regions: splash, hit points, banner
+%
+%   for every layout (every combination of adjustment values):
+%     measure the regions the layout needs, at its fonts and widths
+%       (each region is measured at most once per font, width, and row
+%       spacing; later layouts reuse the measurement)
+%     find its stats compression: the least that lets equipment fit
+%     if the layout fits and costs less than the best so far:
+%       remember it as the best so far
+%
+%   if no layout fits:
+%     use the one that overflows least, and say so in the log
+%
+%   set the layout record (the /layout keys) to the best layout
+%   draw page 1 from the plan for its shape (section 4)
+%   if magic is on page 2, draw page 2
+%
+% There are 2 magic placements, at most 108 font assignments (three steps
+% for features, attacks, and magic; two for equipment and proficiencies;
+% fewer after the one-step rule), 2 sides, 3 column counts, and a few row
+% spacings: a few thousand layouts, each judged by a handful of
+% additions on measured heights.
+%
+%
+% 3. TEX ABSTRACTIONS
+% -------------------
+%
+% Each entry says what it sets.  Alternatives to the proposed names are
+% in brackets.
+%
+% Layout record
+%   \setlayout{shape=caster, magic=page 1, features step=1, ...}
+%       Sets keys under /layout.
+%   \layout{features step}
+%       Expands to the value of /layout/features step.  Sets nothing.
+%
+% Regions
+%   \defineregion{features}{frame style}{contents}  [\declareregion]
+%       Defines the region's recipe: a TikZ frame style (widecolumn,
+%       ...) and contents that read their font from the layout record.
+%       Sets two macros; typesets nothing.
+%   \setregionheight\dimen{features}
+%       Sets \dimen to the framed height of features as the layout record
+%       says to set it (font step, width, row spacing).  The first time
+%       for each such setting, it typesets the region into a box and
+%       remembers the height in a macro; afterward it only reads that
+%       macro.
+%   \placeregion{features}[placement keys]
+%       Draws features, framed, in the current picture, as the layout
+%       record says, and names the node features.  Updates (right column
+%       so far) or (left area so far).  [\drawregion]
+%
+% Choice
+%   \choosecheapestlayout                           [\chooselayout]
+%       Tries every layout as in section 2 and sets the layout record to
+%       the cheapest one that fits.
+%   \iflayoutfits{yes}{no}
+%       Tests the layout in the record.  Sets nothing.
+%   \setlayoutcost\count
+%       Sets \count to the cost of the layout in the record.
+%
+% Coordinates (each defines a coordinate in the current picture)
+%   (right column so far), (left area so far)
+%       The bottom of the lowest region placed so far in each column;
+%       \placeregion moves them down.  Before anything is placed they are
+%       the bottom of hit points and of the splash.
+%   \higherof{name}{point}{point}, \lowerof{name}{point}{point}
+%       Defines coordinate name at whichever point is higher (lower).
+%   \hangpoint{name}{region}{point}
+%       Defines coordinate name where region's bottom would be if it hung
+%       a gap below point.
+%
+% Shelf
+%   \placeshelf{equipment}{features}
+%       Hangs equipment (left) under (left area so far) and features
+%       (right) under (right column so far), and places both on the lower
+%       of the two bottoms.  Places two regions; defines coordinate shelf.
+%       Equivalently:
+%         \hangpoint{left bottom}{equipment}{left area so far}
+%         \hangpoint{right bottom}{features}{right column so far}
+%         \lowerof{shelf}{left bottom}{right bottom}
+%         \placeregion{equipment}[in left area, bottom on=shelf]
+%         \placeregion{features}[in right column, bottom on=shelf]
+%       That is the same as: try the shelf below stats on the left; keep
+%       it if the right side has at least a gap; otherwise place it below
+%       the bottom of the right column.
+%
+% Placement keys.  Horizontal keys set only x and vertical keys set only
+% y; \placeregion combines them.  So keys may come in any order, and
+% stacking needs no left and right variants: the horizontal key says
+% which edge to align.
+%   horizontal
+%     in right column        east on the right column's east
+%     in left area           west on the left margin
+%     span to=<node>         width that puts east a gap left of <node>.west
+%     full width             across the text area
+%   vertical
+%     stacked below=<point>  north a gap below <point>
+%     stacked above=<point>  south a gap above <point>
+%     bottom on=<point>      south level with <point>
+%     bottom level with=<point>  as bottom on, but grows the frame down
+%                                from where its top was put
+%     fill down to=<point>   grows the frame down to a gap above <point>
+%     fill up to=<point>     grows the frame up to a gap below <point>
+%   other
+%     two columns            contents set in two columns
+%
+%
+% 4. SAMPLE LAYOUTS
+% -----------------
+%
+% How page 1 reads with these abstractions.  The fixed regions come
+% first in each plan; the layout record supplies fonts, widths, and the
+% shape.
+%
+% caster: magic on page 1, equipment left on a shelf
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=right column so far]
+%   \placeregion{magic}[in right column, stacked below=right column so far]
+%   \placeshelf{equipment}{features}
+%   \higherof{prof bottom}{stats.south}{right column so far}
+%   \placeregion{proficiencies}[in left area, stacked below=proficiency bonus,
+%                               bottom level with=prof bottom]
+%
+% caster, equipment right
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=right column so far]
+%   \placeregion{magic}[in right column, stacked below=right column so far]
+%   \placeregion{features}[in right column, stacked below=right column so far]
+%   \placeregion{equipment}[in right column, stacked below=right column so far]
+%   \higherof{prof bottom}{stats.south}{right column so far}
+%   \placeregion{proficiencies}[in left area, stacked below=proficiency bonus,
+%                               bottom level with=prof bottom]
+%
+% martial: no magic on page 1, equipment right
+%
+%   As caster with equipment right, without magic.
+%
+% martial-left: no magic on page 1, equipment left
+%
+%   As caster, without magic.
+%
+% Each home for slack changes a line or two:
+%
+%   decoupled       instead of \placeshelf:
+%                   \placeregion{features}[in right column,
+%                                          stacked below=right column so far]
+%                   \placeregion{equipment}[in left area, span to=features,
+%                                           stacked below=left area so far]
+%   above attacks   build the right column from the shelf up:
+%                   \placeshelf{equipment}{features}
+%                   \placeregion{magic}[in right column, stacked above=features]
+%                   \placeregion{attacks}[in right column, stacked above=magic]
+%   stretch magic   \placeregion{magic}[in right column,
+%                                       stacked below=right column so far,
+%                                       fill down to=features]
+%                   (after \placeshelf)
+%   grow equipment  \placeregion{equipment}[in left area, bottom on=shelf,
+%                                           fill up to=left area so far]
+%   fit stats       nothing changes in the plan; the record's compression
+%                   puts stats a gap above the shelf
+%
+% page 2: magic moved off page 1
+%
+%   \placeregion{magic}[full width, stacked below=splash, two columns]
+%
+%
+% 5. OPEN QUESTIONS AND TABLED ITEMS
+% ----------------------------------
+%
+%   - TABLED: manual controls (FONT keys, EQUIPMENT LEFT, EQUIPMENT COLS,
+%     STATS COMPRESSION, MAGIC SEPARATE, FEATURES BOTTOM, FEATURES SPACE,
+%     MAGIC SPACE) are ignored.  Once auto works, decide whether each is
+%     a fixed decision, a starting point, or obsolete.
+%   - Row spacing: how tight may rows get, and how loose?  Also: when a
+%     feature is drawn highlighted (cleric's War Priest, colored as an
+%     attack), wider row spacing makes the table of features taller but
+%     not the box around it, so that row cannot absorb slack.  Cause
+%     unknown.
+%   - COLUMN MINIMUM is 1: the fewest lines in an equipment column, or
+%     something else?  As the fewest lines, it rules nothing out, and the
+%     coin minimum already keeps equipment from being shallow.
+%   - Can attacks shrink?  (Unknown.)
+%   - Bottom margin: once nothing is pushed to the page bottom, try 4mm.
+%   - White space: should the cost include it, so that one search picks
+%     both the adjustments and the home for slack?
+%   - What is unreadable: settle by asking.
+%
+%
+% 6. A/B VERDICTS AND TEST CASES
+% ------------------------------
+%
+% Verdicts so far, from PDFs with alternatives on facing pages:
+%
+%   arana       Equipment right in three columns beats equipment left
+%               with stats fully compressed and equipment \footnotesize
+%               (acceptable); equipment left in \small is unacceptable.
+%   cleric      60mm of slack between magic and features is bad however
+%               it is spent (gap, spread, stretched frames).  Features
+%               belong right under magic; equipment probably right,
+%               under features.
+%   gwyndelle   Compressed stats with equipment \small: acceptable;
+%               better if stats and proficiencies grew to fill the gap
+%               above equipment.
+%   heavy       All on page 1 at the font floor: unacceptable.  Magic on
+%               page 2: page 1 acceptable, better with proficiencies
+%               ending level with equipment (the three-sided white block
+%               between stats, proficiencies, and equipment distracts);
+%               page 2 must fit, so magic shrinks there too.
+%   mario       Tuned (breaking the one-step rule) and rule-abiding with
+%               stats semi: both acceptable, the tuned one barely.  Best:
+%               stats scaled to leave exactly a gap above equipment.
+%   miriel      Features \small alone: barely acceptable.  Magic \small:
+%               better; better still with the shelf raised and stats
+%               and proficiencies meeting equipment, or with equipment
+%               stretched up, since stats are already full size.
+%   sorcerer    A raised shelf beats a shelf on the bottom.  Magic
+%               centered in the slack: bad.  Loosened feature rows: an
+%               improvement.  To try: white space between hit dice and
+%               attacks; equipment decoupled from features; magic rows
+%               loosened too.
+%
+% Test cases to keep: miriel (one shrink, a raised shelf, and a gap left
+% under full-size stats) and sorcerer (where slack should go).
+
+\documentclass{article}
+\usepackage{charsheet-packages}
+\csname endofdump\endcsname
+\articlesize{11pt}
+\usepackage{charsheet}
+\colorlet{grayed out}{white!70!black}
+
+\newcommand\scrm[1]{\textrm{\textsc{#1}}}
+
+\newcommand\bigstrut{\vrule width 0pt height 16pt depth 0pt }
+
+% Incomplete character support
+
+
+
+\newdimen\textmargin % amount subtracted from each side to get `text width`
+\textmargin=8pt
+
+\newdimen\mynodedistance
+\mynodedistance=7pt
+
+\newlength\widecolumntextwidth
+\setlength\widecolumntextwidth{\dimexpr 134mm-2\textmargin\relax}
+
+\newlength\narrowcolumntextwidth
+\setlength\narrowcolumntextwidth{\dimexpr 36mm-2\textmargin\relax}
+
+\tikzset{
+  widecolumn/.style={
+    labeled decorated stub rectangle,
+    text width=\widecolumntextwidth,
+    inner xsep=8pt,
+    ...
+  },
+}
+
+\tikzset{%
+  minimum label sep=6pt,
+  every label node part/.style={
+     text width=,
+     font=\sffamily\footnotesize,
+  },
+  my charsheet/.style={
+    charsheet,
+    node distance=\mynodedistance,
+  },
+  fullcolumn/.style={
+    widecolumn,
+    text width=\textwidth-\textmargin,
+  },
+  widecolumn/.style={
+    labeled decorated stub rectangle,
+    text width=\widecolumntextwidth,
+    inner xsep=8pt,
+    align=justify,
+    font={\rightskip=0pt plus 2em},
+    inner ysep=6pt,
+    outer xsep=0pt, % x placement is happening by hand
+    draw, line width=1.2pt,
+    stub radius=2.3mm,
+  },
+  narrowcolumn/.style={
+    widecolumn,
+    text width=\narrowcolumntextwidth,
+  },
+  initiative/.style={
+    labeled decorated clipped rectangle,
+%    minimum width=\hpwidth/3-10pt,
+    draw, line width=1.2pt,
+    fill=white,
+%    yseparated,
+    outer xsep=3pt,
+    minimum height=17mm,
+  },
+  dnd hit dice/.style={
+    dnd max hp,
+%    labeled decorated clipped rectangle,
+%    yseparated,
+%    minimum width=\hpwidth/2-5pt,
+    minimum height=18mm,
+    font=\footnotesize,
+  }
+}
+
+  
+
+\newcommand\fboxzero[1]{{\fboxsep=0pt \fbox{#1}}}
+
+
+\newcommand\splashheader{%
+  \node [dndbox,height=20mm,fill=playername,below=of top] (splash) 
+     {\includegraphics[width=\textwidth]{\splashfile}};
+
+  \colorlet{splashgray}{white!85.765!black}
+
+  \begingroup\sffamily
+
+  \newcommand\namestrut{\vrule width 0pt depth 1pt\relax}
+
+  \path ($(splash.south west)+(88mm,18.75mm)$) coordinate  (class field sw);
+  \path ($(splash.south west)+(88mm,9.7mm)$) coordinate  (race field sw);
+  \path ($(splash.south west)+(48mm,16mm)$) coordinate  (charname center);
+  \path ($(splash.south west)+(40mm,24mm)$) coordinate  (pregen left);
+ 
+
+  \ifDNDfalse{PREGENERATED}%
+    {\node [fill=splashgray,width=42mm,height=5mm,anchor=south west,at=(pregen left)] {};}
+    {}
+
+
+  \node [fill=splashfield,width=97mm,height=6mm,anchor=south west,at=(class field sw)] {};
+  \node [fill=splashfield,width=97mm,height=6mm,anchor=south west,at=(race field sw)] {};
+
+  \path (class field sw) +(0mm,0.6mm) coordinate (class sw);
+  \path (race field sw) +(0mm,0.6mm) coordinate (race sw);
+
+  \setDND{CLASS + LEVEL}{\getDND{CLASS} \getDND{LEVEL}} % use legacy layout below
+  \writesplash[at=(class sw)]{34mm}{CLASS + LEVEL}
+  \writesplash[right of base=1mm of CLASS + LEVEL]{28mm}{BACKGROUND}
+  \writesplash[right of base=1mm of BACKGROUND]{34mm}{PLAYER NAME}
+
+  \writesplash[at=(race sw)]{34mm}{RACE}
+  \writesplash[right of base=1mm of RACE]{34mm}{ALIGNMENT}
+  \writesplash[right of base=1mm of ALIGNMENT]{34mm}{EXPERIENCE POINTS}
+
+  \ifDNDdefined{CHARACTER NAME}
+{\node[at=(charname center),font={\rmfamily\LARGE\itshape},anchor=center]
+      {\getDND{CHARACTER NAME}\ifDNDnonempty{AGE}{ \Large (\getDND{AGE})}{}}
+      ;
+    }
+    {}
+
+}
+
+% \newbox\foo
+% \setbox\foo=\vbox{...}
+% \copy\foo
+
+\newcommand\newregion[1]{%
+  \expandafter\newbox\csname #1box\endcsname
+  \expandafter\newbox\csname #1nodebox\endcsname
+}
+
+% \setregion and \setrnode interrupt any enclosing picture and restore
+% LaTeX's meanings of \fill, \path, \draw, and TikZ's other picture
+% commands, so they may be used inside a charsheet.
+
+\NewDocumentCommand\setregion{smm}{% *{name}{contents}
+  \IfBooleanTF#1{\let\theregionbox\hbox}%
+                {\let\theregionbox\vbox}%
+  \expandafter\setbox\csname #2box\endcsname=%
+     \theregionbox{\pgfinterruptpicture\csname tikz@uninstallcommands\endcsname
+                   \parindent=0pt #3\endpgfinterruptpicture}%
+}
+
+% \setrnode{name}[node options]{node text} boxes a node.  The box spans
+% the node's anchors, not its ink, and the node takes the charsheet
+% picture's outer sep, so placing the box with an anchor draws the node
+% exactly where \node[that anchor] would in a charsheet.
+\NewDocumentCommand\setrnode{m O{} m}{%
+  \expandafter\setbox\csname #1nodebox\endcsname=%
+    \hbox{\pgfinterruptpicture\csname tikz@uninstallcommands\endcsname
+          \begin{tikzpicture}[outer sep=0pt]
+            \node (rnode) [#2] {#3};
+            \pgfresetboundingbox
+            \useasboundingbox (rnode.south west) rectangle (rnode.north east);
+          \end{tikzpicture}%
+          \endpgfinterruptpicture}%
+}
+
+\newcommand\region[1]{%
+  \expandafter\copy\csname #1box\endcsname
+}
+\newcommand\rnode[1]{%
+  \expandafter\copy\csname #1nodebox\endcsname
+}
+
+\foreach \i in {splash, stats, proficiencies, hit, attacks, magic,
+  features, equipment left, equipment right} {
+  \newregion{\i} }
+
+
+\begin{document}
+
+
+
+
+\input{stats}
+
+\DNDinit
+
+\ifDNDfalse{COLOR}{\newcommand\splashfile{splash-nocolor.png}\dndnocolor}
+                  {\newcommand\splashfile{splash.png}}
+
+
+\newcommand\setProficiencies[1][]{%
+  \setregion{proficiencies}{%
+       \setlength\hsize\narrowcolumntextwidth%
+       \linewidth=\hsize
+       \useDNDfont*{PROFICIENCIES}
+       #1%   % ability to adjust fonts and so on
+       \newif\ifprofs
+       \profsfalse
+       \whenDNDnonempty{PROFICIENCIES}\profstrue
+       \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
+       \begin{proflist}
+       \getDND*{PROFICIENCIES}
+       \whenDNDnonempty{PROFICIENCIES}{%
+           \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
+       \getDND*{SECONDARY PROFICIENCIES}
+       \relax
+       \ifprofs\else \item (No proficiencies listed.)\fi
+       \end{proflist}
+  }%
+}
+
+\setProficiencies
+
+
+\setregion*{stats}{%
+  \def\nextstatloc{at={(0,0)}}%
+  \begin{tikzpicture}[my charsheet]
+  \whenDNDeq{STATS COMPRESSION}{full}
+    {\let\fullstatbox=\fullycompressedstatbox
+     \statseparation=6mm
+    }
+  \whenDNDeq{STATS COMPRESSION}{semi}
+    {\let\fullstatbox=\semicompressedstatbox
+    }
+  \dndstat{STRENGTH}{STR}
+  \dndstat{DEXTERITY}{DEX}
+  \dndstat{CONSTITUTION}{CON}
+  \dndstat{INTELLIGENCE}{INT}
+  \dndstat{WISDOM}{WIS}
+  \dndstat{CHARISMA}{CHA}
+  \end{tikzpicture}%
+}
+
+\whenDNDdefined{FEATURES}{%
+  \setregion{features}{
+     \hsize=\widecolumntextwidth
+      \let\described=\feature
+      \let\describedColored=\featureColored
+      \useDNDfont*{FEATURES}%
+      \begin{featurestab}
+      \getDND{FEATURES}
+      \end{featurestab}
+   }%
+  \setrnode{features}[widecolumn,fill=yellow]
+     {\nodepart{label}FEATURES\nodepart{text}{\region{features}}}%
+}
+
+
+\newdimen\coinspace
+\setlength\coinspace{21mm-5pt}
+
+\newcommand\equipmentContents[2]{% left and right space
+    \hspace*{#1}%  leave room for coins?
+       \begin{minipage}{\hsize-\coinspace}
+       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \else
+          \begin{multicols}{\rawgetDND{EQUIPMENT COLS}}
+       \fi
+       \small
+       \useDNDfont{EQUIPMENT}%
+        \begin{eqlist}%
+       \ifDNDnonempty{EQUIPMENT}
+          {\getDND{EQUIPMENT}}
+          {\item (Placeholder: Equipment will go here.)}%
+       \end{eqlist}
+       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \else
+         \end{multicols}
+       \fi
+       \end{minipage}\hspace*{#2}%
+}
+
+
+\whenDNDdefined{EQUIPMENT}{%
+  \setregion{equipment right}{%
+    \hsize=\widecolumntextwidth
+    \equipmentContents{\coinspace}{0pt}%
+  }
+  \setregion{equipment left}{%
+    \hsize=\narrowcolumntextwidth
+    \equipmentContents{0pt}{\coinspace}%
+  }
+  \setrnode{equipment right}[widecolumn,fill=equipment]
+      {\nodepart{label}EQUIPMENT\nodepart{text}{\region{equipment right}}}%
+  \setrnode{equipment left}[narrowcolumn,fill=equipment]
+      {\nodepart{label}EQUIPMENT\nodepart{text}{\region{equipment left}}}%
+}
+
+\noindent
+\begin{charsheet}[my charsheet]
+%  \tikzset{node distance=\mynodedistance}
+
+  \splashheader
+
+\Large
+
+    \setnodeheight\sectionheight[dnd max hp]
+    \setnodeheight\tmpheight[dnd hit dice]
+    \advance\sectionheight by \tmpheight
+    \advance\sectionheight by 3\mynodedistance
+    \def\hdwidth{20mm}
+    \def\chpwidth{72mm}
+    \setlength\sectionwidth{\hdwidth+\chpwidth+3\mynodedistance}
+
+      \node (hpbackground) 
+        [outer sep=0pt,stub rectangle,fill=hit points background,below right corner=of splash,
+         width=\sectionwidth, height=\sectionheight] 
+       { };
+
+      \node (hitdice)
+             [dnd hit dice,labeled decorated clipped rectangle,width=\hdwidth,inside south east corner=of hpbackground,
+             font=\Large] 
+         {\nodepart{label}HIT DICE\nodepart{ctext}
+            \vrule height 8mm width 0pt\getDND*{HIT DICE}}
+         ;
+
+     \whenDNDdefined{LEVEL}{
+         \expandafter\ifnum\rawgetDND{LEVEL}<5
+           \node [at=(hitdice.north),anchor=north] 
+                {\expandafter\stackslots\expandafter{\rawgetDND{LEVEL}+1}};
+         \else
+           \expandafter\ifnum\rawgetDND{LEVEL}<9
+             \node [below=-0.5mm of hitdice.north] 
+                  {\expandafter\smallstackslots\expandafter{\rawgetDND{LEVEL}+1}};
+           \fi
+         \fi
+     }
+
+      \node (curhp)
+            [dnd hit dice,labeled decorated clipped rectangle,fill=white,width=\chpwidth,left=of hitdice,
+             ] 
+         { \nodepart{label}CURRENT HIT POINTS }
+         ;
+
+      \node [dnd max hp,above left corner=of curhp] 
+         (maxhp)
+         {\nodepart{label}MAX HP\nodepart{ctext}\getDND*{MAX HP}}
+         ;
+
+      \node (initiative)
+            [dnd max hp,right=of maxhp] 
+         {\nodepart{label}INITIATIVE\nodepart{ctext}\getDND*{INITIATIVE}}
+         ;
+
+%\node [draw,above=of initiative] % {\slotsliteral7};
+%              {\expandafter\stackslots\expandafter{\rawgetDND{LEVEL}+1}};
+
+
+      \node (speed)
+            [dnd max hp,right=of initiative] 
+         {\nodepart{label}SPEED\nodepart{ctext}\getDND*{SPEED}}
+         ;
+
+
+       \node (ac) [dnd max hp,shield,inner shield,draw,ultra thick,right=of speed,width=15mm,
+                   font=\Large,
+            ]
+      {\getDND*{ARMOR CLASS}}
+      ;
+      \node [above=3pt of ac.south] {\tinystacklabel{ARMOR}{CLASS}}
+      ;
+
+
+  \endgroup
+
+ \node (attacks) [widecolumn,fill=attacks,below right corner=of hpbackground]
+    {\nodepart{label}ATTACKS\nodepart{text}
+    \centering
+    \useDNDfont*{ATTACKS}
+    \noindent
+    \begin{attackstab}
+    \gdef\notesheader{\cline{2-4}}%
+    \gdef\notesheader{}%
+    \gdef\attacknote#1#2{}%  Just don't
+    \getDND*{ATTACKS}%
+    \end{attackstab}%
+    \renewenvironment{attacknotes}{\small\begin{multicols}{2}}{\end{multicols}}%
+    \renewcommand\attacknote[2]{%
+      {{\raggedright\smallskip\noindent\emph{#1:} {#2}\hangindent=1.5em \hangafter=1\par}}%
+    }%
+    \DNDattacknotes
+}
+  ;
+
+
+
+
+% \node (attacks) at (hpbackground.south west) {A};
+
+\andpp\ifDNDdefined{MAGIC}\ifDNDfalse{MAGIC SEPARATE}
+{
+  \node (magic) [widecolumn,below=of attacks,fill=magic]
+    {\nodepart{label}MAGIC\nodepart{text}
+     \featurespostspace=0pt
+     \centering
+     \useDNDfont{MAGIC}
+     \newcommand\spellslevellabel[2]{\multicolumn2{@{}l@{}}{\spellslevel[#2]{#1}}\\}%
+     \begin{featurestab}
+     \rawgetDND{MAGIC}
+     \end{featurestab}
+    }
+  ;
+}
+{\path (attacks.south east) coordinate (magic);} % anchor is to east
+
+  \newdimen\fh
+  \fh=\ht\featuresbox
+  \advance\fh by \dp\featuresbox
+  
+
+
+\ifDNDdefined{FEATURES}{
+  \ifDNDdefined{MAGIC}
+     {\def\where{anchor=south east,at=(current bounding box.south -| magic.east)}
+      \featurespostspace=3pt
+     }
+     {\ifDNDtrue{MAGIC SPACE}%
+          {\def\where{below right corner=\rawgetDND{MAGIC SPACE} of attacks}}%
+          {\def\where{below right corner=of attacks}}%
+      \whenDNDtrue{FEATURES BOTTOM}
+          {\def\where{anchor=south east,at=(current page.south -| attacks.east)}}%
+      \advance\featurespostspace by 2pt
+     }%
+   \whenDNDdefined{FEATURES SPACE}{\featurespostspace=\rawgetDND{FEATURES SPACE}}
+   \expandafter\node\expandafter[\where,widecolumn,fill=features] 
+     (features)
+     {\nodepart{label}FEATURES\nodepart{text}
+      {\region{features}}
+     };
+}{\path (magic.south east) coordinate (features);} % anchor is to south east
+
+\node (stats background) 
+      [stub rectangle,stub radius=6pt,
+       fill=stats,
+       below left corner=of splash
+      ] {\hbox{\fboxsep=1.5pt\fboxrule=0pt\hss\fbox{\hskip2pt\region{stats}}\hss}};
+
+\def\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}
+
+
+%\dndstat{STRENGTH}{STR}
+%\dndstat{DEXTERITY}{DEX}
+%\dndstat{CONSTITUTION}{CON}
+%\dndstat{INTELLIGENCE}{INT}
+%\dndstat{WISDOM}{WIS}
+%\dndstat{CHARISMA}{CHA}
+
+
+
+%\node (superstats) [anchor=north] at (stats background.south)
+%  {\fboxzero{\region{stats}}}
+%  ;
+
+
+
+\path (stats background.north -| attacks.west) ++(-\mynodedistance,0)
+   coordinate (prof ne);
+
+
+% \draw [red,thick] (prof circle west) circle [radius=3pt];
+
+
+
+% slots OK here
+
+\setnodeheight\tmpheight[coin]
+\setlength\sectionheight{4\tmpheight+5\mynodedistance}
+   % make room for four coin boxes
+
+\ifDNDdefined{EQUIPMENT}{%
+   \setnodewidth\sectionwidth[widecolumn]
+   \ifDNDdefined{MAGIC}
+        {\def\where{left of lower corner=of features}
+         \setdeltax\sectionwidth{features.west}{stats background.west}
+         \advance\sectionwidth by -\mynodedistance
+         \setDND{EQUIPMENT LEFT}{true}%
+        }
+        {\orpp\ifDNDtrue{EQUIPMENT LEFT}\ifDNDtrue{FEATURES BOTTOM}%
+            {\def\where{left of lower corner=of features}
+             \setdeltax\sectionwidth{features.west}{stats background.west}
+             \advance\sectionwidth by -\mynodedistance
+            }
+            {\def\where{below right corner=of features}}
+        }
+   \multicolsep=0pt
+   \expandafter\node\expandafter
+       [\where,widecolumn,fill=equipment,decorated labeled clipped rectangle,
+        minimum height=\sectionheight,
+        text width=\sectionwidth-2\textmargin,
+       ]
+       (equipment)
+     {
+       \nodepart{label}EQUIPMENT\nodepart{text}
+%       \medskip
+       \noindent
+       \hspace*{21mm-5pt}%  leave room for coins on left
+       \begin{minipage}{\hsize-21mm-5pt}
+       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \else
+          \begin{multicols}{\rawgetDND{EQUIPMENT COLS}}
+       \fi
+       \small
+       \useDNDfont{EQUIPMENT}%
+        \begin{eqlist}%
+       \ifDNDnonempty{EQUIPMENT}
+          {\getDND{EQUIPMENT}}
+          {\item (Placeholder: Equipment will go here.)}%
+       \end{eqlist}
+       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \else
+         \end{multicols}
+       \fi
+       \end{minipage}%
+     }
+    ;
+}{
+  \node (equipment) [draw=none,fill=none,left of lower corner=of features] {};
+}
+
+\setdeltax\sectionwidth{features.west}{stats background.west}
+\node (also equipment) [widecolumn,width=\sectionwidth-\mynodedistance,
+                        fill=equipment,
+                        decorated labeled clipped rectangle,
+                        minimum height=\sectionheight,
+                        text width=\sectionwidth-\mynodedistance-2\textmargin,
+                        below left corner=of stats background]
+       {\nodepart{label}EQUIPMENT%
+        \nodepart{text}\equipmentContents{4pt}{\coinspace}%
+       }
+      ;
+
+\path (also equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
+
+   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+
+
+
+
+\path (equipment.north west) +(3mm,-\mynodedistance) coordinate (coin top left);
+\path (equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
+
+\ifDNDtrue{EQUIPMENT LEFT}
+  {
+%   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+%   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+%   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+%   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+  }
+  {  
+    \coin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+    \coin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+    \coin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+    \coin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
+  }
+  
+\setdeltax\sectionwidth{attacks.west}{stats background.east}
+\node (proficiency bonus)
+      [proficiencies,decorated stub rectangle,
+       width=\sectionwidth-2\mynodedistance-5mm+2mm, % room for circle
+       height=8mm,
+       anchor=north east,
+       at=(prof ne),
+      ]
+   {}
+   ;
+\path (stats background.east) ++(\mynodedistance,0) ++(-2.5pt,0) coordinate (prof circle west);
+\node (proficiency circle) [anchor=west,proficiencies,circle,
+       width=10mm,height=10mm,line width=1.5pt,draw]
+       at (prof circle west |- proficiency bonus.center)
+      {\large\textsf{+\arabic{proficiency bonus}}};
+
+\draw [line width=0.5pt] (proficiency circle) circle [radius=4.2mm];
+
+% center the text in the visible space
+\setdeltax\tmpwidth{proficiency bonus.east}{proficiency circle.east}
+
+\path (proficiency circle.east) ++(0.5\tmpwidth,0)
+      ++(-1.1mm,0) % for inset
+      node {\tiny\textsf{PROFICIENCY BONUS}}
+      ;
+
+% proficiencies bottom should be stats background bottom or equipment
+% top, whatever is higher
+
+
+  \setdeltay\tmpheight{stats background.south}{equipment.north}
+  \advance\tmpheight by -\mynodedistance % allows space above equipment.north
+  \ifdim\tmpheight>0pt
+    \setdeltay\sectionheight{proficiency bonus.south}{stats background.south}
+    \advance\sectionheight by -\mynodedistance
+  \else
+    \setdeltay\sectionheight{proficiency bonus.south}{equipment.north}
+    \advance\sectionheight by -2\mynodedistance
+  \fi
+
+
+  \edef\ph{\the\ht\proficienciesbox}
+
+  \node (proficiencies)
+      [widecolumn,fill=proficiencies,
+       text width=\sectionwidth-2\mynodedistance-2\textmargin,
+       height=\sectionheight,
+       below right corner=of proficiency bonus,
+      ]
+   {\nodepart{label}PROFICIENCIES\nodepart{text}
+
+     \vspace*{-2pt} % too much inner ysep at the top
+     \region{proficiencies}%
+   }
+ ;
+
+
+
+%%%% \draw node (heights)
+%%%%   [below=of equipment]
+%%%%   { 
+%%%%     \setnodeheight\tmpheight{features}%
+%%%%     \begin{tabular}{l}
+%%%%     Features box height: \the\fh\\
+%%%%     Features box height plus y sep: \the\dimexpr\fh+12pt\relax\\
+%%%%     Features node height: \the\tmpheight\\
+%%%%     Features rnode height: \the\dimexpr\ht\featuresnodebox+\dp\featuresnodebox\relax\\
+%%%%     Frogs too node height: 
+%%%%     \setnodeheight\tmpheight{frogs too}\the\tmpheight\\
+%%%%     \end{tabular}
+%%%%   };
+
+
+ 
+
+
+
+%\node (motivation) [below=of proficiencies] 
+%  {\parbox{36mm}{\Large\centering\textit{\getDND*{MOTIVATION}}}}
+%  ;
+
+\node (motivations) [above=4.45mm of BACKGROUND.north] 
+  {\whenDNDnonempty{MOTIVATION}{\Large\textit{Motivation: \getDND*{MOTIVATION}}}}
+  ;
+
+% choose the first two nonempty from this list to display as upper and lower
+\firsttwoDNDnonempty{\upperdndlabel}{\upperdndcontents}{\lowerdndlabel}{\lowerdndcontents}{SORCERY POINTS,SENSES,SPELL DC,PASSIVE PERCEPTION}
+
+\def\sp{SORCERY POINTS}
+\ifx\upperdndlabel\sp
+  \edef\upperdndcontents{\noexpand\stackslots{\rawgetDND{SORCERY POINTS}}}%
+\fi
+
+\def\se{SENSES}
+\ifx\upperdndlabel\se
+  \def\upperdndcontents{\parbox{20mm}{\centering\rmfamily\small\textit{\getDND{SENSES}}}}%
+\fi
+
+%\show\pp
+%\show\upperdndlabel
+
+\setdeltax\tmpwidth{hpbackground.west}{proficiencies.east}
+\path (proficiencies.east) ++(0.5\tmpwidth,0) coordinate (special center);
+
+  \node (upper val)
+         [dnd max hp,width=28mm] 
+      at (special center |- maxhp.center)
+         {\nodepart{label}
+          \ifDNDfont{\upperdndlabel}{\useDNDfont{\upperdndlabel}}{}%
+          \hbox to 0pt{\hss\upperdndlabel\hss}%
+          \nodepart{ctext}
+          \Large\textsf{\upperdndcontents}}
+         ;
+
+\ifx\lowerdndlabel\empty\else
+
+   \node (lower val)
+      [dnd max hp,width=28mm]
+      at (special center |- curhp.center)
+      {\nodepart{label}
+       \ifDNDfont{\lowerdndlabel}{\useDNDfont{\lowerdndlabel}}{}%
+       \hbox to 0pt{\hss\lowerdndlabel\hss}%
+       \nodepart{ctext}
+       \Large\textsf{\lowerdndcontents}
+      }
+      ;
+
+\fi
+
+
+%\node [draw,above=of features] {\parbox{4in}{7 slots: minimum \minrows{7} rows\par \stackslots7\par\hbox{\slotsliteral3}}};
+
+
+\end{charsheet}
+
+\clearpage
+\noindent
+\rnode{features}
+
+\par
+
+\bigskip
+
+\noindent
+\begin{tikzpicture}
+\node[widecolumn,fill=features] {\region{features}};
+\end{tikzpicture}
+
+\clearpage
+
+
+
+\whenDNDtrue{MAGIC SEPARATE}{
+\begin{charsheet}
+  \tikzset{node distance=\mynodedistance}
+
+  \splashheader
+
+\endgroup
+
+  \node (magic) [fullcolumn,below right corner=of splash,fill=magic]
+    {\nodepart{label}MAGIC\nodepart{text}
+     \featurespostspace=2pt
+     \tabcolsep=2\tabcolsep
+     \centering
+     \useDNDfont{MAGIC}
+     % Two columns, breaking only before spell-level headers
+     \newcommand\spellslevellabel[2]{\featuresection{\spellslevel[#2]{#1}}}%
+     \begin{featurestab*}{2}
+     \rawgetDND{MAGIC}
+     \end{featurestab*}
+    }
+  ;
+
+\end{charsheet}
+
+}% MAGIC SEPARATE
+
+
+\whenDNDtrue{STONES}{
+
+% Equipment Weight Summary Page
+
+
+\clearpage
+
+\begin{charsheet}
+
+\sffamily
+
+
+% Define colors for capacity boxes
+\colorlet{carrying}{white}
+\colorlet{encumbered}{proficiencies}  % Use existing yellow from charsheet.sty
+\colorlet{heavilyencumbered}{magic}   % Use existing red from charsheet.sty
+\colorlet{unencumbered}{equipment}
+
+% Define height per tenth of stone for equipment slots
+\newdimen\tenthstoneheight
+\tenthstoneheight=8pt
+
+% Calculate carrying capacity thresholds (in tenths of stones)
+\newcounter{carryingCapacity}
+\newcounter{encumberedThreshold}
+\newcounter{heavilyEncumberedThreshold}
+
+\ifDNDnonempty{STR}{%
+  % Carrying capacity = STR score in stones (convert to tenths)
+  \setcounter{carryingCapacity}{\numexpr\rawgetDND{STR} * 10\relax}
+  
+  % Encumbered = 1/3 of carrying capacity, rounded down
+  \setcounter{encumberedThreshold}{\numexpr\rawgetDND{STR} * 10 / 3\relax}
+  
+  % Heavily encumbered = 2/3 of carrying capacity, rounded down  
+  \setcounter{heavilyEncumberedThreshold}{\numexpr\rawgetDND{STR} * 20 / 3\relax}
+}{%
+  % No STR defined - leave counters at zero
+}
+
+\node (banner) [below=of top]
+      {\LARGE{\textsf{\textbf{Equipment and Encumbrance by Stones%
+        \ifDNDnonempty{CHARACTER NAME}{ (\getDND{CHARACTER NAME})}{}}}}};
+
+% Calculate total weight (in tenths of stones)
+\newcounter{significantWeight}
+\withitemweight{\setcounter{significantWeight}}{HEAVY WEAPONS}
+\withitemweight{\addtocounter{significantWeight}}{NORMAL WEAPONS}
+\withitemweight{\addtocounter{significantWeight}}{SHIELDS}
+\withitemweight{\addtocounter{significantWeight}}{HEAVY ARMOR}
+\withitemweight{\addtocounter{significantWeight}}{MEDIUM ARMOR}
+\withitemweight{\addtocounter{significantWeight}}{LIGHT ARMOR}
+\withitemweight{\addtocounter{significantWeight}}{HEAVY ITEMS}
+
+\newcounter{remainingCapacity}
+\ifDNDnonempty{STR}{%
+  % Remaining = carrying capacity - significant weight (in tenths of stones)
+  \setcounter{remainingCapacity}{\numexpr\rawgetDND{STR} * 10 - \value{significantWeight}\relax}
+  % Convert to stones and multiply by 5 for line count
+  \setcounter{remainingCapacity}{\numexpr\value{remainingCapacity} * 5 / 10\relax}
+}{%
+  \setcounter{remainingCapacity}{0}
+}
+
+% Equipment slots box on the left with three-color backgrounds
+% First calculate positions for color transitions in terms of \tenthstoneheight
+\newcounter{greenLines}
+\newcounter{yellowLines}  
+\newcounter{redLines}
+
+\ifDNDnonempty{STR}{%
+  % Calculate how many lines each color region should have
+  % Total lines = 5 * remaining capacity (in stones)
+  % Use PGF arithmetic for truncation instead of \numexpr rounding
+  % \pgfmathtruncatemacro truncates toward zero, giving us floor division for positive numbers
+
+  %% use at most 43 slots
+  \pgfmathtruncatemacro{\greenlines}{
+    min(43, floor(((\value{encumberedThreshold}-\value{significantWeight})*5)/10))
+  }
+  % Clamp yellow to what's left
+  \pgfmathtruncatemacro{\yellowlines}{
+    max(0, min(43-\greenlines, floor(((\value{heavilyEncumberedThreshold}-\value{significantWeight})*5)/10)))
+  }
+  % Clamp red to what's left after green+yellow
+  \pgfmathtruncatemacro{\redlines}{
+    max(0, min(43-\greenlines-\yellowlines, ((\value{carryingCapacity}-\value{heavilyEncumberedThreshold})*5)/10))
+  }
+  \setcounter{greenLines}{\greenlines}
+  \setcounter{yellowLines}{\yellowlines}
+  \setcounter{redLines}{\redlines}
+}{%
+  \setcounter{greenLines}{0}%
+  \setcounter{yellowLines}{0}%
+  \setcounter{redLines}{0}%
+}
+
+% Calculate heights for each color region
+\newdimen\greenheight
+\newdimen\yellowheight
+\newdimen\redheight
+
+\greenheight=\numexpr2*\value{greenLines}\relax\tenthstoneheight
+\yellowheight=\numexpr2*\value{yellowLines}\relax\tenthstoneheight  
+\redheight=\numexpr2*\value{redLines}\relax\tenthstoneheight
+
+
+\path (top left) 
+ ++(0, -13mm)
+  node (slotstitle)
+    [slotblock,anchor=north west,fill=blue!10!white,minimum height=28pt] 
+  {\Large\textbf{Slotted Items}}
+  ;
+
+% Three capacity boxes centered below top
+\path (slotstitle.north east) ++(20pt,0)
+ node (carrying) [dndencumbrance,fill=carrying,anchor=north west]
+  {\nodepart{label}CARRYING CAPACITY\nodepart{ctext}
+   \Large\ifDNDnonempty{STR}{$\mathbf{\leq\renderstones{\arabic{carryingCapacity}}}$}{}
+  };
+
+\node (encumbered) [dndencumbrance,fill=encumbered,right=5mm of carrying] 
+  {\nodepart{label}ENCUMBERED\nodepart{ctext}
+   \Large\ifDNDnonempty{STR}{$\mathbf{\geq\renderstones{\arabic{encumberedThreshold}}}$}{emptyb
+  STR?}};
+
+\node (heavily) [dndencumbrance,fill=heavilyencumbered,right=5mm of encumbered]
+  {\nodepart{label}HEAVILY ENCUMBERED\nodepart{ctext}
+   \Large\ifDNDnonempty{STR}{$\mathbf{\geq \renderstones{\arabic{heavilyEncumberedThreshold}}}$}{}
+  };
+
+\node (e warning) [below=of encumbered] {\small(Speed drops by 10~ft)};
+\node (h warning) [below=of heavily,inner sep=2pt] {%
+  \hspace*{3mm}%
+  \begin{minipage}{40mm}\raggedright
+   \small
+   (Speed drops by 20~ft;
+   Disadvantage on ability checks, saving throws, and attack rolls that use \scrm{str}, \scrm{dex}, or \scrm{con}.)
+   \end{minipage}}
+  ;
+
+
+\path (slotstitle) coordinate (slotsbottom);
+
+\ifdim\greenheight>0pt
+
+  \node (slotgreen) [slotblock,fill=unencumbered,anchor=north west,
+                     minimum height=\greenheight]
+    at (slotstitle.south west) {} ;
+
+  \path (slotgreen.south west) coordinate (slotsbottom);
+
+
+  \ifdim\yellowheight>0pt
+
+     \node (slotyellow) [slotblock,fill=encumbered,anchor=north west,
+                        minimum height=\yellowheight]
+       at (slotgreen.south west) {} ;
+
+     \path (slotyellow.south west) coordinate (slotsbottom);
+
+
+     \ifdim\redheight>0pt
+
+        \node (slotred) [slotblock,fill=heavilyencumbered,anchor=north west,
+                           minimum height=\redheight]
+          at (slotyellow.south west) {} ;
+
+        \path (slotred.south west) coordinate (slotsbottom);
+
+
+
+     \fi
+  \fi
+\fi
+
+\foreach \deltay in {1,2,...,\numexpr\value{greenLines}+\value{yellowLines}+\value{redLines}\relax} {
+  \draw (slotstitle.south west)
+    ++(8pt,-\deltay*2*\tenthstoneheight)
+    -- ++(\slotblockwidth-16pt,0)
+   ;
+}
+
+\path (slotstitle.south west) ++(5pt,2pt) coordinate (lastslot);
+
+\begingroup
+  \newcommand\DNDitem[2]{%
+     \path (lastslot)
+       ++(0,-2\tenthstoneheight)
+       node [anchor=base west] (thisslot) {\color{grayed out}#1};
+     \path (thisslot.base west) coordinate (lastslot);
+  }
+  \doDNDitems{LIGHT WEAPONS}
+  \doDNDitems{SLOTTED ITEMS}
+\endgroup
+
+\path (slotsbottom) ++(1pt,2pt) coordinate (decor ll)
+      (slotstitle.north east) ++(-1pt,-2pt) coordinate (decor ur)
+  ;
+
+\node [draw,decorated stub rectangle,thick,
+    stub radius=2.3mm,
+    line width=1.2pt,
+        fit=(decor ll) (decor ur),
+      ]
+  (slots decoration)
+  {};
+
+
+%
+%  \foreach \thing in {{fish},{fowl},{fury}} {
+%     \node [anchor=north] at (lastslot.south) (thisslot) {\thing};
+%     \path (thisslot.south) coordinate (lastslot);
+%  }
+%
+
+
+%%%%    \node [dndbox,slotblock,below=5mm of heavy equipment,fill=equipment,inner sep=15pt] 
+%%%%       (worn items)
+%%%%    {
+%%%%      \def\arraystretch{1.32}%
+%%%%    %  \newcommand{\DNDitem}[2]{#1&$\mathbf{\renderstones{#2}}$&\stonesplural{#2}\crcr}%
+%%%%      \newcommand{\DNDitem}[2]{#1\crcr}%
+%%%%      \begin{tabular}{l}
+%%%%      \multicolumn1{c}{\bigstrut \Large \textbf{Worn Items}}\\[5pt]
+%%%%      % Local definition of \DNDitem for display
+%%%%      % Display all significant equipment items
+%%%%      \doDNDitems{WORN ITEMS}%
+%%%%    %  Z\crcr
+%%%%    %  \midrule
+%%%%    %  \doDNDitems{SLOTTED ITEMS}%
+%%%%    %  Total&$\mathbf{\renderstones{\value{significantWeight}}}$&\stonesplural{\value{significantWeight}}\\
+%%%%      \end{tabular}%
+%%%%    };
+
+%\path (heavily.east |- h warning.south) coordinate (h warning r);
+
+\node [dndbox,slotblock,anchor=south east,at=(heavily.east |- slots decoration.south),
+       fill=equipment,minimum height= 74\tenthstoneheight]
+  (small items)
+  { }
+;
+
+\node [below top=5mm of small items,minimum width=\slotblockwidth] (smalltitle) {\Large\textbf{Small Items}};
+
+\foreach \deltay in {1,2,...,34} {
+  \draw (smalltitle.south west)
+    ++(12pt,-\deltay*2*\tenthstoneheight)
+    -- ++(\slotblockwidth-24pt,0)
+   ;
+}
+
+\begingroup
+  \path (smalltitle.south west) ++(9pt, 2pt) coordinate (lastslot);
+  \newcommand\DNDitem[2]{%
+     \path (lastslot)
+       ++(0,-2\tenthstoneheight)
+       node [anchor=base west] (thisslot) {\color{black!30!white}#1};
+     \path (thisslot.base west) coordinate (lastslot);
+  }
+  \doDNDitems{SMALL ITEMS}
+\endgroup
+
+
+% Equipment weight breakdown table
+\node [dndbox,anchor=north west,at=(carrying.west |- small items.north),fill=equipment,inner sep=15pt,width=\slotblockwidth] 
+   (heavy equipment)
+{
+  \def\arraystretch{1.32}%
+  \newcommand{\DNDitem}[2]{#1&$\mathbf{\renderstones{#2}}$&\stonesplural{#2}\\}%
+  \begin{tabular}{lr@{~}l}
+  \multicolumn3{c}{\bigstrut \Large \textbf{Heavy Equipment}}\\[5pt]
+  \doDNDitems{HEAVY WEAPONS}%
+  \doDNDitems{NORMAL WEAPONS}%
+  \doDNDitems{SHIELDS}%
+  \doDNDitems{HEAVY ARMOR}%
+  \doDNDitems{MEDIUM ARMOR}%
+  \doDNDitems{LIGHT ARMOR}%
+  \doDNDitems{HEAVY ITEMS}%
+  \midrule
+  Total&$\mathbf{\renderstones{\value{significantWeight}}}$&\stonesplural{\value{significantWeight}}\\
+  \end{tabular}%
+};
+
+\begingroup
+  \let\ifstored=\iffalse
+  \newcommand\DNDitem[2]{\let\ifstored=\iftrue}
+  \doDNDitems{STORED ITEMS}
+
+  \ifstored
+
+     \node [dndbox,width=\slotblockwidth,below=10mm of heavy equipment,fill=equipment,inner sep=15pt] 
+        (in storage)
+     {
+       \def\arraystretch{1.32}%
+       \renewcommand{\DNDitem}[2]{#1\\}%
+       \begin{tabular*}{\slotblockwidth-30pt}{@{}l@{}}
+%       \multicolumn1{c}{\hfil\bigstrut \Large \textbf{In Storage}\hfil}\\[5pt]
+       \rlap{\hbox to \slotblockwidth{\hss\bigstrut \Large \textbf{In Storage}\hss\kern30pt}}\\[5pt]
+       \doDNDitems{STORED ITEMS}%
+       \end{tabular*}%
+     };
+
+  \fi
+\endgroup
+
+
+
+\node [slotblock,anchor=south west,inner sep=0pt]
+  at (slots decoration.south -| heavy equipment.west)
+  {\Large\begin{tabular}{@{}l@{ = }l@{}}
+   1 Slot &Bundle of up to 20\\
+   \multicolumn1{@{}l@{}}{}&identical items, \emph{or}\\[3pt]
+   \multicolumn1{@{}l@{}}{}&150~coins, \emph{or}\\[3pt]
+   \multicolumn1{@{}l@{}}{}&1 stowed weapon\\[8pt]
+   5 Slots&1 Stone\\
+  \end{tabular}}
+;
+   
+
+
+  
+\end{charsheet}
+}
+
+\whenDNDtrue{VALIDATION ERRORS}
+{
+\section{Validation errors}
+\begin{itemize}
+\getDND{VALIDATION ERRORS}
+\end{itemize}
+}
+
+\end{document}
