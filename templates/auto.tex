@@ -1,12 +1,14 @@
-% AUTOMATIC LAYOUT: SECOND DRAFT
-% ==============================
+% AUTOMATIC LAYOUT: THIRD DRAFT
+% =============================
 %
 % Lay sections out on the sheet, ideally in one page, at least as good
 % as hand tuning and ideally better.
 %
 %
+% 1. WHAT THE LAYOUT ACHIEVES
+% ---------------------------
+%
 % Page-level constraints
-% ----------------------
 %
 % Page 1 holds these regions:
 %
@@ -21,103 +23,117 @@
 %             equipment (if left), across the whole left area, below both
 %
 % Equipment appears on exactly one side.  Magic appears on page 1 or, as
-% a last resort, alone on page 2 in two full-width columns.  Prefer two
-% pages only when a single page would leave a section too small to read.
-%
-% The regions above are laid out in one of three conventional shapes:
-%
-%   shape          magic             equipment
-%   caster         page 1            left
-%   martial        none or page 2    right
-%   martial-left   none or page 2    left, moved there to fit
-%
-% (Magic on page 1 with equipment right is technically possible but undesirable.)
+% a last resort, alone on page 2 in two full-width columns, where it too
+% must fit.  Prefer two pages only when a single page would leave a
+% section too small to read.
 %
 % Widths are fixed.  Stats, proficiencies, and the right column never
 % change width; equipment left spans from the left edge of stats to the
 % right column.
 %
 % The relative heights of proficiencies and stats are unconstrained.
-% Proficiencies is normally shorter than stats, even when stats are 
-% compressed.  But a long proficiency list can be taller than even
-% a full-size stats block.
+% Proficiencies are normally shorter than stats, even compressed stats,
+% but a long proficiency list can be taller than full-size stats.
 %
 % There is never extra white space above magic.
-
-% Equipment constraints
-% ---------------------
-% 
-% When equipment is left, features and equipment sit on a
-% shared "shelf": their bottoms align, and they move as one.  The shelf
-% rises as high as both sides allow, so at least one side is tight
-% to the section above it, with a gap on the other side:
-%   left side tight   features are a gap below magic (or attacks)
-%   right side tight  equipment is a gap below stats or proficiencies,
-%                     whichever ends lower
-% Whatever room remains lies under the shelf, at the page bottom.
+%
+% Equipment and the shelf
+%
+% When equipment is left, features (right) and equipment (left) may sit
+% on a shared shelf: their bottoms align, and they move as one.  The
+% shelf has a right height (features) and a left height (equipment), and
+% it rises as high as both sides allow, so at least one side is tight:
+% only the required gap separates it from the region above.  The other
+% side may have slack, space beyond the gap:
+%   left side tight    slack, if any, between magic (or attacks) and features
+%   right side tight   slack, if any, between equipment and stats or
+%                      proficiencies, whichever ends lower
+% Whatever room remains lies under the shelf, at the page bottom.  The
+% shelf is optional: features and equipment may instead each hang a gap
+% below whatever is above them.
 %
 % Equipment is always tall enough for four coins.
-
+%
+% Proficiencies end level with stats or, when it is higher, level with
+% the bottom of the right column (the last region in it).
+%
 % Acceptable layout
-% -----------------
 %
 % A layout *fits* when
 %   - every region lies inside the text area,
 %   - neighboring regions are \mynodedistance apart ("gap" below),
 %   - the right column's stack fits between hit points and the page bottom,
-%   - equipment, when left, does not overlap with stats or proficiencies
+%   - equipment, when left, does not overlap stats or proficiencies, and
+%   - magic, when on page 2, fits on page 2.
 %
-% Fit can be achieved by these adjustments:
+% Adjustments
 %
-%   adjustment          values, preferred first        what it shortens
-%   ---------------------------------------------------------------------------
-%   magic placement     page 1, page 2                 right column
-%   section fonts       steps below each default       that section
-%   equipment side      starting side, other side      the side it leaves
-%   equipment columns   2, then more if readable       equipment
-%   feature rows        default spacing, then tighter  features
-%   stats compression   none ... full, quantized       stats
+%   adjustment          values                          what it shortens
+%   ---------------------------------------------------------------------
+%   magic placement     page 1, page 2                  right column
+%   section fonts       steps below each default        that section
+%   equipment side      starting side, other side       the side it leaves
+%   equipment columns   2, 3, 4                         equipment
+%   row spacing         default, then tighter           features, magic
+%   stats compression   none ... full, continuous       stats
 %
-% Fonts.  The shrinkable sections are equipment, features, attacks, and
-% magic.  Each has a default (equipment \small, the others \normalsize)
-% and may drop one or two steps, never below \footnotesize.  Steps count
-% from each default.  No two shrinkable sections on page 1 are more than
-% one step apart, and shrinking spreads before it deepens: one step in
-% two sections beats two steps in one.
+% Fonts.  Each shrinkable section has a default font and a floor, kept
+% as PGF keys so they are easy to change:
 %
-% Columns.  Equipment gets another column only while every column stays
-% long enough to read (at least COLUMN MINIMUM lines) and wide enough for
-% its font.  A smaller font can make acceptable a column count that is
-% not acceptable at the default font.
+%   section         default         floor
+%   equipment       \small          \footnotesize
+%   features        \normalsize     \footnotesize
+%   attacks         \normalsize     \footnotesize
+%   magic           \normalsize     \footnotesize
+%   proficiencies   \normalsize     \small
 %
-% Feature rows.  The space between feature rows may tighten from its
-% default toward a floor, in small steps.  It may also loosen to absorb
-% slack (below).
+% A section's step is how many sizes it sits below its default.  Columns
+% are treated mostly independently: within one column, no two sections'
+% steps differ by more than one (so magic may drop two steps only if the
+% other sections in its column have dropped at least one).
 %
-% Preferences, most important first:
-%   1. Magic on page 1.
-%   2. No font shrinking; every other adjustment comes first.
-%   3. The smallest largest step (spread before deepening).
-%   4. Shrink fewer sections.
-%   5. Shrink by fewer total steps.
-%   6. Shrink in this order: equipment, features, attacks, magic.
-%   7. Equipment on its starting side: left when magic is on page 1,
-%      right otherwise.
-%   8. Two equipment columns.
-%   9. Default spacing between feature rows.
-%  10. Less stats compression.
+% Columns.  COLUMN MINIMUM is 1.
 %
-% Slack.  Once the shelf has risen, the looser side's slack needs a home.
-% Candidates, shown in the A/B PDFs:
+% Row spacing.  The space between feature rows, and between magic rows,
+% may tighten from its default toward a floor, in small steps, to fit;
+% it may also loosen to absorb slack (below).
+%
+% Stats compression is continuous, between full size and fully
+% compressed; it is set to the least compression that lets equipment
+% fit, then quantized.
+%
+% Cost.  Every adjustment adds to a layout's cost; among the layouts that
+% fit, the cheapest wins.  The weights are PGF keys:
+%
+%   /layout cost/magic on page 2    = 1000
+%   /layout cost/font step          = 10   per section, times step squared
+%   /layout cost/font order         = equipment 1, features 2, attacks 3,
+%                                     magic 4, proficiencies 5  (per step)
+%   /layout cost/equipment moved    = 3
+%   /layout cost/equipment column   = 2    per column beyond 2
+%   /layout cost/row tightening     = 1    per step
+%   /layout cost/stats compression  = 3    at full compression, prorated
+%
+% Squaring the steps makes shrinking spread before it deepens: one step
+% in each of two sections costs about 25, two steps in one section about
+% 45.  The font order only breaks ties between equal shrinks.  The
+% cheapest font shrink (11) costs more than moving equipment, two extra
+% columns, and full compression together (10).  Row tightening is
+% weighed against fonts only by its per-step cost: an open question.
+%
+% White space.  Once a layout fits, its slack needs a home.  Homes so far:
 %   right side
-%     gap       between magic and features
-%     stretch   a frame grown to fill it: magic down, or features up
-%     loosen    feature rows spaced out, up to a cap; the rest as gap
+%     space       between two regions
+%     above       between hit dice and attacks
+%     stretch     a frame grown to fill it: magic down, or features up
+%     loosen      feature and magic rows spaced out, up to a cap
 %   left side
-%     gap       between stats or proficiencies and equipment
-%     grow      equipment's frame grown upward
-%     fill      proficiencies grown down to a gap above equipment
-% When nothing forces otherwise, proficiencies end level with stats.
+%     space       between stats or proficiencies and equipment
+%     grow        equipment's frame grown upward
+%     fill        proficiencies grown down to a gap above equipment
+%     fit stats   stats compressed only as much as equipment needs
+% White space enclosed on three sides is the most distracting; white
+% space at the page bottom, the least.  (See section 6.)
 %
 %
 % 2. ALGORITHM
@@ -125,206 +141,230 @@
 %
 %   draw the fixed regions: splash, hit points, banner
 %
-%   measure, lazily and once each:
-%     height[r, step]               each section r at each font step, framed
-%     height[equipment, step, side, columns]
-%     height[features, step, row spacing]
-%     height[proficiencies]         natural height
-%     height[stats, compression]
+%   for every layout (every combination of adjustment values):
+%     measure the regions the layout needs, at its fonts and widths
+%       (each region is measured at most once per font, width, and row
+%       spacing; later layouts reuse the measurement)
+%     find its stats compression: the least that lets equipment fit
+%     if the layout fits and costs less than the best so far:
+%       remember it as the best so far
 %
-% NR: record of choices that determine a layout, fields ordered in a way
-%     that clarifies search order below
-%
-%   layout := the first layout in SEARCH ORDER that FITS
 %   if no layout fits:
-%     layout := the last one tried, and say so in the log
+%     use the one that overflows least, and say so in the log
 %
-%   draw page 1 from the plan for the layout's shape (section 5),
-%     raising the shelf and giving slack its home
+%   set the layout record (the /layout keys) to the best layout
+%   draw page 1 from the plan for its shape (section 4)
 %   if magic is on page 2, draw page 2
 %
-% SEARCH ORDER is lexicographic over the adjustments, outermost first:
-%
-%   magic placement    in  page 1, page 2
-%   fonts              in  FONT LADDER
-%   equipment side     in  starting side, other side
-%   equipment columns  in  2, 3, ...  (only counts that are readable)
-%   feature rows       in  default, tighter, ..., tightest
-%   stats compression  in  none, ..., full
-%
-% NR: describe in terms of record
-%
-% [NR: I'm lost here --->] The innermost adjustment is exhausted before the next one out changes, so a
-% adjustment's line is its rank: reordering the lines reorders the preferences.
-%
-% FONT LADDER lists step assignments to the shrinkable sections on page 1,
-% each within the one-step rule, ordered by preferences 3 to 6:
-%
-%   nothing shrunk
-%   equipment 1 | features 1 | attacks 1 | magic 1
-%   equipment+features 1 | equipment+attacks 1 | ... | attacks+magic 1
-%   ... three sections at 1 ...
-%   all at 1
-%   all at 1 except equipment 2 | ... except magic 2
-%   ... two sections at 2, the rest at 1 ...
-%   all at 2
-%
-% FITS(layout):
-%   right room := hit points.south - gap - page bottom
-%   left room  := min(stats.south,
-%                     banner.south - gap - height[proficiencies])
-%                 - gap - page bottom
-%   martial:
-%     height[attacks] + gap + height[features] + gap + height[equipment]
-%       <= right room
-%   caster and martial-left:
-%     above := height[attacks] + gap  (+ height[magic] + gap, if caster)
-%     shelf := min(right room - above - height[features],
-%                  left room - max(height[equipment], coin minimum))
-%     shelf >= 0
-%   (shelf is how far the shelf rises above the page bottom)
+% There are 2 magic placements, at most 108 font assignments (three steps
+% for features, attacks, and magic; two for equipment and proficiencies;
+% fewer after the one-step rule), 2 sides, 3 column counts, and a few row
+% spacings: a few thousand layouts, each judged by a handful of
+% additions on measured heights.
 %
 %
 % 3. TEX ABSTRACTIONS
 % -------------------
 %
-% Proposed names come first; alternatives are in brackets.
+% Each entry says what it sets.  Alternatives to the proposed names are
+% in brackets.
+%
+% Layout record
+%   \setlayout{shape=caster, magic=page 1, features step=1, ...}
+%       Sets keys under /layout.
+%   \layoutchoice{features step}
+%       Expands to the value of /layout/features step.  Sets nothing.
 %
 % Regions
-%   \setregion{features}{frame style}{contents} % NR: why no step parameter?
-%       Contents is typeset afresh for each font step and width, so it
-%       can be measured more than once.  The frame style is a TikZ style
-%       such as widecolumn.
-%   \regionheight{features}{step} % NR: I'm not seeing how this works
-%       Height of the framed region at that font step; measured once,
-%       then remembered.
-%   \placeregion{features}[TikZ placement]        [\drawregion, \putregion]
-%       Draws the region, framed, at the layout's font step, where told.
+%   \defineregion{features}{frame style}{contents}  [\declareregion]
+%       Defines the region's recipe: a TikZ frame style (widecolumn,
+%       ...) and contents that read their font from the layout record.
+%       Sets two macros; typesets nothing.
+%   \setregionheight\dimen{features}
+%       Sets \dimen to the framed height of features as the layout record
+%       says to set it (font step, width, row spacing).  The first time
+%       for each such setting, it typesets the region into a box and
+%       remembers the height in a macro; afterward it only reads that
+%       macro.
+%   \placeregion{features}[placement keys]
+%       Draws features, framed, in the current picture, as the layout
+%       record says, and names the node features.  Updates (right column
+%       so far) or (left area so far).  [\drawregion]
 %
-% Layout decisions, as keys under /layout
-%   /layout/shape              = caster | martial | martial-left
-%   /layout/magic              = page 1 | page 2
-%   /layout/equipment side     = left | right
-%   /layout/equipment columns  = 2 | 3 | 4
-%   /layout/feature row space  = a length
-%   /layout/stats compression  = a level
-%   /layout/<section> step     = 0 | 1 | 2
-%   \layout{equipment side} expands to the decision.
-%
-% Search
-%   \firstfit{adjustment = {values}, ...}{test}       [\searchlayouts, \chooselayout]
-%       Tries every assignment of values to adjustments, first adjustment outermost,
-%       and keeps the first for which test succeeds.  The order of the
-%       adjustments is the order of preference.
+% Choice
+%   \choosecheapestlayout                           [\chooselayout]
+%       Tries every layout as in section 2 and sets the layout record to
+%       the cheapest one that fits.
 %   \iflayoutfits{yes}{no}
-%       Built from \ifrightcolumnfits, \ifshelffits, \ifcolumnsreadable.
-%   \stackheight\dimen{attacks, magic, features}
-%       Sum of the regions' heights, plus a gap between neighbors.
+%       Tests the layout in the record.  Sets nothing.
+%   \setlayoutcost\count
+%       Sets \count to the cost of the layout in the record.
+%
+% Coordinates (each defines a coordinate in the current picture)
+%   (right column so far), (left area so far)
+%       The bottom of the lowest region placed so far in each column;
+%       \placeregion moves them down.  Before anything is placed they are
+%       the bottom of hit points and of the splash.
+%   \higherof{name}{point}{point}, \lowerof{name}{point}{point}
+%       Defines coordinate name at whichever point is higher (lower).
+%   \hangpoint{name}{region}{point}
+%       Defines coordinate name where region's bottom would be if it hung
+%       a gap below point.
 %
 % Shelf
-%   \raiseshelf{features}{magic}{equipment}{stats, proficiencies}
-%                                                 [\setshelf, \floatshelf]
-%       Defines coordinate (shelf): the page bottom, raised as far as both
-%       sides allow features (under magic) and equipment (under stats and
-%       proficiencies) to rise together.  It reads the measured heights,
-%       so it can come before proficiencies are placed.
+%   \placeshelf{equipment}{features}
+%       Hangs equipment (left) under (left area so far) and features
+%       (right) under (right column so far), and places both on the lower
+%       of the two bottoms.  Places two regions; defines coordinate shelf.
+%       Equivalently:
+%         \hangpoint{left bottom}{equipment}{left area so far}
+%         \hangpoint{right bottom}{features}{right column so far}
+%         \lowerof{shelf}{left bottom}{right bottom}
+%         \placeregion{equipment}[in left area, bottom on=shelf]
+%         \placeregion{features}[in right column, bottom on=shelf]
+%       That is the same as: try the shelf below stats on the left; keep
+%       it if the right side has at least a gap; otherwise place it below
+%       the bottom of the right column.
 %
-% Placement, as TikZ keys
-%   in right column           x aligned with hit points
-%   in left area              x from the left margin to the right column
-%   stacked below=<node>      below=of <node>, the usual way to fill a column
-%   on shelf                  south on (shelf)
-%   span to=<node>            width that puts east a gap left of <node>.west
-%   fill down to=<node>       height that puts south a gap above <node>.north
-%   fill up to=<node>         height that puts north a gap below <node>.south
-%                             (for a region whose south is fixed)
-%   bottom level with=<node>  height that puts south level with <node>.south
-%   centered between=<a> and <b>
-%                             center halfway between <a>.south and <b>.north
+% Placement keys.  Horizontal keys set only x and vertical keys set only
+% y; \placeregion combines them.  So keys may come in any order, and
+% stacking needs no left and right variants: the horizontal key says
+% which edge to align.
+%   horizontal
+%     in right column        east on the right column's east
+%     in left area           west on the left margin
+%     span to=<node>         width that puts east a gap left of <node>.west
+%     full width             across the text area
+%   vertical
+%     stacked below=<point>  north a gap below <point>
+%     stacked above=<point>  south a gap above <point>
+%     bottom on=<point>      south level with <point>
+%     bottom level with=<point>  as bottom on, but grows the frame down
+%                                from where its top was put
+%     fill down to=<point>   grows the frame down to a gap above <point>
+%     fill up to=<point>     grows the frame up to a gap below <point>
+%   other
+%     two columns            contents set in two columns
 %
 %
-% 4. OPEN QUESTIONS AND TABLED ITEMS
+% 4. SAMPLE LAYOUTS
+% -----------------
+%
+% How page 1 reads with these abstractions.  The fixed regions come
+% first in each plan; the layout record supplies fonts, widths, and the
+% shape.
+%
+% caster: magic on page 1, equipment left on a shelf
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=right column so far]
+%   \placeregion{magic}[in right column, stacked below=right column so far]
+%   \placeshelf{equipment}{features}
+%   \higherof{prof bottom}{stats.south}{right column so far}
+%   \placeregion{proficiencies}[in left area, stacked below=proficiency bonus,
+%                               bottom level with=prof bottom]
+%
+% caster, equipment right
+%
+%   \placeregion{stats}[in left area, stacked below=splash]
+%   \placeregion{attacks}[in right column, stacked below=right column so far]
+%   \placeregion{magic}[in right column, stacked below=right column so far]
+%   \placeregion{features}[in right column, stacked below=right column so far]
+%   \placeregion{equipment}[in right column, stacked below=right column so far]
+%   \higherof{prof bottom}{stats.south}{right column so far}
+%   \placeregion{proficiencies}[in left area, stacked below=proficiency bonus,
+%                               bottom level with=prof bottom]
+%
+% martial: no magic on page 1, equipment right
+%
+%   As caster with equipment right, without magic.
+%
+% martial-left: no magic on page 1, equipment left
+%
+%   As caster, without magic.
+%
+% Each home for slack changes a line or two:
+%
+%   decoupled       instead of \placeshelf:
+%                   \placeregion{features}[in right column,
+%                                          stacked below=right column so far]
+%                   \placeregion{equipment}[in left area, span to=features,
+%                                           stacked below=left area so far]
+%   above attacks   build the right column from the shelf up:
+%                   \placeshelf{equipment}{features}
+%                   \placeregion{magic}[in right column, stacked above=features]
+%                   \placeregion{attacks}[in right column, stacked above=magic]
+%   stretch magic   \placeregion{magic}[in right column,
+%                                       stacked below=right column so far,
+%                                       fill down to=features]
+%                   (after \placeshelf)
+%   grow equipment  \placeregion{equipment}[in left area, bottom on=shelf,
+%                                           fill up to=left area so far]
+%   fit stats       nothing changes in the plan; the record's compression
+%                   puts stats a gap above the shelf
+%
+% page 2: magic moved off page 1
+%
+%   \placeregion{magic}[full width, stacked below=splash, two columns]
+%
+%
+% 5. OPEN QUESTIONS AND TABLED ITEMS
 % ----------------------------------
 %
 %   - TABLED: manual controls (FONT keys, EQUIPMENT LEFT, EQUIPMENT COLS,
 %     STATS COMPRESSION, MAGIC SEPARATE, FEATURES BOTTOM, FEATURES SPACE,
 %     MAGIC SPACE) are ignored.  Once auto works, decide whether each is
 %     a fixed decision, a starting point, or obsolete.
-%   - COLUMN MINIMUM is 1.
-%   - Feature rows: how tight may they get, and how loose?  A row drawn
-%     by \describedColored does not grow a features frame when the row
-%     spacing grows, though the table inside does; find out why before
-%     counting on this adjustment.
-%     NR: I'm not following.
-%   - Font floor: put in PGF keys, e.g., font floor/equipment=\footnote,
-%     and so on for each section.  Then we can change it easily if necessary.
-%   - Does the one-step rule include a section in the other column, where
-%     shrinking it cannot help the column that overflows?
-%     NR: Unclear.  Not obvious what you mean by the one-step rule.
-%     But treating columns "mostly independently" sounds right.
-%   - Can attacks shrink?  Can proficiencies, which can bind the left side?
-%     I don't know about attacks.  Proficiencies can shrink, but with a
-%     floor of \small.
-%   - Bottom margin: once nothing is pushed to the
-%     page bottom, we can try a bottom margin of 4mm.
-%   - Where slack goes, and whether the shelf should rise: A/B tests.
+%   - Row spacing: how tight may rows get, and how loose?  Also: when a
+%     feature is drawn highlighted (cleric's War Priest, colored as an
+%     attack), wider row spacing makes the table of features taller but
+%     not the box around it, so that row cannot absorb slack.  Cause
+%     unknown.
+%   - COLUMN MINIMUM is 1: the fewest lines in an equipment column, or
+%     something else?  As the fewest lines, it rules nothing out, and the
+%     coin minimum already keeps equipment from being shallow.
+%   - Can attacks shrink?  (Unknown.)
+%   - Bottom margin: once nothing is pushed to the page bottom, try 4mm.
+%   - White space: should the cost include it, so that one search picks
+%     both the adjustments and the home for slack?
 %   - What is unreadable: settle by asking.
 %
 %
-% 5. SAMPLE LAYOUTS
-% -----------------
+% 6. A/B VERDICTS AND TEST CASES
+% ------------------------------
 %
-% How page 1 would read with these abstractions.  Each shape is a short
-% plan; the search picks the shape and every decision the plan reads.
-% The fixed regions (splash, hit points, banner) come first in each.
+% Verdicts so far, from PDFs with alternatives on facing pages:
 %
-% caster: magic on page 1, equipment left
+%   arana       Equipment right in three columns beats equipment left
+%               with stats fully compressed and equipment \footnotesize
+%               (acceptable); equipment left in \small is unacceptable.
+%   cleric      60mm of slack between magic and features is bad however
+%               it is spent (gap, spread, stretched frames).  Features
+%               belong right under magic; equipment probably right,
+%               under features.
+%   gwyndelle   Compressed stats with equipment \small: acceptable;
+%               better if stats and proficiencies grew to fill the gap
+%               above equipment.
+%   heavy       All on page 1 at the font floor: unacceptable.  Magic on
+%               page 2: page 1 acceptable, better with proficiencies
+%               ending level with equipment (the three-sided white block
+%               between stats, proficiencies, and equipment distracts);
+%               page 2 must fit, so magic shrinks there too.
+%   mario       Tuned (breaking the one-step rule) and rule-abiding with
+%               stats semi: both acceptable, the tuned one barely.  Best:
+%               stats scaled to leave exactly a gap above equipment.
+%   miriel      Features \small alone: barely acceptable.  Magic \small:
+%               better; better still with the shelf raised and stats
+%               and proficiencies meeting equipment, or with equipment
+%               stretched up, since stats are already full size.
+%   sorcerer    A raised shelf beats a shelf on the bottom.  Magic
+%               centered in the slack: bad.  Loosened feature rows: an
+%               improvement.  To try: white space between hit dice and
+%               attacks; equipment decoupled from features; magic rows
+%               loosened too.
 %
-%   \placeregion{stats}[in left area, stacked below=splash]
-%   \placeregion{attacks}[in right column, stacked below=hit points]
-%   \placeregion{magic}[in right column, stacked below=attacks]
-%   \raiseshelf{features}{magic}{equipment}{stats, proficiencies}
-%   \placeregion{features}[in right column, on shelf]
-%   \placeregion{equipment}[in left area, on shelf, span to=features]
-%   \placeregion{proficiencies}[stacked below=proficiency bonus,
-%                               bottom level with=stats]
-%
-% martial: no magic on page 1, equipment right
-%
-%   \placeregion{stats}[in left area, stacked below=splash]
-%   \placeregion{attacks}[in right column, stacked below=hit points]
-%   \placeregion{features}[in right column, stacked below=attacks]
-%   \placeregion{equipment}[in right column, stacked below=features]
-%   \placeregion{proficiencies}[stacked below=proficiency bonus,
-%                               bottom level with=stats]
-%
-% martial-left: no magic on page 1, equipment moved left
-%
-%   \placeregion{stats}[in left area, stacked below=splash]
-%   \placeregion{attacks}[in right column, stacked below=hit points]
-%   \raiseshelf{features}{attacks}{equipment}{stats, proficiencies}
-%   \placeregion{features}[in right column, on shelf]
-%   \placeregion{equipment}[in left area, on shelf, span to=features]
-%   \placeregion{proficiencies}[stacked below=proficiency bonus,
-%                               bottom level with=stats]
-%
-% page 2: magic moved off page 1
-%
-%   \placeregion{magic}[full width, stacked below=splash, two columns]
-%
-% A home for slack is a change to one line of a plan:
-%
-%   spread         \placeregion{magic}[in right column,
-%                                      centered between=attacks and features]
-%                  (placed after features)
-%   stretch magic  \placeregion{magic}[in right column, stacked below=attacks,
-%                                      fill down to=features]
-%   stretch feat.  \placeregion{features}[in right column, on shelf,
-%                                         fill up to=magic]
-%   grow equip.    \placeregion{equipment}[in left area, on shelf, span to=features,
-%                                          fill up to=stats]
-%   fill prof.     \placeregion{proficiencies}[stacked below=proficiency bonus,
-%                                              fill down to=equipment]
+% Test cases to keep: miriel (one shrink, a raised shelf, and a gap left
+% under full-size stats) and sorcerer (where slack should go).
 
 \documentclass{article}
 \usepackage{charsheet-packages}
@@ -469,14 +509,16 @@
   \expandafter\newbox\csname #1nodebox\endcsname
 }
 
-% \setregion and \setrnode interrupt any enclosing picture, so they
-% may be used inside a charsheet.
+% \setregion and \setrnode interrupt any enclosing picture and restore
+% LaTeX's meanings of \fill, \path, \draw, and TikZ's other picture
+% commands, so they may be used inside a charsheet.
 
 \NewDocumentCommand\setregion{smm}{% *{name}{contents}
   \IfBooleanTF#1{\let\theregionbox\hbox}%
                 {\let\theregionbox\vbox}%
   \expandafter\setbox\csname #2box\endcsname=%
-     \theregionbox{\pgfinterruptpicture\parindent=0pt #3\endpgfinterruptpicture}%
+     \theregionbox{\pgfinterruptpicture\csname tikz@uninstallcommands\endcsname
+                   \parindent=0pt #3\endpgfinterruptpicture}%
 }
 
 % \setrnode{name}[node options]{node text} boxes a node.  The box spans
@@ -485,7 +527,7 @@
 % exactly where \node[that anchor] would in a charsheet.
 \NewDocumentCommand\setrnode{m O{} m}{%
   \expandafter\setbox\csname #1nodebox\endcsname=%
-    \hbox{\pgfinterruptpicture
+    \hbox{\pgfinterruptpicture\csname tikz@uninstallcommands\endcsname
           \begin{tikzpicture}[outer sep=0pt]
             \node (rnode) [#2] {#3};
             \pgfresetboundingbox
@@ -506,6 +548,519 @@
   \newregion{\i} }
 
 
+%%%% ===================================================================
+%%%% AUTOMATIC LAYOUT ENGINE
+%%%%
+%%%% A layout is a body of \placeregion and \placeshelf commands, defined
+%%%% with \begin{layout} ... \end{layout}.  The same body serves twice:
+%%%% run with nothing drawn (\runlayout), it decides whether the layout
+%%%% fits; run again (\drawlayout), it draws.  Positions are TeX
+%%%% dimensions from the lower left corner of the text area, the origin
+%%%% of a charsheet picture.
+%%%% ===================================================================
+
+\makeatletter
+
+%%%% The layout record: one decision per key
+
+\pgfkeys{/layout/.cd,
+  shape/.initial=martial right,
+  magic page/.initial=0,             % 0: no magic; 1: page 1; 2: page 2
+  equipment side/.initial=right,
+  equipment columns/.initial=2,
+  attacks step/.initial=0,
+  magic step/.initial=0,
+  features step/.initial=0,
+  equipment step/.initial=0,
+  proficiencies step/.initial=0,
+}
+% \setlayout{key=value, ...}: sets keys of the layout record
+\newcommand\setlayout[1]{\pgfkeys{/layout/.cd,#1}}
+% \layoutchoice{key}: expands to a decision in the layout record
+\newcommand\layoutchoice[1]{\pgfkeysvalueof{/layout/#1}}
+% \iflayout{key}{value}{yes}{no}: tests a decision in the layout record
+\newcommand\iflayout[4]{%
+  \edef\layout@x{\layoutchoice{#1}}\def\layout@y{#2}%
+  \ifx\layout@x\layout@y \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  {#3}{#4}}
+
+%%%% Fonts.  A section's font step indexes its ladder: default first,
+%%%% floor last.  Attacks have no smaller font because attackstab sets
+%%%% \normalsize itself.
+
+\pgfkeys{/layout fonts/.cd,
+  attacks/.initial={\normalsize},
+  magic/.initial={\normalsize,\small,\footnotesize},
+  features/.initial={\normalsize,\small,\footnotesize},
+  equipment/.initial={\small,\footnotesize},
+  proficiencies/.initial={\normalsize},
+}
+\newcount\layout@n
+% \regionfont{section}: selects the section's font at its layout step
+\newcommand\regionfont[1]{%
+  \pgfkeysgetvalue{/layout fonts/#1}\layout@fonts
+  \layout@n=\layoutchoice{#1 step}\relax
+  \@for\layout@font:=\layout@fonts\do{\ifnum\layout@n=0 \layout@font\fi
+                                     \advance\layout@n by -1 }}
+% \setfloorstep\count{section}: sets \count to the section's largest step
+\newcommand\setfloorstep[2]{%
+  \pgfkeysgetvalue{/layout fonts/#2}\layout@fonts
+  #1=-1 \@for\layout@font:=\layout@fonts\do{\advance#1 by 1 }}
+
+%%%% Cost.  Of the layouts that fit, the cheapest wins.
+
+\pgfkeys{/layout cost/.cd,
+  magic on page 2/.initial=1000,
+  font step/.initial=10,          % per section, times the step squared
+  equipment/.initial=1,           % per step, so that equal shrinks go
+  features/.initial=2,            %   to equipment first, then features,
+  attacks/.initial=3,             %   then attacks,
+  magic/.initial=4,               %   then magic
+  equipment moved/.initial=3,     % equipment left instead of right
+  equipment column/.initial=2,    % per column beyond 2
+}
+
+%%%% Regions
+
+% \defineregion{r}[cache key]{TikZ style}{node text}[after drawing]
+%   Region r is one TikZ node with this style and text; its height is
+%   measured.  The text selects its font with \regionfont.  The cache key
+%   expands to every layout decision besides r's width that changes r's
+%   height (default: r's font step).  After drawing runs once node r
+%   exists.  Sets macros and the TikZ style "region r"; typesets nothing.
+\NewDocumentCommand\defineregion{m o m m O{}}{%
+  \tikzset{region #1/.style={#3}}%
+  \IfNoValueTF{#2}{\@namedef{region@key@#1}{\layoutchoice{#1 step}}}
+                  {\@namedef{region@key@#1}{#2}}%
+  \@namedef{region@text@#1}{#4}%
+  \@namedef{region@after@#1}{#5}%
+  \@namedef{region@draw@#1}{\layout@drawnode{#1}}}
+
+% \definedrawnregion{r}{natural height}{least height}{drawing}
+%   Region r is drawn by code that fills the rectangle \rectW, \rectE,
+%   \rectS, \rectN.  Placed with key "variable height", it may shrink to
+%   its least height; otherwise it keeps its natural height.  Sets macros.
+\newcommand\definedrawnregion[4]{%
+  \@namedef{region@natural@#1}{#2}%
+  \@namedef{region@least@#1}{#3}%
+  \@namedef{region@draw@#1}{#4}}
+
+\newdimen\rectW \newdimen\rectE \newdimen\rectS \newdimen\rectN      % a rectangle looked up
+\newdimen\layoutW \newdimen\layoutE \newdimen\layoutS \newdimen\layoutN  % one being placed
+\newdimen\layoutX \newdimen\layoutY                                  % a point looked up
+\newdimen\layout@h \newdimen\layout@w
+\newdimen\layout@a \newdimen\layout@b \newdimen\layout@c \newdimen\layout@d
+\newbox\layout@box
+
+% \setregionheight\dimen{r}{width}: sets \dimen to r's height at width, as
+%   the layout record says.  The first time for each width and cache key,
+%   typesets r into a box to measure it, and remembers the height in a
+%   global macro; afterward only reads the macro.
+\newcommand\setregionheight[3]{%
+  \@ifundefined{region@natural@#2}%
+    {\edef\layout@key{height@#2@\csname region@key@#2\endcsname @\the\dimexpr#3\relax}%
+     \@ifundefined{\layout@key}{\layout@measure{#2}{#3}}{}%
+     #1=\csname\layout@key\endcsname\relax}%
+    {#1=\csname region@natural@#2\endcsname\relax}}
+\newcommand\layout@measure[2]{%
+  \layout@w=#2\relax
+  \setbox\layout@box=\hbox{\pgfinterruptpicture\csname tikz@uninstallcommands\endcsname
+    \begin{tikzpicture}[my charsheet]
+      \node (layout measure) [region #1, text width=\layout@w-2\textmargin]
+        {\csname region@text@#1\endcsname};
+      \pgfresetboundingbox
+      \useasboundingbox (layout measure.south west) rectangle (layout measure.north east);
+    \end{tikzpicture}\endpgfinterruptpicture}%
+  \layout@h=\ht\layout@box \advance\layout@h by \dp\layout@box
+  \expandafter\xdef\csname\layout@key\endcsname{\the\layout@h}}
+
+%%%% Rectangles and points.  \rect@<r> holds {west}{east}{south}{north};
+%%%% \point@<p> holds {x}{y}.
+
+\def\layout@storerect#1{% from \layoutW, \layoutE, \layoutS, \layoutN
+  \expandafter\xdef\csname rect@#1\endcsname
+    {{\the\layoutW}{\the\layoutE}{\the\layoutS}{\the\layoutN}}}
+\def\layout@restorerect#1{% from \rectW, \rectE, \rectS, \rectN
+  \expandafter\xdef\csname rect@#1\endcsname
+    {{\the\rectW}{\the\rectE}{\the\rectS}{\the\rectN}}}
+% \layout@getrect{r}: sets \rectW, \rectE, \rectS, \rectN to r's rectangle
+\def\layout@getrect#1{%
+  \expandafter\expandafter\expandafter\layout@unpackrect\csname rect@#1\endcsname}
+\def\layout@unpackrect#1#2#3#4{\rectW=#1\relax \rectE=#2\relax \rectS=#3\relax \rectN=#4\relax}
+
+% \setpoint{p}{x}{y}: defines point p
+\newcommand\setpoint[3]{\expandafter\xdef\csname point@#1\endcsname
+  {{\the\dimexpr#2\relax}{\the\dimexpr#3\relax}}}
+% \layout@point{spec}: sets \layoutX, \layoutY to r.south, r.north, r.west,
+%   or r.east of a region r; to the south of a region named alone; or to
+%   a named point
+\def\layout@point#1{%
+  \in@{.}{#1}%
+  \ifin@ \layout@anchorpoint#1\@nil
+  \else \@ifundefined{rect@#1}{\layout@namedpoint{#1}}{\layout@anchorpoint#1.south\@nil}%
+  \fi}
+\def\layout@anchorpoint#1.#2\@nil{\layout@getrect{#1}\csname layout@anchor@#2\endcsname}
+\@namedef{layout@anchor@south}{\layoutX=\rectW \layoutY=\rectS}
+\@namedef{layout@anchor@north}{\layoutX=\rectW \layoutY=\rectN}
+\@namedef{layout@anchor@west}{\layoutX=\rectW \layoutY=\rectS}
+\@namedef{layout@anchor@east}{\layoutX=\rectE \layoutY=\rectS}
+\def\layout@namedpoint#1{%
+  \@ifundefined{layout@special@#1}%
+    {\expandafter\expandafter\expandafter\layout@unpackpoint\csname point@#1\endcsname}%
+    {\csname layout@special@#1\endcsname}}
+\def\layout@unpackpoint#1#2{\layoutX=#1\relax \layoutY=#2\relax}
+
+% Points "right column so far" and "left area so far": the lowest bottom
+% among the regions placed so far in that column, or the column's top.
+\@namedef{layout@special@right column so far}{\layout@sofar{right}{natural}}
+\@namedef{layout@special@left area so far}{\layout@sofar{left}{natural}}
+% \layout@sofar{column}{natural or least}: sets \layoutY to the lowest
+%   bottom in the column so far; "least" counts variable-height regions at
+%   their least height
+\def\layout@yes{yes}
+\def\layout@leastword{least}
+\def\layout@sofar#1#2{%
+  \def\layout@col{#1}\def\layout@counting{#2}%
+  \layoutX=\layout@leftW \layoutY=\csname layout@top@#1\endcsname\relax
+  \let\do\layout@sofarone \layout@placed}
+\def\layout@sofarone#1{%
+  \expandafter\ifx\csname region@column@#1\endcsname\layout@col
+    \layout@getrect{#1}%
+    \ifx\layout@counting\layout@leastword
+      \expandafter\ifx\csname region@variable@#1\endcsname\layout@yes
+        \rectS=\rectN \advance\rectS by -\csname region@least@#1\endcsname\relax
+      \fi
+    \fi
+    \ifdim\rectS<\layoutY \layoutY=\rectS \fi
+  \fi}
+
+% \higherof{p}{point}{point}, \lowerof{p}{point}{point}: defines point p
+%   as the higher (lower) of the two points
+\newcommand\higherof[3]{%
+  \layout@point{#2}\layout@a=\layoutY \layout@b=\layoutX
+  \layout@point{#3}\ifdim\layoutY<\layout@a \layoutY=\layout@a \layoutX=\layout@b \fi
+  \setpoint{#1}{\layoutX}{\layoutY}}
+\newcommand\lowerof[3]{%
+  \layout@point{#2}\layout@a=\layoutY \layout@b=\layoutX
+  \layout@point{#3}\ifdim\layoutY>\layout@a \layoutY=\layout@a \layoutX=\layout@b \fi
+  \setpoint{#1}{\layoutX}{\layoutY}}
+
+%%%% Placement keys.  Horizontal keys set the west and east edges and
+%%%% the column; vertical keys take effect once the height is known.  So
+%%%% the keys may come in any order.
+
+\newdimen\layout@leftW \newdimen\layout@rightW \newdimen\layout@rightE
+\newdimen\layout@pageE
+\pgfkeys{/place/.cd,
+  % horizontal
+  in right column/.code={\def\place@column{right}%
+    \layoutW=\layout@rightW \layoutE=\layout@rightE},
+  in left area/.code={\def\place@column{left}%
+    \layoutW=\layout@leftW \layoutE=\layout@rightW \advance\layoutE by -\mynodedistance},
+  in proficiency column/.code={\def\place@column{left}%
+    \layout@point{stats.east}\layoutW=\layoutX \advance\layoutW by \mynodedistance
+    \layoutE=\layout@rightW \advance\layoutE by -\mynodedistance},
+  full width/.code={\def\place@column{page}%
+    \layoutW=\layout@leftW \layoutE=\layout@pageE},
+  width/.code={\def\place@width{#1}},
+  % vertical
+  stacked below/.code={\def\place@vertical{\layout@point{#1}%
+    \layoutN=\layoutY \advance\layoutN by -\mynodedistance
+    \layoutS=\layoutN \advance\layoutS by -\layout@h}},
+  stacked above/.code={\def\place@vertical{\layout@point{#1}%
+    \layoutS=\layoutY \advance\layoutS by \mynodedistance
+    \layoutN=\layoutS \advance\layoutN by \layout@h}},
+  bottom on/.code={\def\place@vertical{\layout@point{#1}%
+    \layoutS=\layoutY \layoutN=\layoutS \advance\layoutN by \layout@h}},
+  top level with/.code={\def\place@vertical{\layout@point{#1}%
+    \layoutN=\layoutY \layoutS=\layoutN \advance\layoutS by -\layout@h}},
+  bottom level with/.code={\def\place@stretch{#1}},
+  % both
+  next in right column/.style={in right column, stacked below=right column so far},
+  % how the height is set
+  variable height/.code={\def\place@variable{yes}},
+  fixed/.code={\def\place@fixed{yes}},
+}
+
+% \placeregion{r}[keys]: places region r where the keys say.
+%   Horizontal keys:  in right column, in left area, in proficiency
+%     column, full width; width=<length> narrows from the west edge.
+%   Vertical keys:  stacked below=<point> (top a gap below the point),
+%     stacked above=<point>, bottom on=<point>, top level with=<point>;
+%     next in right column is both in right column and stacked below the
+%     right column so far.
+%   bottom level with=<point>:  when the layout ends, the bottom moves
+%     down to the point, if the point is lower.
+%   variable height:  a region (one with a least height) may shrink, from
+%     the bottom, when a region placed later below it needs the room.
+%   fixed:  r keeps the rectangle given by \registerregion.
+%   A point is r.south, r.north, r.west, or r.east for a region r placed
+%   earlier; r alone, meaning r.south; or a named point.
+%   Sets r's rectangle and column, checks r against the text area and
+%   against every region placed so far, and adds r to the regions placed.
+%   Draws nothing; \drawlayout draws every region placed.
+\NewDocumentCommand\placeregion{m O{}}{%
+  \let\place@vertical\relax \let\place@stretch\relax \let\place@width\relax
+  \def\place@variable{no}\def\place@fixed{no}\def\place@column{page}%
+  \pgfkeys{/place/.cd,#2}%
+  \ifx\place@fixed\layout@yes
+    \layout@getrect{#1}%
+    \layoutW=\rectW \layoutE=\rectE \layoutS=\rectS \layoutN=\rectN
+    \edef\place@column{\csname region@column@#1\endcsname}%
+  \else
+    \ifx\place@width\relax\else \layoutE=\layoutW \advance\layoutE by \place@width\relax \fi
+    \layout@w=\layoutE \advance\layout@w by -\layoutW
+    \setregionheight\layout@h{#1}{\layout@w}%
+    \place@vertical
+  \fi
+  \layout@storerect{#1}%
+  \expandafter\xdef\csname region@column@#1\endcsname{\place@column}%
+  \expandafter\xdef\csname region@variable@#1\endcsname{\place@variable}%
+  \ifx\place@stretch\relax\else
+    \edef\layout@x{\noexpand\layout@stretch{#1}{\place@stretch}}%
+    \expandafter\g@addto@macro\expandafter\layout@stretches\expandafter{\layout@x}%
+  \fi
+  \layout@check{#1}%
+  \g@addto@macro\layout@placed{\do{#1}}}
+
+% \placeshelf{l}{r}: places region l in the left area and region r in the
+%   right column on a shared bottom, the shelf, as high as both allow: l
+%   a gap below the left area so far, counting variable-height regions
+%   there at their least height, and r a gap below the right column so
+%   far.  So the shelf rises until one side is tight; a variable-height
+%   region above l then gives up only the height that l needs.  Defines
+%   point shelf, then places l and r as \placeregion does.
+\newcommand\placeshelf[2]{%
+  \layout@w=\layout@rightW \advance\layout@w by -\mynodedistance
+  \advance\layout@w by -\layout@leftW
+  \setregionheight\layout@h{#1}{\layout@w}%
+  \layout@sofar{left}{least}%
+  \layout@c=\layoutY \advance\layout@c by -\mynodedistance \advance\layout@c by -\layout@h
+  \layout@w=\layout@rightE \advance\layout@w by -\layout@rightW
+  \setregionheight\layout@h{#2}{\layout@w}%
+  \layout@sofar{right}{natural}%
+  \layout@d=\layoutY \advance\layout@d by -\mynodedistance \advance\layout@d by -\layout@h
+  \ifdim\layout@d<\layout@c \layout@c=\layout@d \fi
+  \setpoint{shelf}{\layout@leftW}{\layout@c}%
+  \placeregion{#1}[in left area, bottom on=shelf]%
+  \placeregion{#2}[in right column, bottom on=shelf]}
+
+%%%% Fit.  Regions that share any width must be at least a gap apart, and
+%%%% every region must lie inside the text area.
+
+\newif\iflayoutfits
+\newdimen\layout@badness              % how far a layout misses fitting
+\newdimen\layout@tolerance \layout@tolerance=0.5pt
+\def\layout@bad#1{\global\layoutfitsfalse \global\advance\layout@badness by #1\relax}
+% \layout@check{r}: checks rectangle \layoutW..\layoutN of region r
+\def\layout@check#1{%
+  \ifdim\layoutS<-\layout@tolerance \layout@bad{-\layoutS}\fi
+  \ifdim\layoutN>\dimexpr\textheight+\layout@tolerance\relax
+    \layout@bad{\dimexpr\layoutN-\textheight\relax}\fi
+  \def\layout@current{#1}%
+  \let\do\layout@checkagainst \layout@placed}
+\def\layout@checkagainst#1{%
+  \def\layout@other{#1}%
+  \ifx\layout@other\layout@current\else
+    \layout@getrect{#1}%
+    \layout@a=\ifdim\layoutE<\rectE \layoutE\else\rectE\fi
+    \advance\layout@a by -\ifdim\layoutW>\rectW \layoutW\else\rectW\fi
+    \ifdim\layout@a>1pt                                  % they share width
+      \ifdim\rectN>\layoutN                              % the other is above
+        \layout@b=\rectS \advance\layout@b by -\layoutN
+        \ifdim\layout@b<\dimexpr\mynodedistance-\layout@tolerance\relax
+          \layout@shrinkabove{#1}\fi
+      \else                                              % the other is below
+        \layout@b=\layoutS \advance\layout@b by -\rectN
+        \ifdim\layout@b<\dimexpr\mynodedistance-\layout@tolerance\relax
+          \layout@bad{\dimexpr\mynodedistance-\layout@b\relax}\fi
+      \fi
+    \fi
+  \fi}
+% \layout@shrinkabove{r}: the region being checked is \layout@b below r,
+%   less than a gap; r shrinks from the bottom, if it has variable height,
+%   as far as its least height allows, and any shortfall counts as a miss
+\def\layout@shrinkabove#1{%
+  \layout@c=\mynodedistance \advance\layout@c by -\layout@b
+  \expandafter\ifx\csname region@variable@#1\endcsname\layout@yes
+    \layout@d=\rectN \advance\layout@d by -\rectS
+    \advance\layout@d by -\csname region@least@#1\endcsname\relax
+    \ifdim\layout@d>\layout@c \layout@d=\layout@c \fi
+    \ifdim\layout@d>0pt
+      \advance\rectS by \layout@d \layout@restorerect{#1}%
+      \advance\layout@c by -\layout@d
+    \fi
+  \fi
+  \ifdim\layout@c>\layout@tolerance \layout@bad{\layout@c}\fi}
+% \layout@stretch{r}{point}: moves r's bottom down to the point, if the
+%   point is lower, and checks r again
+\def\layout@stretch#1#2{%
+  \layout@point{#2}%
+  \layout@getrect{#1}%
+  \ifdim\layoutY<\rectS \rectS=\layoutY \layout@restorerect{#1}\fi
+  \layoutW=\rectW \layoutE=\rectE \layoutS=\rectS \layoutN=\rectN
+  \layout@check{#1}}
+
+%%%% Layouts
+
+% \begin{layout}{name}[keys] body \end{layout}: defines layout name.
+%   Running it sets the keys in the layout record, then runs body.
+%   Defines macros, globally since an environment is a group; places
+%   nothing.
+\NewDocumentEnvironment{layout}{m O{} +b}
+  {\expandafter\gdef\csname layout@keys@#1\endcsname{#2}%
+   \expandafter\gdef\csname layout@body@#1\endcsname{#3}}{}
+
+% \registerregion{r}{node}{column}: gives region r the rectangle of an
+%   existing node in the current picture, for layouts to place with key
+%   fixed.  Sets r's rectangle and column.
+\newcommand\registerregion[3]{%
+  \pgfpointanchor{#2}{south west}\layoutW=\pgf@x \layoutS=\pgf@y
+  \pgfpointanchor{#2}{north east}\layoutE=\pgf@x \layoutN=\pgf@y
+  \layout@storerect{#1}%
+  \expandafter\xdef\csname region@column@#1\endcsname{#3}%
+  \expandafter\xdef\csname region@variable@#1\endcsname{no}}
+
+\newdimen\statswidth \newdimen\coinsheight
+% \setuplayout[hit points node]: in a charsheet picture whose splash is
+%   drawn, registers splash (and hit points, if named) and sets the
+%   column edges, \statswidth, and \coinsheight
+\NewDocumentCommand\setuplayout{o}{%
+  \registerregion{splash}{splash}{page}%
+  \layout@getrect{splash}%
+  \layout@leftW=\rectW \layout@pageE=\rectE \edef\layout@top@left{\the\rectS}%
+  \layout@rightE=\rectE \edef\layout@top@right{\the\rectS}%
+  \IfNoValueF{#1}{%
+    \registerregion{hit points}{#1}{right}%
+    \layout@getrect{hit points}%
+    \layout@rightE=\rectE \edef\layout@top@right{\the\rectS}}%
+  \setnodewidth\layout@w[widecolumn]%
+  \layout@rightW=\layout@rightE \advance\layout@rightW by -\layout@w
+  \setnodewidth\statswidth[statbox]%
+  \advance\statswidth by 2\mynodedistance \advance\statswidth by 0.5\savingshieldwidth
+  \setnodeheight\coinsheight[coin]%
+  \coinsheight=4\coinsheight \advance\coinsheight by 5\mynodedistance}
+
+% \runlayout{name}: runs layout name with nothing drawn.  Afterward
+%   \iflayoutfits says whether it fits, and \layout@badness by how much
+%   it misses.
+\newcommand\runlayout[1]{%
+  \global\layoutfitstrue \global\layout@badness=0pt
+  \gdef\layout@placed{}\gdef\layout@stretches{}%
+  \expandafter\layout@setkeys\csname layout@keys@#1\endcsname
+  \csname layout@body@#1\endcsname
+  \layout@stretches}
+\def\layout@setkeys#1{\expandafter\setlayout\expandafter{#1}}
+
+% \drawlayout{name}: runs layout name, then draws every region placed, in
+%   the order placed, each as a node named after the region.  With
+%   \layoutdebugtrue, also logs each region's rectangle.
+\newif\iflayoutdebug
+\newcommand\drawlayout[1]{%
+  \runlayout{#1}%
+  \let\do\layout@drawone \layout@placed}
+\def\layout@drawone#1{%
+  \layout@getrect{#1}%
+  \iflayoutdebug
+    \typeout{LAYOUT #1: \the\rectW\space\the\rectE\space\the\rectS\space\the\rectN}%
+  \fi
+  \@ifundefined{region@draw@#1}{}{\csname region@draw@#1\endcsname}}
+\def\layout@drawnode#1{%
+  \layout@w=\rectE \advance\layout@w by -\rectW
+  \layout@h=\rectN \advance\layout@h by -\rectS
+  \node (#1) [region #1, text width=\layout@w-2\textmargin, minimum height=\layout@h,
+              anchor=south west, at={(\rectW,\rectS)}] {\csname region@text@#1\endcsname};
+  \csname region@after@#1\endcsname}
+
+%%%% Choosing a layout
+
+\newcount\layout@cost \newcount\layout@bestcost \newcount\layout@trials
+\newcount\layout@hi \newcount\layout@lo
+\newdimen\layout@leastbad
+% \chooselayout: tries candidates: every magic page, equipment side,
+%   equipment column count, and set of font steps that keeps the steps of
+%   the right column's shrinkable sections within one of each other.
+%   Skips any candidate that
+%   costs at least as much as the best fitting one found so far; for the
+%   rest, runs the layout for the candidate's shape (and, with magic on
+%   page 2, layout "page 2").  Sets the layout record, and \layout@chosen,
+%   to the cheapest candidate that fits or, if none fits, to the one that
+%   misses by least.
+\newcommand\chooselayout{%
+  \global\layout@bestcost=1000000 \global\layout@leastbad=\maxdimen
+  \global\layout@trials=0
+  \gdef\layout@chosen{}\gdef\layout@leastbadrecord{}%
+  \setfloorstep\layout@n{attacks}\edef\layout@maxattacks{\the\layout@n}%
+  \setfloorstep\layout@n{magic}\edef\layout@maxmagic{\the\layout@n}%
+  \setfloorstep\layout@n{features}\edef\layout@maxfeatures{\the\layout@n}%
+  \setfloorstep\layout@n{equipment}\edef\layout@maxequipment{\the\layout@n}%
+  \ifDNDdefined{MAGIC}{\def\layout@pages{1,2}}{\def\layout@pages{0}\def\layout@maxmagic{0}}%
+  \foreach \layout@mp in \layout@pages {%
+  \foreach \layout@sd in {0,1} {%                0: right, 1: left
+  \foreach \layout@cols in {2,3} {%
+  \foreach \layout@fa in {0,...,\layout@maxattacks} {%
+  \foreach \layout@fm in {0,...,\layout@maxmagic} {%
+  \foreach \layout@ff in {0,...,\layout@maxfeatures} {%
+  \foreach \layout@fe in {0,...,\layout@maxequipment} {%
+    \layout@candidate}}}}}}}%
+  \ifx\layout@chosen\@empty
+    \PackageWarningNoLine{auto}{No layout fits; using the one that misses
+      by least (\the\layout@leastbad)}%
+    \global\let\layout@chosen\layout@leastbadrecord
+  \fi
+  \usechosenlayout
+  \typeout{auto layout: \layout@chosen\space
+           (cost \the\layout@bestcost, \the\layout@trials\space trials)}}
+% \usechosenlayout: sets the layout record to the layout chosen
+\newcommand\usechosenlayout{\expandafter\setlayout\expandafter{\layout@chosen}}
+
+% one-step rule: in the right column, the steps of sections that can
+% shrink are within one of each other
+\def\layout@candidate{%
+  \layout@hi=\layout@ff\relax \layout@lo=\layout@ff\relax
+  \ifnum\layout@maxattacks>0 \layout@minmax\layout@fa \fi
+  \ifnum\layout@mp=1 \layout@minmax\layout@fm \fi
+  \ifnum\layout@sd=0 \layout@minmax\layout@fe \fi
+  \ifnum\numexpr\layout@hi-\layout@lo\relax>1 \else
+    \layout@cost=\numexpr
+        (\ifnum\layout@mp=2 \pgfkeysvalueof{/layout cost/magic on page 2}\else 0\fi)
+      + \pgfkeysvalueof{/layout cost/font step}*(\layout@fa*\layout@fa
+          + \layout@fm*\layout@fm + \layout@ff*\layout@ff + \layout@fe*\layout@fe)
+      + \pgfkeysvalueof{/layout cost/attacks}*\layout@fa
+      + \pgfkeysvalueof{/layout cost/magic}*\layout@fm
+      + \pgfkeysvalueof{/layout cost/features}*\layout@ff
+      + \pgfkeysvalueof{/layout cost/equipment}*\layout@fe
+      + \pgfkeysvalueof{/layout cost/equipment moved}*\layout@sd
+      + \pgfkeysvalueof{/layout cost/equipment column}*(\layout@cols-2)\relax
+    \ifnum\layout@cost<\layout@bestcost \layout@try \fi
+  \fi}
+\def\layout@minmax#1{%
+  \ifnum#1>\layout@hi \layout@hi=#1\relax\fi
+  \ifnum#1<\layout@lo \layout@lo=#1\relax\fi}
+\def\layout@try{%
+  \global\advance\layout@trials by 1
+  \edef\layout@record{magic page=\layout@mp,
+    equipment side=\ifnum\layout@sd=0 right\else left\fi,
+    equipment columns=\layout@cols, attacks step=\layout@fa, magic step=\layout@fm,
+    features step=\layout@ff, equipment step=\layout@fe,
+    shape=\ifnum\layout@mp=1 caster\else martial\fi\space
+          \ifnum\layout@sd=0 right\else left\fi}%
+  \expandafter\setlayout\expandafter{\layout@record}%
+  \runlayout{\layoutchoice{shape}}%
+  \iflayoutfits \ifnum\layout@mp=2 \runlayout{page 2}\fi \fi
+  \iflayoutfits
+    \global\layout@bestcost=\layout@cost
+    \xdef\layout@chosen{\layout@record}%
+  \else
+    \ifdim\layout@badness<\layout@leastbad
+      \global\layout@leastbad=\layout@badness
+      \xdef\layout@leastbadrecord{\layout@record}%
+    \fi
+  \fi}
+
+\makeatother
+
+
 \begin{document}
 
 
@@ -519,63 +1074,72 @@
                   {\newcommand\splashfile{splash.png}}
 
 
-\newcommand\setProficiencies[1][]{%
-  \setregion{proficiencies}{%
-       \setlength\hsize\narrowcolumntextwidth%
-       \linewidth=\hsize
-       \useDNDfont*{PROFICIENCIES}
-       #1%   % ability to adjust fonts and so on
-       \newif\ifprofs
-       \profsfalse
-       \whenDNDnonempty{PROFICIENCIES}\profstrue
-       \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
-       \begin{proflist}
-       \getDND*{PROFICIENCIES}
-       \whenDNDnonempty{PROFICIENCIES}{%
-           \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
-       \getDND*{SECONDARY PROFICIENCIES}
-       \relax
-       \ifprofs\else \item (No proficiencies listed.)\fi
-       \end{proflist}
+%%%% Regions of the sheet
+
+\newcommand\attackstext{%
+  \nodepart{label}ATTACKS\nodepart{text}
+  \centering
+  \regionfont{attacks}%
+  \noindent
+  \begin{attackstab}
+  \gdef\notesheader{}%
+  \gdef\attacknote##1##2{}%  Just don't
+  \getDND*{ATTACKS}%
+  \end{attackstab}%
+  \renewenvironment{attacknotes}{\small\begin{multicols}{2}}{\end{multicols}}%
+  \renewcommand\attacknote[2]{%
+    {{\raggedright\smallskip\noindent\emph{##1:} {##2}\hangindent=1.5em \hangafter=1\par}}%
   }%
-}
+  \DNDattacknotes}
 
-\setProficiencies
+\newcommand\magictext{%
+  \nodepart{label}MAGIC\nodepart{text}
+  \featurespostspace=0pt
+  \centering
+  \regionfont{magic}%
+  \newcommand\spellslevellabel[2]{\multicolumn2{@{}l@{}}{\spellslevel[##2]{##1}}\\}%
+  \begin{featurestab}
+  \rawgetDND{MAGIC}
+  \end{featurestab}}
 
+\newcommand\magicpagetwotext{%
+  \nodepart{label}MAGIC\nodepart{text}
+  \featurespostspace=2pt
+  \tabcolsep=2\tabcolsep
+  \centering
+  \regionfont{magic}%
+  % Two columns, breaking only before spell-level headers
+  \newcommand\spellslevellabel[2]{\featuresection{\spellslevel[##2]{##1}}}%
+  \begin{featurestab*}{2}
+  \rawgetDND{MAGIC}
+  \end{featurestab*}}
 
-\setregion*{stats}{%
-  \def\nextstatloc{at={(0,0)}}%
-  \begin{tikzpicture}[my charsheet]
-  \whenDNDeq{STATS COMPRESSION}{full}
-    {\let\fullstatbox=\fullycompressedstatbox
-     \statseparation=6mm
-    }
-  \whenDNDeq{STATS COMPRESSION}{semi}
-    {\let\fullstatbox=\semicompressedstatbox
-    }
-  \dndstat{STRENGTH}{STR}
-  \dndstat{DEXTERITY}{DEX}
-  \dndstat{CONSTITUTION}{CON}
-  \dndstat{INTELLIGENCE}{INT}
-  \dndstat{WISDOM}{WIS}
-  \dndstat{CHARISMA}{CHA}
-  \end{tikzpicture}%
-}
+\newcommand\featurestext{%
+  \nodepart{label}FEATURES\nodepart{text}
+  \iflayout{magic page}{1}{\featurespostspace=3pt}{\featurespostspace=5pt}%
+  \let\described=\feature
+  \let\describedColored=\featureColored
+  \regionfont{features}%
+  \begin{featurestab}
+  \getDND*{FEATURES}
+  \end{featurestab}}
 
-\whenDNDdefined{FEATURES}{%
-  \setregion{features}{
-     \hsize=\widecolumntextwidth
-      \let\described=\feature
-      \let\describedColored=\featureColored
-      \useDNDfont*{FEATURES}%
-      \begin{featurestab}
-      \getDND{FEATURES}
-      \end{featurestab}
-   }%
-  \setrnode{features}[widecolumn,fill=yellow]
-     {\nodepart{label}FEATURES\nodepart{text}{\region{features}}}%
-}
-
+\newcommand\proficienciestext{%
+  \nodepart{label}PROFICIENCIES\nodepart{text}
+  \vspace*{-2pt} % too much inner ysep at the top
+  \regionfont{proficiencies}%
+  \newif\ifprofs
+  \profsfalse
+  \whenDNDnonempty{PROFICIENCIES}\profstrue
+  \whenDNDnonempty{SECONDARY PROFICIENCIES}\profstrue
+  \begin{proflist}
+  \getDND*{PROFICIENCIES}
+  \whenDNDnonempty{PROFICIENCIES}{%
+      \whenDNDnonempty{SECONDARY PROFICIENCIES}{\profskip}}
+  \getDND*{SECONDARY PROFICIENCIES}
+  \relax
+  \ifprofs\else \item (No proficiencies listed.)\fi
+  \end{proflist}}
 
 \newdimen\coinspace
 \setlength\coinspace{21mm-5pt}
@@ -583,39 +1147,153 @@
 \newcommand\equipmentContents[2]{% left and right space
     \hspace*{#1}%  leave room for coins?
        \begin{minipage}{\hsize-\coinspace}
-       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \ifnum\layoutchoice{equipment columns}=1
        \else
-          \begin{multicols}{\rawgetDND{EQUIPMENT COLS}}
+          \begin{multicols}{\layoutchoice{equipment columns}}
        \fi
-       \small
-       \useDNDfont{EQUIPMENT}%
+       \regionfont{equipment}%
         \begin{eqlist}%
        \ifDNDnonempty{EQUIPMENT}
           {\getDND{EQUIPMENT}}
           {\item (Placeholder: Equipment will go here.)}%
        \end{eqlist}
-       \ifnum\rawgetDND{EQUIPMENT COLS}=1
+       \ifnum\layoutchoice{equipment columns}=1
        \else
          \end{multicols}
        \fi
        \end{minipage}\hspace*{#2}%
 }
 
+% coins go on the side of equipment away from the page edge
+\newcommand\equipmenttext{%
+  \nodepart{label}EQUIPMENT\nodepart{text}
+  \multicolsep=0pt
+  \noindent
+  \iflayout{equipment side}{left}{\equipmentContents{4pt}{\coinspace}}
+                                 {\equipmentContents{\coinspace}{0pt}}}
+\newcommand\equipmentcoins{%
+  \iflayout{equipment side}{left}
+    {\path (equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
+     \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+     \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+     \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+     \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}}
+    {\path (equipment.north west) +(3mm,-\mynodedistance) coordinate (coin top left);
+     \coin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
+     \coin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
+     \coin{gp}{Au}{\color{grayed out}\getDND*{GP}}
+     \coin{pp}{Pt}{\color{grayed out}\getDND*{PP}}}}
 
-\whenDNDdefined{EQUIPMENT}{%
-  \setregion{equipment right}{%
-    \hsize=\widecolumntextwidth
-    \equipmentContents{\coinspace}{0pt}%
-  }
-  \setregion{equipment left}{%
-    \hsize=\narrowcolumntextwidth
-    \equipmentContents{0pt}{\coinspace}%
-  }
-  \setrnode{equipment right}[widecolumn,fill=equipment]
-      {\nodepart{label}EQUIPMENT\nodepart{text}{\region{equipment right}}}%
-  \setrnode{equipment left}[narrowcolumn,fill=equipment]
-      {\nodepart{label}EQUIPMENT\nodepart{text}{\region{equipment left}}}%
-}
+\defineregion{attacks}{widecolumn, fill=attacks}{\attackstext}
+\defineregion{magic}{widecolumn, fill=magic}{\magictext}
+\defineregion{magic page 2}[\layoutchoice{magic step}]{widecolumn, fill=magic}{\magicpagetwotext}
+\defineregion{features}[\layoutchoice{features step}\layoutchoice{magic page}]
+  {widecolumn, fill=features}{\featurestext}
+\defineregion{proficiencies}{widecolumn, fill=proficiencies}{\proficienciestext}
+\defineregion{equipment}
+  [\layoutchoice{equipment step}\layoutchoice{equipment columns}\layoutchoice{equipment side}]
+  {widecolumn, fill=equipment, decorated labeled clipped rectangle,
+   minimum height=\coinsheight}
+  {\equipmenttext}[\equipmentcoins]
+
+% Stats: six stat boxes in a background.  At natural height the boxes are
+% 20mm tall and 7mm apart; at least height, 15mm and 6mm.  In between,
+% both shrink in proportion to the height given up.
+\newdimen\statsnaturalheight \statsnaturalheight=166.28mm
+\newdimen\statsleastheight   \statsleastheight=131.28mm
+\definedrawnregion{stats}{\statsnaturalheight}{\statsleastheight}{%
+  \setlength\tmpwidth{\rectE-\rectW}%
+  \setlength\tmpheight{\rectN-\rectS}%
+  \node (stats background)
+        [stub rectangle,stub radius=6pt,fill=stats,
+         minimum width=\tmpwidth, minimum height=\tmpheight,
+         anchor=south west, at={(\rectW,\rectS)}] { };
+  \setlength\sectionheight{20mm-(\statsnaturalheight-\tmpheight)/7}%
+  \setlength\statseparation{7mm-(\statsnaturalheight-\tmpheight)/35}%
+  \ifdim\sectionheight<18mm \let\fullstatbox=\semicompressedstatbox \fi
+  \ifdim\sectionheight<15.5mm \let\fullstatbox=\fullycompressedstatbox \fi
+  \edef\statboxheights{\noexpand\tikzset{%
+    statbox/.append style={minimum height=\the\sectionheight},
+    semicompressed statbox/.append style={minimum height=\the\sectionheight},
+    fully compressed statbox/.append style={minimum height=\the\sectionheight}}}%
+  \statboxheights
+  \gdef\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}%
+  \dndstat{STRENGTH}{STR}
+  \dndstat{DEXTERITY}{DEX}
+  \dndstat{CONSTITUTION}{CON}
+  \dndstat{INTELLIGENCE}{INT}
+  \dndstat{WISDOM}{WIS}
+  \dndstat{CHARISMA}{CHA}}
+
+% Proficiency bonus: a banner with a circle overlapping its west end
+\definedrawnregion{proficiency bonus}{8mm}{8mm}{%
+  \setlength\tmpwidth{\rectE-\rectW-3mm}%
+  \node (proficiency bonus)
+        [proficiencies,decorated stub rectangle,width=\tmpwidth,height=8mm,
+         anchor=north east,at={(\rectE,\rectN)}] {};
+  \setlength\tmpwidth{\rectW-2.5pt}%
+  \node (proficiency circle) [anchor=west,proficiencies,circle,
+         width=10mm,height=10mm,line width=1.5pt,draw]
+         at (\tmpwidth,0 |- proficiency bonus.center)
+        {\large\textsf{+\arabic{proficiency bonus}}};
+  \draw [line width=0.5pt] (proficiency circle) circle [radius=4.2mm];
+  % center the text in the visible space
+  \setdeltax\tmpwidth{proficiency bonus.east}{proficiency circle.east}%
+  \path (proficiency circle.east) ++(0.5\tmpwidth,0) ++(-1.1mm,0)
+        node {\tiny\textsf{PROFICIENCY BONUS}};}
+
+
+%%%% Layouts of page 1, one per shape, and of page 2
+
+% \placestatsandproficiencies: places the fixed regions, then stats with
+%   proficiencies beside them; proficiencies end at point "prof bottom",
+%   which each layout defines last
+\newcommand\placestatsandproficiencies{%
+  \placeregion{splash}[fixed]
+  \placeregion{hit points}[fixed]
+  \placeregion{stats}[in left area, width=\statswidth, stacked below=splash,
+                      variable height]
+  \placeregion{proficiency bonus}[in proficiency column, top level with=stats.north]
+  \placeregion{proficiencies}[in proficiency column, stacked below=proficiency bonus,
+                              bottom level with=prof bottom]}
+
+\begin{layout}{caster left}[equipment side=left]
+  \placestatsandproficiencies
+  \placeregion{attacks}[next in right column]
+  \placeregion{magic}[next in right column]
+  \placeshelf{equipment}{features}
+  \higherof{prof bottom}{stats.south}{right column so far}
+\end{layout}
+
+\begin{layout}{caster right}[equipment side=right]
+  \placestatsandproficiencies
+  \placeregion{attacks}[next in right column]
+  \placeregion{magic}[next in right column]
+  \placeregion{features}[next in right column]
+  \placeregion{equipment}[next in right column]
+  \higherof{prof bottom}{stats.south}{right column so far}
+\end{layout}
+
+\begin{layout}{martial left}[equipment side=left]
+  \placestatsandproficiencies
+  \placeregion{attacks}[next in right column]
+  \placeshelf{equipment}{features}
+  \higherof{prof bottom}{stats.south}{right column so far}
+\end{layout}
+
+\begin{layout}{martial right}[equipment side=right]
+  \placestatsandproficiencies
+  \placeregion{attacks}[next in right column]
+  \placeregion{features}[next in right column]
+  \placeregion{equipment}[next in right column]
+  \higherof{prof bottom}{stats.south}{right column so far}
+\end{layout}
+
+\begin{layout}{page 2}
+  \placeregion{splash}[fixed]
+  \placeregion{magic page 2}[full width, stacked below=splash]
+\end{layout}
+
 
 \noindent
 \begin{charsheet}[my charsheet]
@@ -694,256 +1372,11 @@
 
   \endgroup
 
- \node (attacks) [widecolumn,fill=attacks,below right corner=of hpbackground]
-    {\nodepart{label}ATTACKS\nodepart{text}
-    \centering
-    \useDNDfont*{ATTACKS}
-    \noindent
-    \begin{attackstab}
-    \gdef\notesheader{\cline{2-4}}%
-    \gdef\notesheader{}%
-    \gdef\attacknote#1#2{}%  Just don't
-    \getDND*{ATTACKS}%
-    \end{attackstab}%
-    \renewenvironment{attacknotes}{\small\begin{multicols}{2}}{\end{multicols}}%
-    \renewcommand\attacknote[2]{%
-      {{\raggedright\smallskip\noindent\emph{#1:} {#2}\hangindent=1.5em \hangafter=1\par}}%
-    }%
-    \DNDattacknotes
-}
-  ;
 
-
-
-
-% \node (attacks) at (hpbackground.south west) {A};
-
-\andpp\ifDNDdefined{MAGIC}\ifDNDfalse{MAGIC SEPARATE}
-{
-  \node (magic) [widecolumn,below=of attacks,fill=magic]
-    {\nodepart{label}MAGIC\nodepart{text}
-     \featurespostspace=0pt
-     \centering
-     \useDNDfont{MAGIC}
-     \newcommand\spellslevellabel[2]{\multicolumn2{@{}l@{}}{\spellslevel[#2]{#1}}\\}%
-     \begin{featurestab}
-     \rawgetDND{MAGIC}
-     \end{featurestab}
-    }
-  ;
-}
-{\path (attacks.south east) coordinate (magic);} % anchor is to east
-
-  \newdimen\fh
-  \fh=\ht\featuresbox
-  \advance\fh by \dp\featuresbox
-  
-
-
-\ifDNDdefined{FEATURES}{
-  \ifDNDdefined{MAGIC}
-     {\def\where{anchor=south east,at=(current bounding box.south -| magic.east)}
-      \featurespostspace=3pt
-     }
-     {\ifDNDtrue{MAGIC SPACE}%
-          {\def\where{below right corner=\rawgetDND{MAGIC SPACE} of attacks}}%
-          {\def\where{below right corner=of attacks}}%
-      \whenDNDtrue{FEATURES BOTTOM}
-          {\def\where{anchor=south east,at=(current page.south -| attacks.east)}}%
-      \advance\featurespostspace by 2pt
-     }%
-   \whenDNDdefined{FEATURES SPACE}{\featurespostspace=\rawgetDND{FEATURES SPACE}}
-   \expandafter\node\expandafter[\where,widecolumn,fill=features] 
-     (features)
-     {\nodepart{label}FEATURES\nodepart{text}
-      {\region{features}}
-     };
-}{\path (magic.south east) coordinate (features);} % anchor is to south east
-
-\node (stats background) 
-      [stub rectangle,stub radius=6pt,
-       fill=stats,
-       below left corner=of splash
-      ] {\hbox{\fboxsep=1.5pt\fboxrule=0pt\hss\fbox{\hskip2pt\region{stats}}\hss}};
-
-\def\nextstatloc{inside north west corner=5mm and \mynodedistance of stats background}
-
-
-%\dndstat{STRENGTH}{STR}
-%\dndstat{DEXTERITY}{DEX}
-%\dndstat{CONSTITUTION}{CON}
-%\dndstat{INTELLIGENCE}{INT}
-%\dndstat{WISDOM}{WIS}
-%\dndstat{CHARISMA}{CHA}
-
-
-
-%\node (superstats) [anchor=north] at (stats background.south)
-%  {\fboxzero{\region{stats}}}
-%  ;
-
-
-
-\path (stats background.north -| attacks.west) ++(-\mynodedistance,0)
-   coordinate (prof ne);
-
-
-% \draw [red,thick] (prof circle west) circle [radius=3pt];
-
-
-
-% slots OK here
-
-\setnodeheight\tmpheight[coin]
-\setlength\sectionheight{4\tmpheight+5\mynodedistance}
-   % make room for four coin boxes
-
-\ifDNDdefined{EQUIPMENT}{%
-   \setnodewidth\sectionwidth[widecolumn]
-   \ifDNDdefined{MAGIC}
-        {\def\where{left of lower corner=of features}
-         \setdeltax\sectionwidth{features.west}{stats background.west}
-         \advance\sectionwidth by -\mynodedistance
-         \setDND{EQUIPMENT LEFT}{true}%
-        }
-        {\orpp\ifDNDtrue{EQUIPMENT LEFT}\ifDNDtrue{FEATURES BOTTOM}%
-            {\def\where{left of lower corner=of features}
-             \setdeltax\sectionwidth{features.west}{stats background.west}
-             \advance\sectionwidth by -\mynodedistance
-            }
-            {\def\where{below right corner=of features}}
-        }
-   \multicolsep=0pt
-   \expandafter\node\expandafter
-       [\where,widecolumn,fill=equipment,decorated labeled clipped rectangle,
-        minimum height=\sectionheight,
-        text width=\sectionwidth-2\textmargin,
-       ]
-       (equipment)
-     {
-       \nodepart{label}EQUIPMENT\nodepart{text}
-%       \medskip
-       \noindent
-       \hspace*{21mm-5pt}%  leave room for coins on left
-       \begin{minipage}{\hsize-21mm-5pt}
-       \ifnum\rawgetDND{EQUIPMENT COLS}=1
-       \else
-          \begin{multicols}{\rawgetDND{EQUIPMENT COLS}}
-       \fi
-       \small
-       \useDNDfont{EQUIPMENT}%
-        \begin{eqlist}%
-       \ifDNDnonempty{EQUIPMENT}
-          {\getDND{EQUIPMENT}}
-          {\item (Placeholder: Equipment will go here.)}%
-       \end{eqlist}
-       \ifnum\rawgetDND{EQUIPMENT COLS}=1
-       \else
-         \end{multicols}
-       \fi
-       \end{minipage}%
-     }
-    ;
-}{
-  \node (equipment) [draw=none,fill=none,left of lower corner=of features] {};
-}
-
-\setdeltax\sectionwidth{features.west}{stats background.west}
-\node (also equipment) [widecolumn,width=\sectionwidth-\mynodedistance,
-                        fill=equipment,
-                        decorated labeled clipped rectangle,
-                        minimum height=\sectionheight,
-                        text width=\sectionwidth-\mynodedistance-2\textmargin,
-                        below left corner=of stats background]
-       {\nodepart{label}EQUIPMENT%
-        \nodepart{text}\equipmentContents{4pt}{\coinspace}%
-       }
-      ;
-
-\path (also equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
-
-   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
-   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
-   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
-   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
-
-
-
-
-\path (equipment.north west) +(3mm,-\mynodedistance) coordinate (coin top left);
-\path (equipment.north east) +(-3mm,-\mynodedistance) coordinate (coin top right);
-
-\ifDNDtrue{EQUIPMENT LEFT}
-  {
-%   \rightcoin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
-%   \rightcoin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
-%   \rightcoin{gp}{Au}{\color{grayed out}\getDND*{GP}}
-%   \rightcoin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
-  }
-  {  
-    \coin{cp}{Cu}{\color{grayed out}\getDND*{CP}}
-    \coin{sp}{Ag}{\color{grayed out}\getDND*{SP}}
-    \coin{gp}{Au}{\color{grayed out}\getDND*{GP}}
-    \coin{pp}{Pt}{\color{grayed out}\getDND*{PP}}
-  }
-  
-\setdeltax\sectionwidth{attacks.west}{stats background.east}
-\node (proficiency bonus)
-      [proficiencies,decorated stub rectangle,
-       width=\sectionwidth-2\mynodedistance-5mm+2mm, % room for circle
-       height=8mm,
-       anchor=north east,
-       at=(prof ne),
-      ]
-   {}
-   ;
-\path (stats background.east) ++(\mynodedistance,0) ++(-2.5pt,0) coordinate (prof circle west);
-\node (proficiency circle) [anchor=west,proficiencies,circle,
-       width=10mm,height=10mm,line width=1.5pt,draw]
-       at (prof circle west |- proficiency bonus.center)
-      {\large\textsf{+\arabic{proficiency bonus}}};
-
-\draw [line width=0.5pt] (proficiency circle) circle [radius=4.2mm];
-
-% center the text in the visible space
-\setdeltax\tmpwidth{proficiency bonus.east}{proficiency circle.east}
-
-\path (proficiency circle.east) ++(0.5\tmpwidth,0)
-      ++(-1.1mm,0) % for inset
-      node {\tiny\textsf{PROFICIENCY BONUS}}
-      ;
-
-% proficiencies bottom should be stats background bottom or equipment
-% top, whatever is higher
-
-
-  \setdeltay\tmpheight{stats background.south}{equipment.north}
-  \advance\tmpheight by -\mynodedistance % allows space above equipment.north
-  \ifdim\tmpheight>0pt
-    \setdeltay\sectionheight{proficiency bonus.south}{stats background.south}
-    \advance\sectionheight by -\mynodedistance
-  \else
-    \setdeltay\sectionheight{proficiency bonus.south}{equipment.north}
-    \advance\sectionheight by -2\mynodedistance
-  \fi
-
-
-  \edef\ph{\the\ht\proficienciesbox}
-
-  \node (proficiencies)
-      [widecolumn,fill=proficiencies,
-       text width=\sectionwidth-2\mynodedistance-2\textmargin,
-       height=\sectionheight,
-       below right corner=of proficiency bonus,
-      ]
-   {\nodepart{label}PROFICIENCIES\nodepart{text}
-
-     \vspace*{-2pt} % too much inner ysep at the top
-     \region{proficiencies}%
-   }
- ;
-
-
+  % choose a layout for page 1 and draw it
+  \setuplayout[hpbackground]
+  \chooselayout
+  \drawlayout{\layoutchoice{shape}}
 
 %%%% \draw node (heights)
 %%%%   [below=of equipment]
@@ -1023,47 +1456,16 @@
 \end{charsheet}
 
 \clearpage
-\noindent
-\rnode{features}
 
-\par
-
-\bigskip
-
-\noindent
-\begin{tikzpicture}
-\node[widecolumn,fill=features] {\region{features}};
-\end{tikzpicture}
-
-\clearpage
-
-
-
-\whenDNDtrue{MAGIC SEPARATE}{
-\begin{charsheet}
-  \tikzset{node distance=\mynodedistance}
-
+\usechosenlayout
+\ifnum\layoutchoice{magic page}=2
+\begin{charsheet}[my charsheet]
   \splashheader
-
 \endgroup
-
-  \node (magic) [fullcolumn,below right corner=of splash,fill=magic]
-    {\nodepart{label}MAGIC\nodepart{text}
-     \featurespostspace=2pt
-     \tabcolsep=2\tabcolsep
-     \centering
-     \useDNDfont{MAGIC}
-     % Two columns, breaking only before spell-level headers
-     \newcommand\spellslevellabel[2]{\featuresection{\spellslevel[#2]{#1}}}%
-     \begin{featurestab*}{2}
-     \rawgetDND{MAGIC}
-     \end{featurestab*}
-    }
-  ;
-
+  \setuplayout
+  \drawlayout{page 2}
 \end{charsheet}
-
-}% MAGIC SEPARATE
+\fi
 
 
 \whenDNDtrue{STONES}{
