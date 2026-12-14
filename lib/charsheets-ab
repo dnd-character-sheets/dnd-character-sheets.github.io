@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# charsheets-ab -- compare two layouts on facing pages, sheet by sheet
+#
+# usage: charsheets-ab -a LAYOUT -b LAYOUT [-o OUT.pdf] SHEET.yaml ...
+#
+# Typesets each SHEET.yaml with templates/A.tex and with templates/B.tex,
+# and writes one PDF: a placeholder first page naming the two layouts, then
+# each sheet page by page, layout A's page on the left and layout B's on the
+# right.  Viewed two pages at a time with the first page alone, as zathura
+# shows them by default, each spread compares one page of one sheet.  Where
+# one layout makes fewer pages than the other, a blank page stands in.
+#
+# Writes the PDF to standard output, or to OUT.pdf with -o.  For a sheet
+# that fails, writes what charsheet and TeX printed to standard error, leaves
+# the sheet out, and exits nonzero.  Needs qpdf and pdflatex.
+
+set -uo pipefail
+arg0=$(basename "$0")
+root=$(cd "$(dirname "$0")/.." && pwd)
+a='' b='' out=''
+
+usage() { echo "usage: $arg0 -a LAYOUT -b LAYOUT [-o OUT.pdf] SHEET.yaml ..." >&2; exit 2; }
+while getopts a:b:o: opt; do
+  case $opt in
+    a) a=$OPTARG ;;
+    b) b=$OPTARG ;;
+    o) out=$OPTARG ;;
+    *) usage ;;
+  esac
+done
+shift $((OPTIND - 1))
+[[ -n $a && -n $b && $# -ge 1 ]] || usage
+for layout in "$a" "$b"; do
+  [[ -f $root/templates/$layout.tex ]] ||
+    { echo "$arg0: there is no templates/$layout.tex" >&2; exit 1; }
+done
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+
+# the placeholder page, then a blank page to stand in for missing ones
+pdflatex=pdflatex
+[[ -x /usr/bin/pdflatex ]] && pdflatex=/usr/bin/pdflatex   # skip wrappers on $PATH
+cat > "$tmp/pages.tex" <<EOF
+\documentclass{article}
+\usepackage[letterpaper]{geometry}
+\pagestyle{empty}
+\begin{document}
+\vspace*{2in}\centering\Large
+Left: \texttt{\detokenize{$a}}\par\bigskip
+Right: \texttt{\detokenize{$b}}
+\newpage\mbox{}
+\end{document}
+EOF
+(cd "$tmp" && "$pdflatex" -interaction=nonstopmode -halt-on-error pages.tex) > "$tmp/pages.out" 2>&1 ||
+  { cat "$tmp/pages.out" >&2; echo "$arg0: could not make the placeholder page" >&2; exit 1; }
+
+pages=("$tmp/pages.pdf" 1)       # qpdf --pages arguments: file, page, file, page, ...
+failed=0
+n=0
+for yaml in "$@"; do
+  n=$((n + 1))
+  ok=1
+  for side in a b; do
+    layout=${!side}
+    if ! "$root/bin/charsheet" -q -layout "$layout" -o "$tmp/$n.$side.pdf" "$yaml" \
+           > "$tmp/$n.$side.log" 2>&1; then
+      echo "$arg0: $yaml failed in layout $layout:" >&2
+      cat "$tmp/$n.$side.log" >&2
+      ok=0 failed=1
+    fi
+  done
+  ((ok)) || continue
+  na=$(qpdf --show-npages "$tmp/$n.a.pdf") nb=$(qpdf --show-npages "$tmp/$n.b.pdf")
+  for ((p = 1; p <= (na > nb ? na : nb); p++)); do
+    if ((p <= na)); then pages+=("$tmp/$n.a.pdf" "$p"); else pages+=("$tmp/pages.pdf" 2); fi
+    if ((p <= nb)); then pages+=("$tmp/$n.b.pdf" "$p"); else pages+=("$tmp/pages.pdf" 2); fi
+  done
+done
+
+qpdf --empty --pages "${pages[@]}" -- "$tmp/ab.pdf" ||
+  { echo "$arg0: qpdf could not assemble the pages" >&2; exit 1; }
+if [[ -n $out ]]; then
+  cp "$tmp/ab.pdf" "$out" || exit 1
+else
+  cat "$tmp/ab.pdf"
+fi
+exit $failed
