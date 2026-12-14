@@ -1014,7 +1014,10 @@
   \ifDNDdefined{MAGIC}{\def\layout@pages{1,2}}{\def\layout@pages{0}\def\layout@maxmagic{0}}%
   \foreach \layout@mp in \layout@pages {%
   \foreach \layout@sd in {0,1} {%                0: right, 1: left
-  \foreach \layout@cols in {2,3} {%
+  % three equipment columns only in the right column; in the left area
+  % they are too narrow to read
+  \edef\layout@maxcols{\ifnum\layout@sd=0 3\else 2\fi}%
+  \foreach \layout@cols in {2,...,\layout@maxcols} {%
   \foreach \layout@fa in {0,...,\layout@maxattacks} {%
   \foreach \layout@fm in {0,...,\layout@maxmagic} {%
   \foreach \layout@ff in {0,...,\layout@maxfeatures} {%
