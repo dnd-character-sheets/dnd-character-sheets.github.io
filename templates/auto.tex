@@ -371,6 +371,9 @@
 \csname endofdump\endcsname
 \articlesize{11pt}
 \usepackage{charsheet}
+% a 4mm bottom margin, not the 7mm of charsheet-packages: regions reach
+% the page bottom only when a sheet needs the room
+\geometry{bottom=4mm}
 \colorlet{grayed out}{white!70!black}
 
 \newcommand\scrm[1]{\textrm{\textsc{#1}}}
@@ -580,8 +583,8 @@
 \newcommand\layoutchoice[1]{\pgfkeysvalueof{/layout/#1}}
 % \iflayout{key}{value}{yes}{no}: tests a decision in the layout record
 \newcommand\iflayout[4]{%
-  \edef\layout@x{\layoutchoice{#1}}\def\layout@y{#2}%
-  \ifx\layout@x\layout@y \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+  \edef\layout@have{\layoutchoice{#1}}\def\layout@want{#2}%
+  \ifx\layout@have\layout@want \expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
   {#3}{#4}}
 
 %%%% Fonts.  A section's font step indexes its ladder: default first,
@@ -647,21 +650,23 @@
 
 \newdimen\rectW \newdimen\rectE \newdimen\rectS \newdimen\rectN      % a rectangle looked up
 \newdimen\layoutW \newdimen\layoutE \newdimen\layoutS \newdimen\layoutN  % one being placed
-\newdimen\layoutX \newdimen\layoutY                                  % a point looked up
+\newdimen\layout@x \newdimen\layout@y                                  % a point looked up
 \newdimen\layout@h \newdimen\layout@w
 \newdimen\layout@a \newdimen\layout@b \newdimen\layout@c \newdimen\layout@d
 \newbox\layout@box
 
-% \setregionheight\dimen{r}{width}: sets \dimen to r's height at width, as
-%   the layout record says.  The first time for each width and cache key,
-%   typesets r into a box to measure it, and remembers the height in a
-%   global macro; afterward only reads the macro.
-\newcommand\setregionheight[3]{%
-  \@ifundefined{region@natural@#2}%
-    {\edef\layout@key{height@#2@\csname region@key@#2\endcsname @\the\dimexpr#3\relax}%
-     \@ifundefined{\layout@key}{\layout@measure{#2}{#3}}{}%
-     #1=\csname\layout@key\endcsname\relax}%
-    {#1=\csname region@natural@#2\endcsname\relax}}
+% \regionextent{r}{width}: a PGF point, the extent of region r at width
+%   under the layout record: x is the width, y the natural height.  Read
+%   it with \pgfextracty\dimen{\regionextent{r}{width}}.  The first time
+%   for each width and cache key, typesets r into a box to measure it and
+%   remembers the height in a global macro; afterward only reads it.
+\newcommand\regionextent[2]{%
+  \@ifundefined{region@natural@#1}%
+    {\edef\layout@key{height@#1@\csname region@key@#1\endcsname @\the\dimexpr#2\relax}%
+     \@ifundefined{\layout@key}{\layout@measure{#1}{#2}}{}%
+     \pgf@y=\csname\layout@key\endcsname\relax}%
+    {\pgf@y=\csname region@natural@#1\endcsname\relax}%
+  \pgf@x=\dimexpr#2\relax}
 \newcommand\layout@measure[2]{%
   \layout@w=#2\relax
   \setbox\layout@box=\hbox{\pgfinterruptpicture\csname tikz@uninstallcommands\endcsname
@@ -691,7 +696,7 @@
 % \setpoint{p}{x}{y}: defines point p
 \newcommand\setpoint[3]{\expandafter\xdef\csname point@#1\endcsname
   {{\the\dimexpr#2\relax}{\the\dimexpr#3\relax}}}
-% \layout@point{spec}: sets \layoutX, \layoutY to r.south, r.north, r.west,
+% \layout@point{spec}: sets \layout@x, \layout@y to r.south, r.north, r.west,
 %   or r.east of a region r; to the south of a region named alone; or to
 %   a named point
 \def\layout@point#1{%
@@ -700,28 +705,28 @@
   \else \@ifundefined{rect@#1}{\layout@namedpoint{#1}}{\layout@anchorpoint#1.south\@nil}%
   \fi}
 \def\layout@anchorpoint#1.#2\@nil{\layout@getrect{#1}\csname layout@anchor@#2\endcsname}
-\@namedef{layout@anchor@south}{\layoutX=\rectW \layoutY=\rectS}
-\@namedef{layout@anchor@north}{\layoutX=\rectW \layoutY=\rectN}
-\@namedef{layout@anchor@west}{\layoutX=\rectW \layoutY=\rectS}
-\@namedef{layout@anchor@east}{\layoutX=\rectE \layoutY=\rectS}
+\@namedef{layout@anchor@south}{\layout@x=\rectW \layout@y=\rectS}
+\@namedef{layout@anchor@north}{\layout@x=\rectW \layout@y=\rectN}
+\@namedef{layout@anchor@west}{\layout@x=\rectW \layout@y=\rectS}
+\@namedef{layout@anchor@east}{\layout@x=\rectE \layout@y=\rectS}
 \def\layout@namedpoint#1{%
   \@ifundefined{layout@special@#1}%
     {\expandafter\expandafter\expandafter\layout@unpackpoint\csname point@#1\endcsname}%
     {\csname layout@special@#1\endcsname}}
-\def\layout@unpackpoint#1#2{\layoutX=#1\relax \layoutY=#2\relax}
+\def\layout@unpackpoint#1#2{\layout@x=#1\relax \layout@y=#2\relax}
 
 % Points "right column so far" and "left area so far": the lowest bottom
 % among the regions placed so far in that column, or the column's top.
 \@namedef{layout@special@right column so far}{\layout@sofar{right}{natural}}
 \@namedef{layout@special@left area so far}{\layout@sofar{left}{natural}}
-% \layout@sofar{column}{natural or least}: sets \layoutY to the lowest
+% \layout@sofar{column}{natural or least}: sets \layout@y to the lowest
 %   bottom in the column so far; "least" counts variable-height regions at
 %   their least height
 \def\layout@yes{yes}
 \def\layout@leastword{least}
 \def\layout@sofar#1#2{%
   \def\layout@col{#1}\def\layout@counting{#2}%
-  \layoutX=\layout@leftW \layoutY=\csname layout@top@#1\endcsname\relax
+  \layout@x=\layout@leftW \layout@y=\csname layout@top@#1\endcsname\relax
   \let\do\layout@sofarone \layout@placed}
 \def\layout@sofarone#1{%
   \expandafter\ifx\csname region@column@#1\endcsname\layout@col
@@ -731,19 +736,19 @@
         \rectS=\rectN \advance\rectS by -\csname region@least@#1\endcsname\relax
       \fi
     \fi
-    \ifdim\rectS<\layoutY \layoutY=\rectS \fi
+    \ifdim\rectS<\layout@y \layout@y=\rectS \fi
   \fi}
 
 % \higherof{p}{point}{point}, \lowerof{p}{point}{point}: defines point p
 %   as the higher (lower) of the two points
 \newcommand\higherof[3]{%
-  \layout@point{#2}\layout@a=\layoutY \layout@b=\layoutX
-  \layout@point{#3}\ifdim\layoutY<\layout@a \layoutY=\layout@a \layoutX=\layout@b \fi
-  \setpoint{#1}{\layoutX}{\layoutY}}
+  \layout@point{#2}\layout@a=\layout@y \layout@b=\layout@x
+  \layout@point{#3}\ifdim\layout@y<\layout@a \layout@y=\layout@a \layout@x=\layout@b \fi
+  \setpoint{#1}{\layout@x}{\layout@y}}
 \newcommand\lowerof[3]{%
-  \layout@point{#2}\layout@a=\layoutY \layout@b=\layoutX
-  \layout@point{#3}\ifdim\layoutY>\layout@a \layoutY=\layout@a \layoutX=\layout@b \fi
-  \setpoint{#1}{\layoutX}{\layoutY}}
+  \layout@point{#2}\layout@a=\layout@y \layout@b=\layout@x
+  \layout@point{#3}\ifdim\layout@y>\layout@a \layout@y=\layout@a \layout@x=\layout@b \fi
+  \setpoint{#1}{\layout@x}{\layout@y}}
 
 %%%% Placement keys.  Horizontal keys set the west and east edges and
 %%%% the column; vertical keys take effect once the height is known.  So
@@ -758,22 +763,22 @@
   in left area/.code={\def\place@column{left}%
     \layoutW=\layout@leftW \layoutE=\layout@rightW \advance\layoutE by -\mynodedistance},
   in proficiency column/.code={\def\place@column{left}%
-    \layout@point{stats.east}\layoutW=\layoutX \advance\layoutW by \mynodedistance
+    \layout@point{stats.east}\layoutW=\layout@x \advance\layoutW by \mynodedistance
     \layoutE=\layout@rightW \advance\layoutE by -\mynodedistance},
   full width/.code={\def\place@column{page}%
     \layoutW=\layout@leftW \layoutE=\layout@pageE},
   width/.code={\def\place@width{#1}},
   % vertical
   stacked below/.code={\def\place@vertical{\layout@point{#1}%
-    \layoutN=\layoutY \advance\layoutN by -\mynodedistance
+    \layoutN=\layout@y \advance\layoutN by -\mynodedistance
     \layoutS=\layoutN \advance\layoutS by -\layout@h}},
   stacked above/.code={\def\place@vertical{\layout@point{#1}%
-    \layoutS=\layoutY \advance\layoutS by \mynodedistance
+    \layoutS=\layout@y \advance\layoutS by \mynodedistance
     \layoutN=\layoutS \advance\layoutN by \layout@h}},
   bottom on/.code={\def\place@vertical{\layout@point{#1}%
-    \layoutS=\layoutY \layoutN=\layoutS \advance\layoutN by \layout@h}},
+    \layoutS=\layout@y \layoutN=\layoutS \advance\layoutN by \layout@h}},
   top level with/.code={\def\place@vertical{\layout@point{#1}%
-    \layoutN=\layoutY \layoutS=\layoutN \advance\layoutS by -\layout@h}},
+    \layoutN=\layout@y \layoutS=\layoutN \advance\layoutS by -\layout@h}},
   bottom level with/.code={\def\place@stretch{#1}},
   % both
   next in right column/.style={in right column, stacked below=right column so far},
@@ -810,15 +815,15 @@
   \else
     \ifx\place@width\relax\else \layoutE=\layoutW \advance\layoutE by \place@width\relax \fi
     \layout@w=\layoutE \advance\layout@w by -\layoutW
-    \setregionheight\layout@h{#1}{\layout@w}%
+    \pgfextracty\layout@h{\regionextent{#1}{\layout@w}}%
     \place@vertical
   \fi
   \layout@storerect{#1}%
   \expandafter\xdef\csname region@column@#1\endcsname{\place@column}%
   \expandafter\xdef\csname region@variable@#1\endcsname{\place@variable}%
   \ifx\place@stretch\relax\else
-    \edef\layout@x{\noexpand\layout@stretch{#1}{\place@stretch}}%
-    \expandafter\g@addto@macro\expandafter\layout@stretches\expandafter{\layout@x}%
+    \edef\layout@pending{\noexpand\layout@stretch{#1}{\place@stretch}}%
+    \expandafter\g@addto@macro\expandafter\layout@stretches\expandafter{\layout@pending}%
   \fi
   \layout@check{#1}%
   \g@addto@macro\layout@placed{\do{#1}}}
@@ -830,20 +835,21 @@
 %   Only if that line is below the page bottom does the shelf rise, to
 %   the page bottom at most, by as much as variable-height regions above
 %   l can shrink; they then give up only the height that l needs.
-%   Defines point shelf, then places l and r as \placeregion does.
-%   See templates/AUTODOC.md.
+%   Defines point shelf, then places r and l as \placeregion does, in
+%   that order, so that l is drawn over r (equipment's coins reach past
+%   its east edge).  See templates/AUTODOC.md.
 \newcommand\placeshelf[2]{%
   \layout@w=\layout@rightW \advance\layout@w by -\mynodedistance
   \advance\layout@w by -\layout@leftW
-  \setregionheight\layout@h{#1}{\layout@w}%
+  \pgfextracty\layout@h{\regionextent{#1}{\layout@w}}%
   \layout@sofar{left}{natural}%                 highest bottom for l, nothing shrunk
-  \layout@a=\layoutY \advance\layout@a by -\mynodedistance \advance\layout@a by -\layout@h
+  \layout@a=\layout@y \advance\layout@a by -\mynodedistance \advance\layout@a by -\layout@h
   \layout@sofar{left}{least}%                   highest bottom for l, all shrunk
-  \layout@b=\layoutY \advance\layout@b by -\mynodedistance \advance\layout@b by -\layout@h
+  \layout@b=\layout@y \advance\layout@b by -\mynodedistance \advance\layout@b by -\layout@h
   \layout@w=\layout@rightE \advance\layout@w by -\layout@rightW
-  \setregionheight\layout@h{#2}{\layout@w}%
+  \pgfextracty\layout@h{\regionextent{#2}{\layout@w}}%
   \layout@sofar{right}{natural}%                highest bottom for r
-  \layout@d=\layoutY \advance\layout@d by -\mynodedistance \advance\layout@d by -\layout@h
+  \layout@d=\layout@y \advance\layout@d by -\mynodedistance \advance\layout@d by -\layout@h
   \layout@c=\layout@a \ifdim\layout@d<\layout@c \layout@c=\layout@d \fi
   \ifdim\layout@c<0pt                           % below the page: shrink, up to the bottom
     \layout@c=0pt
@@ -851,8 +857,8 @@
     \ifdim\layout@d<\layout@c \layout@c=\layout@d \fi
   \fi
   \setpoint{shelf}{\layout@leftW}{\layout@c}%
-  \placeregion{#1}[in left area, bottom on=shelf]%
-  \placeregion{#2}[in right column, bottom on=shelf]}
+  \placeregion{#2}[in right column, bottom on=shelf]%
+  \placeregion{#1}[in left area, bottom on=shelf]}
 
 %%%% Fit.  Regions that share any width must be at least a gap apart, and
 %%%% every region must lie inside the text area.
@@ -906,7 +912,7 @@
 \def\layout@stretch#1#2{%
   \layout@point{#2}%
   \layout@getrect{#1}%
-  \ifdim\layoutY<\rectS \rectS=\layoutY \layout@restorerect{#1}\fi
+  \ifdim\layout@y<\rectS \rectS=\layout@y \layout@restorerect{#1}\fi
   \layoutW=\rectW \layoutE=\rectE \layoutS=\rectS \layoutN=\rectN
   \layout@check{#1}}
 
@@ -963,7 +969,8 @@
 
 % \drawlayout{name}: runs layout name, then draws every region placed, in
 %   the order placed, each as a node named after the region.  With
-%   \layoutdebugtrue, also logs each region's rectangle.
+%   \layoutdebugtrue, also logs each region's rectangle (and the search
+%   logs every candidate it tries).
 \newif\iflayoutdebug
 \newcommand\drawlayout[1]{%
   \runlayout{#1}%
@@ -1066,6 +1073,10 @@
   \expandafter\setlayout\expandafter{\layout@record}%
   \runlayout{\layoutchoice{shape}}%
   \iflayoutfits \ifnum\layout@mp=2 \runlayout{page 2}\fi \fi
+  \iflayoutdebug
+    \typeout{LAYOUT TRIED cost \the\layout@cost:
+             \iflayoutfits fits\else misses by \the\layout@badness\fi; \layout@record}%
+  \fi
   \iflayoutfits
     \global\layout@bestcost=\layout@cost
     \xdef\layout@chosen{\layout@record}%
