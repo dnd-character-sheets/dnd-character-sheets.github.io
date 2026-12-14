@@ -55,6 +55,23 @@ EOF
 (cd "$tmp" && "$pdflatex" -interaction=nonstopmode -halt-on-error pages.tex) > "$tmp/pages.out" 2>&1 ||
   { cat "$tmp/pages.out" >&2; echo "$arg0: could not make the placeholder page" >&2; exit 1; }
 
+# typeset every sheet in both layouts, as many at once as there are
+# processors; sheet N in layout SIDE leaves N.SIDE.pdf, or N.SIDE.failed
+typeset_sheet() { # N SIDE LAYOUT YAML
+  "$root/bin/charsheet" -q -layout "$3" -o "$tmp/$1.$2.pdf" "$4" > "$tmp/$1.$2.log" 2>&1 ||
+    touch "$tmp/$1.$2.failed"
+}
+most=$(nproc 2>/dev/null || echo 4)
+n=0
+for yaml in "$@"; do
+  n=$((n + 1))
+  for side in a b; do
+    while (($(jobs -rp | wc -l) >= most)); do wait -n; done
+    typeset_sheet "$n" "$side" "${!side}" "$yaml" &
+  done
+done
+wait
+
 pages=("$tmp/pages.pdf" 1)       # qpdf --pages arguments: file, page, file, page, ...
 failed=0
 n=0
@@ -62,10 +79,8 @@ for yaml in "$@"; do
   n=$((n + 1))
   ok=1
   for side in a b; do
-    layout=${!side}
-    if ! "$root/bin/charsheet" -q -layout "$layout" -o "$tmp/$n.$side.pdf" "$yaml" \
-           > "$tmp/$n.$side.log" 2>&1; then
-      echo "$arg0: $yaml failed in layout $layout:" >&2
+    if [[ -e $tmp/$n.$side.failed ]]; then
+      echo "$arg0: $yaml failed in layout ${!side}:" >&2
       cat "$tmp/$n.$side.log" >&2
       ok=0 failed=1
     fi
