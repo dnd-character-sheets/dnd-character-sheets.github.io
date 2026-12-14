@@ -556,7 +556,7 @@
 %%%% run with nothing drawn (\runlayout), it decides whether the layout
 %%%% fits; run again (\drawlayout), it draws.  Positions are TeX
 %%%% dimensions from the lower left corner of the text area, the origin
-%%%% of a charsheet picture.
+%%%% of a charsheet picture.  templates/AUTODOC.md documents the engine.
 %%%% ===================================================================
 
 \makeatletter
@@ -585,15 +585,14 @@
   {#3}{#4}}
 
 %%%% Fonts.  A section's font step indexes its ladder: default first,
-%%%% floor last.  Attacks have no smaller font because attackstab sets
-%%%% \normalsize itself.
+%%%% floor last.
 
 \pgfkeys{/layout fonts/.cd,
-  attacks/.initial={\normalsize},
+  attacks/.initial={\normalsize,\small,\footnotesize},
   magic/.initial={\normalsize,\small,\footnotesize},
   features/.initial={\normalsize,\small,\footnotesize},
   equipment/.initial={\small,\footnotesize},
-  proficiencies/.initial={\normalsize},
+  proficiencies/.initial={\normalsize,\small},
 }
 \newcount\layout@n
 % \regionfont{section}: selects the section's font at its layout step
@@ -615,7 +614,8 @@
   equipment/.initial=1,           % per step, so that equal shrinks go
   features/.initial=2,            %   to equipment first, then features,
   attacks/.initial=3,             %   then attacks,
-  magic/.initial=4,               %   then magic
+  magic/.initial=4,               %   then magic,
+  proficiencies/.initial=5,       %   then proficiencies
   equipment moved/.initial=3,     % equipment left instead of right
   equipment column/.initial=2,    % per column beyond 2
 }
@@ -824,23 +824,32 @@
   \g@addto@macro\layout@placed{\do{#1}}}
 
 % \placeshelf{l}{r}: places region l in the left area and region r in the
-%   right column on a shared bottom, the shelf, as high as both allow: l
-%   a gap below the left area so far, counting variable-height regions
-%   there at their least height, and r a gap below the right column so
-%   far.  So the shelf rises until one side is tight; a variable-height
-%   region above l then gives up only the height that l needs.  Defines
-%   point shelf, then places l and r as \placeregion does.
+%   right column on a shelf, a horizontal line on which both rest.  The
+%   shelf is the highest line from which l hangs at least a gap below the
+%   left area so far and r at least a gap below the right column so far.
+%   Only if that line is below the page bottom does the shelf rise, to
+%   the page bottom at most, by as much as variable-height regions above
+%   l can shrink; they then give up only the height that l needs.
+%   Defines point shelf, then places l and r as \placeregion does.
+%   See templates/AUTODOC.md.
 \newcommand\placeshelf[2]{%
   \layout@w=\layout@rightW \advance\layout@w by -\mynodedistance
   \advance\layout@w by -\layout@leftW
   \setregionheight\layout@h{#1}{\layout@w}%
-  \layout@sofar{left}{least}%
-  \layout@c=\layoutY \advance\layout@c by -\mynodedistance \advance\layout@c by -\layout@h
+  \layout@sofar{left}{natural}%                 highest bottom for l, nothing shrunk
+  \layout@a=\layoutY \advance\layout@a by -\mynodedistance \advance\layout@a by -\layout@h
+  \layout@sofar{left}{least}%                   highest bottom for l, all shrunk
+  \layout@b=\layoutY \advance\layout@b by -\mynodedistance \advance\layout@b by -\layout@h
   \layout@w=\layout@rightE \advance\layout@w by -\layout@rightW
   \setregionheight\layout@h{#2}{\layout@w}%
-  \layout@sofar{right}{natural}%
+  \layout@sofar{right}{natural}%                highest bottom for r
   \layout@d=\layoutY \advance\layout@d by -\mynodedistance \advance\layout@d by -\layout@h
-  \ifdim\layout@d<\layout@c \layout@c=\layout@d \fi
+  \layout@c=\layout@a \ifdim\layout@d<\layout@c \layout@c=\layout@d \fi
+  \ifdim\layout@c<0pt                           % below the page: shrink, up to the bottom
+    \layout@c=0pt
+    \ifdim\layout@b<\layout@c \layout@c=\layout@b \fi
+    \ifdim\layout@d<\layout@c \layout@c=\layout@d \fi
+  \fi
   \setpoint{shelf}{\layout@leftW}{\layout@c}%
   \placeregion{#1}[in left area, bottom on=shelf]%
   \placeregion{#2}[in right column, bottom on=shelf]}
@@ -975,7 +984,7 @@
 %%%% Choosing a layout
 
 \newcount\layout@cost \newcount\layout@bestcost \newcount\layout@trials
-\newcount\layout@hi \newcount\layout@lo
+\newcount\layout@hi \newcount\layout@lo \newcount\layout@spread
 \newdimen\layout@leastbad
 % \chooselayout: tries candidates: every magic page, equipment side,
 %   equipment column count, and set of font steps that keeps the steps of
@@ -994,6 +1003,7 @@
   \setfloorstep\layout@n{magic}\edef\layout@maxmagic{\the\layout@n}%
   \setfloorstep\layout@n{features}\edef\layout@maxfeatures{\the\layout@n}%
   \setfloorstep\layout@n{equipment}\edef\layout@maxequipment{\the\layout@n}%
+  \setfloorstep\layout@n{proficiencies}\edef\layout@maxproficiencies{\the\layout@n}%
   \ifDNDdefined{MAGIC}{\def\layout@pages{1,2}}{\def\layout@pages{0}\def\layout@maxmagic{0}}%
   \foreach \layout@mp in \layout@pages {%
   \foreach \layout@sd in {0,1} {%                0: right, 1: left
@@ -1002,7 +1012,8 @@
   \foreach \layout@fm in {0,...,\layout@maxmagic} {%
   \foreach \layout@ff in {0,...,\layout@maxfeatures} {%
   \foreach \layout@fe in {0,...,\layout@maxequipment} {%
-    \layout@candidate}}}}}}}%
+  \foreach \layout@fp in {0,...,\layout@maxproficiencies} {%
+    \layout@candidate}}}}}}}}%
   \ifx\layout@chosen\@empty
     \PackageWarningNoLine{auto}{No layout fits; using the one that misses
       by least (\the\layout@leastbad)}%
@@ -1014,22 +1025,29 @@
 % \usechosenlayout: sets the layout record to the layout chosen
 \newcommand\usechosenlayout{\expandafter\setlayout\expandafter{\layout@chosen}}
 
-% one-step rule: in the right column, the steps of sections that can
+% one-step rule: within each column, the steps of sections that can
 % shrink are within one of each other
 \def\layout@candidate{%
-  \layout@hi=\layout@ff\relax \layout@lo=\layout@ff\relax
+  \layout@hi=\layout@ff\relax \layout@lo=\layout@ff\relax          % right column
   \ifnum\layout@maxattacks>0 \layout@minmax\layout@fa \fi
   \ifnum\layout@mp=1 \layout@minmax\layout@fm \fi
   \ifnum\layout@sd=0 \layout@minmax\layout@fe \fi
-  \ifnum\numexpr\layout@hi-\layout@lo\relax>1 \else
+  \layout@spread=\numexpr\layout@hi-\layout@lo\relax
+  \layout@hi=\layout@fp\relax \layout@lo=\layout@fp\relax          % left area
+  \ifnum\layout@sd=1 \layout@minmax\layout@fe \fi
+  \ifnum\numexpr\layout@hi-\layout@lo\relax>\layout@spread
+    \layout@spread=\numexpr\layout@hi-\layout@lo\relax \fi
+  \ifnum\layout@spread>1 \else
     \layout@cost=\numexpr
         (\ifnum\layout@mp=2 \pgfkeysvalueof{/layout cost/magic on page 2}\else 0\fi)
       + \pgfkeysvalueof{/layout cost/font step}*(\layout@fa*\layout@fa
-          + \layout@fm*\layout@fm + \layout@ff*\layout@ff + \layout@fe*\layout@fe)
+          + \layout@fm*\layout@fm + \layout@ff*\layout@ff + \layout@fe*\layout@fe
+          + \layout@fp*\layout@fp)
       + \pgfkeysvalueof{/layout cost/attacks}*\layout@fa
       + \pgfkeysvalueof{/layout cost/magic}*\layout@fm
       + \pgfkeysvalueof{/layout cost/features}*\layout@ff
       + \pgfkeysvalueof{/layout cost/equipment}*\layout@fe
+      + \pgfkeysvalueof{/layout cost/proficiencies}*\layout@fp
       + \pgfkeysvalueof{/layout cost/equipment moved}*\layout@sd
       + \pgfkeysvalueof{/layout cost/equipment column}*(\layout@cols-2)\relax
     \ifnum\layout@cost<\layout@bestcost \layout@try \fi
@@ -1042,7 +1060,7 @@
   \edef\layout@record{magic page=\layout@mp,
     equipment side=\ifnum\layout@sd=0 right\else left\fi,
     equipment columns=\layout@cols, attacks step=\layout@fa, magic step=\layout@fm,
-    features step=\layout@ff, equipment step=\layout@fe,
+    features step=\layout@ff, equipment step=\layout@fe, proficiencies step=\layout@fp,
     shape=\ifnum\layout@mp=1 caster\else martial\fi\space
           \ifnum\layout@sd=0 right\else left\fi}%
   \expandafter\setlayout\expandafter{\layout@record}%
@@ -1075,6 +1093,24 @@
 
 
 %%%% Regions of the sheet
+
+% attackstab as in charsheet.sty, but in the font the region selects
+% instead of \normalsize, so that attacks can shrink
+\renewenvironment{attackstab}
+  {\renewcommand\arraystretch{1.3}%
+   \def\notesheader{\multicolumn6{@{}l}{\vrule width 0pt height 18pt\normalsize\textsf{{NOTES}}}\\}%
+   \tabcolsep=0.5\tabcolsep
+   \let\dndkeys=\attackkeys
+   \begin{tabular*}{\hsize-6mm}{@{\extracolsep{\fill}}cccccc@{}}
+   \multicolumn1{@{}l}{\textsf{NAME}}&
+   \textsf{ATTACK}&
+   \textsf{DAMAGE}&
+   \textsf{TYPE}&
+   \textsf{RANGE}&
+   \textsf{AMMO}\\
+   \midrule
+  }
+  {\end{tabular*}}
 
 \newcommand\attackstext{%
   \nodepart{label}ATTACKS\nodepart{text}
