@@ -26,6 +26,10 @@ may be
 able to *shrink* below the natural height or *stretch* above it, like
 TeX glue.
 
+In practice, only a few layout choices will affect the dimensions of
+any given region; the identities of those choices are determined by
+the region's contents.
+
 [Ed: I don't like the default of letting a region to stretch by
 growing its frame.]
 
