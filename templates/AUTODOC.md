@@ -400,18 +400,134 @@ but placement will likely be inherited.  And layout choices will
 always be inherited.
 
 
+### Attribute grammar for splits (prototype)
+
+```
+shape ::= \region{name}[options]
+       |  \splitNS[options]{shape, shape}     % the first north of the second
+       |  \splitEW[options]{shape, shape}     % the first west of the second
+```
+
+Splits are binary.  A longer stack nests splits of one kind:
+`\splitNS{a, \splitNS{b, c}}` and `\splitNS{\splitNS{a, b}, c}` give the
+same placements when their options agree.
+
+**Attributes.**  Every node *n* has
+
+- inherited `choices`: the layout choices, the same at every node;
+- inherited `box`: the rectangle allotted to *n*: west *x*, north *y*,
+  width *W*, height *H*;
+- synthesized widths `w`, `w-`, `w+`: natural, least, greatest;
+- synthesized heights `h`, `h-`, `h+`: natural, least, greatest;
+- synthesized `overflow`: how far the subtree misses fitting (0 if it
+  fits).
+
+*g* is the gap.
+
+**Region** `\region{r}[anchor=a]`
+
+- (`w`, `w-`, `w+`, `h`, `h-`, `h+`) are `r`'s dimensions under `choices`.
+- `r` takes width clamp(*W*, `w-`, `w+`) and height clamp(*H*, `h-`,
+  `h+`), placed at anchor *a* of its box (default north west); the rest
+  of the box stays empty.
+- `overflow` = max(0, `w-` − *W*) + max(0, `h-` − *H*).
+
+**North–south split** `\splitNS[slack=s]{A, B}`, a gap between
+
+- `h` = A.`h` + *g* + B.`h`, and likewise `h-` and `h+`.
+- `w` = max(A.`w`, B.`w`); `w-` = max(A.`w-`, B.`w-`); `w+` = ∞ (a
+  narrower child sits at its anchor).
+- Both children get *x* and *W*.  Their heights come from *H* the way TeX
+  sets glue:
+  - if *H* ≥ `h`, the excess is shared in proportion to the children's
+    stretch (`h+` − `h`), neither taking more than its own; what stretch
+    cannot absorb is empty space, put above A, between A and B, or below
+    B, as `slack=above`, `between`, or `below` (the default) says;
+  - if *H* < `h`, the shortfall is shared in proportion to the children's
+    shrink (`h` − `h-`); what shrink cannot cover adds to `overflow`.
+- A.*y* = *y* − (space above); B.*y* = A.*y* − A.*H* − *g* − (space between).
+- `overflow` = A.`overflow` + B.`overflow` + the shortfall not covered.
+
+**East–west split** `\splitEW[slack=s]{A, B}`: the same with *x* for *y*
+and widths for heights (`slack=left`, `between`, `right`), except:
+
+- `h` = max(A.`h`, B.`h`); `h-` = max(A.`h-`, B.`h-`); `h+` = `h`: an
+  east–west split takes no height beyond its natural height unless its
+  parent gives it more.
+- Both children get *y* and the whole height *H*; each settles its own
+  excess.
+
+**Root.**  The root's box is the text area.  The layout fits if and only
+if the root's `overflow` is 0.  Regions cannot overlap and gaps hold by
+construction, so the other fit conditions need no checking.
+
+**Parameters invented to resolve ambiguity**
+
+- `slack`: where empty space goes;
+- sharing excess and shortfall in proportion to stretch and shrink (TeX's
+  rule); `fill=first` or `fill=second` could instead give it all to one
+  child;
+- `anchor`: where a region sits in a box larger than it can fill;
+- an east–west split's natural height is the taller child's; this is what
+  makes a shelf.
+
+**Caster left as a tree**
+
+```
+\splitNS{
+  \region{splash},
+  \splitEW{
+    \splitNS[slack=between]{                       % left area
+      \splitEW{\region{stats},
+               \splitNS{\region{proficiency bonus}, \region{proficiencies}}},
+      \region{equipment}},
+    \splitNS[slack=between]{                       % right column
+      \splitNS{\region{hit points}[anchor=north east],
+               \splitNS{\region{attacks}, \region{magic}}},
+      \region{features}}}}
+```
+
+What the engine does today falls out of the equations:
+
+- **The shelf.**  The page's split puts its slack below the east–west
+  split, which therefore takes its natural height: the taller column's.
+  The shorter column gets more height than it needs and, with
+  `slack=between`, puts the difference above its last region.  So
+  equipment and features end on one line, and one side is tight.
+- **Stats shrink only when needed.**  If the left column is taller than
+  the height available, the shortfall comes out of what can shrink:
+  stats.
+- **Proficiencies end level with stats.**  The split of stats and the
+  proficiency stack gives both the same height, and proficiencies, if
+  they can stretch, fill it.
+- **Proficiencies end with the right column when it is lower** (martial
+  right).  With no equipment on the left, the stats–proficiencies split is
+  the whole left column, so it gets the height of the taller column, and
+  proficiencies stretch to its bottom.
+
+**Not yet covered**
+
+- The values beside hit points (senses, spell DC), which need an
+  east–west split with hit points.
+- Drawing order where a region's drawing overhangs its box (equipment's
+  coins).
+- Page 2, which is a tree of its own.
+
+The search over layout choices stays as it is: each combination is one
+bottom-up pass to synthesize dimensions and one top-down pass to inherit
+boxes.
+
+
 # Internals
 
-value; `\iflayout{key}{value}{yes}{no}` tests one; `\usechosenlayout` sets
-the record to the candidate chosen.  Keys set inside a TeX group revert
-when it ends, so page 2 calls `\usechosenlayout` again.
-
-
-`\drawlayout{name}` runs a layout and draws every region placed, in the
-order placed, each as a TikZ node named after the region.
-
-it sets `keys` in the record, then runs the body.  `\runlayout{name}` runs
-it with nothing drawn; afterward `\iflayoutfits` tells whether it fits.
-`\setuplayout[node]` registers the splash (and the named hit-points node)
-and sets the column edges.  `\layoutdebugtrue` logs every rectangle drawn
-and every candidate tried.
+- `\usechosenlayout` sets the current layout choices to the combination
+  chosen.  Keys set inside a TeX group revert when the group ends, so page
+  2 calls `\usechosenlayout` again.
+- `\runlayout{name}` runs a shape with nothing drawn; afterward
+  `\iflayoutfits` tells whether the layout fits.
+- `\drawlayout{name}` runs a shape and draws every region placed, in the
+  order placed, each as a TikZ node named after the region.
+- `\setuplayout[node]` registers the splash (and the named hit-points node)
+  and sets the column edges.
+- `\layoutdebugtrue` logs every rectangle drawn and every combination
+  tried.
